@@ -45,7 +45,9 @@ passed to \code{\link[stats:p.adjust]{stats::p.adjust()}}. Default \code{"BH"}.}
 Default \code{0.95}.}
 }
 \value{
-A \code{mysterycall_categorical_test} object: a list with \code{method},
+A \code{mysterycall_categorical_test} object. \code{method} names the test
+actually run, \code{method_requested} the \code{method} argument, and
+\code{auto_switched} is \code{TRUE} when \code{"auto"} moved to an exact test. Also a list with \code{method},
 \code{statistic}, \code{df}, \code{p_value}, \code{cramers_v}, \code{effect_size} (label),
 \code{n}, \code{min_expected}, \code{table}, and \code{posthoc} (a tibble or \code{NULL}).
 }

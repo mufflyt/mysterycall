@@ -65,6 +65,7 @@ cat(sent)
 }
 \seealso{
 Other descriptive helpers:
+\code{\link[=mysterycall_call_grid_accounting]{mysterycall_call_grid_accounting()}},
 \code{\link[=mysterycall_descriptive_stats]{mysterycall_descriptive_stats()}},
 \code{\link[=mysterycall_distribution_summary]{mysterycall_distribution_summary()}},
 \code{\link[=mysterycall_facet_histogram]{mysterycall_facet_histogram()}},

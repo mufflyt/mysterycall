@@ -70,6 +70,7 @@ mysterycall_physicians_with_detail(df, flagged_ids = c("001", "003"),
 \code{\link[=mysterycall_flag_repeat_physicians]{mysterycall_flag_repeat_physicians()}}
 
 Other descriptive helpers:
+\code{\link[=mysterycall_call_grid_accounting]{mysterycall_call_grid_accounting()}},
 \code{\link[=mysterycall_demographics_sentence]{mysterycall_demographics_sentence()}},
 \code{\link[=mysterycall_descriptive_stats]{mysterycall_descriptive_stats()}},
 \code{\link[=mysterycall_distribution_summary]{mysterycall_distribution_summary()}},

@@ -4,12 +4,16 @@
 \alias{mysterycall_format_pct}
 \title{Format a Numeric Value as a Percentage}
 \usage{
-mysterycall_format_pct(x, digits = 1)
+mysterycall_format_pct(x, digits = 1, n = NULL, d = NULL)
 }
 \arguments{
 \item{x}{A numeric value or vector that you want to format as a percentage.}
 
 \item{digits}{An integer specifying the number of decimal places to include in the formatted percentage. The default is 1.}
+
+\item{n, d}{Optional integer numerator and denominator vectors. When given,
+\code{x} is ignored and the result reads \code{"59/324 (18\%)"}, so the counts and
+the percentage cannot drift apart. Default \code{NULL} keeps the old output.}
 }
 \value{
 A character vector representing the formatted percentage(s) with the specified number of decimal places.
@@ -36,6 +40,9 @@ print(formatted_values)  # Output: "12.35\%", "67.89\%", "54.32\%"
 no_decimal <- mysterycall_format_pct(0.5, digits = 0)
 print(no_decimal)  # Output: "50\%"
 
+# Example 4: counts with the percentage
+mysterycall_format_pct(n = 59, d = 324, digits = 0)  # "59/324 (18\%)"
+
 }
 \seealso{
 Other table helpers:
@@ -47,6 +54,7 @@ Other table helpers:
 \code{\link[=mysterycall_model_table]{mysterycall_model_table()}},
 \code{\link[=mysterycall_table_percentages]{mysterycall_table_percentages()}},
 \code{\link[=mysterycall_table_proportion]{mysterycall_table_proportion()}},
+\code{\link[=mysterycall_two_arm_rate]{mysterycall_two_arm_rate()}},
 \code{\link[=print.mysterycall_disparities_table]{print.mysterycall_disparities_table()}}
 }
 \concept{table helpers}

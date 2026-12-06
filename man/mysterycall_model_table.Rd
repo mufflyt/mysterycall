@@ -68,6 +68,7 @@ Other table helpers:
 \code{\link[=mysterycall_min_table]{mysterycall_min_table()}},
 \code{\link[=mysterycall_table_percentages]{mysterycall_table_percentages()}},
 \code{\link[=mysterycall_table_proportion]{mysterycall_table_proportion()}},
+\code{\link[=mysterycall_two_arm_rate]{mysterycall_two_arm_rate()}},
 \code{\link[=print.mysterycall_disparities_table]{print.mysterycall_disparities_table()}}
 }
 \concept{table helpers}

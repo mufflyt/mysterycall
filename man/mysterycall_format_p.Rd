@@ -4,7 +4,13 @@
 \alias{mysterycall_format_p}
 \title{Format a p-value for reporting}
 \usage{
-mysterycall_format_p(p, digits = 3L, name = NULL, threshold = 0.001)
+mysterycall_format_p(
+  p,
+  digits = 3L,
+  name = NULL,
+  threshold = 0.001,
+  test = NULL
+)
 }
 \arguments{
 \item{p}{Numeric vector of p-values. \code{NA} stays \code{NA}.}
@@ -18,6 +24,10 @@ for prose: \code{name = "p"} yields \code{"p = 0.043"} and \code{"p < 0.001"}.}
 
 \item{threshold}{Numeric. Values below this print as \code{"< threshold"}.
 Default \code{0.001}.}
+
+\item{test}{Character or \code{NULL}. When given (for example the \code{method} of a
+\code{\link[=mysterycall_test_categorical]{mysterycall_test_categorical()}} result), it is appended so the prose names
+the test: \code{"p = 0.070, Fisher's exact test"}. Default \code{NULL} adds nothing.}
 }
 \value{
 A character vector the length of \code{p}.
@@ -51,6 +61,7 @@ Other table helpers:
 \code{\link[=mysterycall_model_table]{mysterycall_model_table()}},
 \code{\link[=mysterycall_table_percentages]{mysterycall_table_percentages()}},
 \code{\link[=mysterycall_table_proportion]{mysterycall_table_proportion()}},
+\code{\link[=mysterycall_two_arm_rate]{mysterycall_two_arm_rate()}},
 \code{\link[=print.mysterycall_disparities_table]{print.mysterycall_disparities_table()}}
 }
 \concept{table helpers}

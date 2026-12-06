@@ -50,6 +50,7 @@ mysterycall_descriptive_stats(df, "wait")
 \code{\link[=mysterycall_distribution_summary]{mysterycall_distribution_summary()}} for categorical summaries.
 
 Other descriptive helpers:
+\code{\link[=mysterycall_call_grid_accounting]{mysterycall_call_grid_accounting()}},
 \code{\link[=mysterycall_demographics_sentence]{mysterycall_demographics_sentence()}},
 \code{\link[=mysterycall_distribution_summary]{mysterycall_distribution_summary()}},
 \code{\link[=mysterycall_facet_histogram]{mysterycall_facet_histogram()}},
