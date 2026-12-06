@@ -4,6 +4,9 @@
 #'
 #' @param x A numeric value or vector that you want to format as a percentage.
 #' @param digits An integer specifying the number of decimal places to include in the formatted percentage. The default is 1.
+#' @param n,d Optional integer numerator and denominator vectors. When given,
+#'   `x` is ignored and the result reads `"59/324 (18%)"`, so the counts and
+#'   the percentage cannot drift apart. Default `NULL` keeps the old output.
 #'
 #' @return A character vector representing the formatted percentage(s) with the specified number of decimal places.
 #'
@@ -25,12 +28,21 @@
 #' no_decimal <- mysterycall_format_pct(0.5, digits = 0)
 #' print(no_decimal)  # Output: "50%"
 #'
+#' # Example 4: counts with the percentage
+#' mysterycall_format_pct(n = 59, d = 324, digits = 0)  # "59/324 (18%)"
+#'
 #' @family table helpers
 #' @export
-mysterycall_format_pct <- function(x, digits = 1) {
+mysterycall_format_pct <- function(x, digits = 1, n = NULL, d = NULL) {
+  if (!is.null(n) || !is.null(d)) {
+    checkmate::assert_integerish(n, lower = 0)
+    checkmate::assert_integerish(d, lower = 0, len = length(n))
+    x <- ifelse(d == 0, NA_real_, n / d)
+  }
   checkmate::assert_numeric(x)
   checkmate::assert_count(digits)
   result <- paste0(formatC(100 * x, format = "f", digits = digits), "%")
   result[is.na(x)] <- NA_character_
+  if (!is.null(n)) result <- paste0(n, "/", d, " (", ifelse(is.na(result), "NA", result), ")")
   result
 }
