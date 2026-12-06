@@ -210,3 +210,53 @@ print.mysterycall_flow_spec <- function(x, ...) {
   for (n in names(g)) .check_counts(g[[n]], paste0(what, "$`", n, "`"))
   g
 }
+
+#' Assign each row to exactly one flow-diagram category, by precedence
+#'
+#' Flow diagrams go wrong when a call that was both a refusal and a referral is
+#' counted in both boxes. Give the flag columns in precedence order; each row is
+#' assigned to the first category whose flag is `TRUE`, rows with no flag go to
+#' `remainder`, and the counts are checked to sum to the total with no row
+#' counted twice.
+#'
+#' @param data A data frame, one row per unit (call, physician).
+#' @param categories Character vector of logical column names in precedence
+#'   order. Names, if given, are used as labels.
+#' @param remainder Label for rows with no flag. Default `"included"`.
+#' @param sidecar Optional path; when given, the counts are written there as CSV.
+#'
+#' @return A list: `category` (one label per row, a factor in precedence order)
+#'   and `counts`, a data frame with `category`, `n` (exclusive), `n_flagged`
+#'   (rows with the flag, before precedence) and `n_reassigned` (flagged rows
+#'   counted under an earlier category).
+#' @examples
+#' d <- data.frame(refused = c(TRUE, TRUE, FALSE, FALSE),
+#'                 referral = c(TRUE, FALSE, TRUE, FALSE))
+#' mysterycall_exclusive_partition(d, c(Refusal = "refused", Referral = "referral"))$counts
+#' @family flow diagram
+#' @export
+mysterycall_exclusive_partition <- function(data, categories, remainder = "included",
+                                            sidecar = NULL) {
+  checkmate::assert_data_frame(data)
+  checkmate::assert_character(categories, min.len = 1L, unique = TRUE)
+  checkmate::assert_names(names(data), must.include = unname(categories))
+  labels <- if (is.null(names(categories))) unname(categories) else
+    ifelse(names(categories) == "", unname(categories), names(categories))
+  if (remainder %in% labels) stop("`remainder` clashes with a category label.", call. = FALSE)
+  flags <- vapply(categories, function(col) {
+    v <- data[[col]]
+    if (!is.logical(v)) stop("Column `", col, "` must be logical.", call. = FALSE)
+    !is.na(v) & v
+  }, logical(nrow(data)))
+  flags <- matrix(flags, nrow = nrow(data))
+  first <- apply(cbind(flags, TRUE), 1L, which.max)
+  lev   <- c(labels, remainder)
+  category <- factor(lev[first], levels = lev)
+  n <- as.integer(table(category))
+  n_flagged <- c(colSums(flags), NA_integer_)
+  counts <- data.frame(category = lev, n = n, n_flagged = as.integer(n_flagged),
+                       n_reassigned = as.integer(n_flagged) - n, stringsAsFactors = FALSE)
+  stopifnot(sum(counts$n) == nrow(data), length(category) == nrow(data))
+  if (!is.null(sidecar)) utils::write.csv(counts, sidecar, row.names = FALSE)
+  list(category = category, counts = counts)
+}
