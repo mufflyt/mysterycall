@@ -34,15 +34,15 @@ test_that("prepare_calls emits the canonical business-days outcome column", {
   expect_equal(wk$calendar_days, 7)
 })
 
-test_that("business_days fallback WARNS (not silently) when bizdays is absent", {
-  # We can't uninstall bizdays; assert the warning wiring by checking the
-  # source path emits a warning condition class, not a message, for the
-  # fallback branch. Skipped when bizdays IS present (the fallback won't run).
+test_that("business_days fallback counts business days in base R when bizdays is absent", {
+  # Skipped when bizdays IS present (the fallback won't run); the base-R
+  # counter itself is tested against bizdays in test-business_days_base.R.
   skip_if(requireNamespace("bizdays", quietly = TRUE),
           "bizdays installed; calendar fallback path not exercised")
   df <- data.frame(
     call_date        = as.Date("2026-02-06"),
     appointment_date = as.Date("2026-02-09")
   )
-  expect_warning(mysterycall_business_days(df), regexp = "CALENDAR days")
+  res <- expect_message(mysterycall_business_days(df), regexp = "base R")
+  expect_equal(res$business_days_until_appointment, 1L)
 })
