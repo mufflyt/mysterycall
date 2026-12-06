@@ -1,5 +1,46 @@
 # mysterycall 1.6.3.9000 (development version)
 
+## Reporting safeguards (lessons from a journal revision)
+
+Each of these closes a gap that produced an error in a submitted manuscript.
+All are additive: existing defaults and outputs are unchanged.
+
+- `mysterycall_simple_effects()`: simple effects (for example, insurance within
+  each scenario) with the multiplicity adjustment applied across the whole
+  family. `emmeans::contrast(by = , adjust = "bonferroni")` adjusts within each
+  by-group, which is a no-op when each group holds one contrast; raw and
+  adjusted P are now reported side by side.
+- `mysterycall_interaction_screen()` gains `family = c("gaussian", "nbinom2")`.
+  `"nbinom2"` fits glmmTMB negative binomial GLMMs and tests each pair by
+  likelihood-ratio test. The family used is recorded in `attr(, "family")`.
+- `mysterycall_format_p()` gains `test = NULL`, appending the test name
+  (`"P = 0.07, Fisher exact"`). `mysterycall_test_categorical()` adds
+  `method_requested` and `auto_switched`, so prose can name the test that ran.
+- `mysterycall_format_pct()` gains `n`/`d` to print `"59/324 (18%)"`.
+  New `mysterycall_two_arm_rate()` counts events in two arms over one shared
+  logical denominator, runs Fisher's exact test, and refuses events that fall
+  outside the denominator.
+- `mysterycall_verify_documents()` checks each printed number appears in every
+  named document (.docx read with tracked changes accepted, base R only) and
+  agrees with the analysis at printed precision. With
+  `mysterycall_agrees_at_precision()`, `mysterycall_check_ratio_ci()` (estimate
+  at the geometric CI midpoint; CI excludes 1 exactly when P < alpha) and
+  `mysterycall_audit_strobe_quotes()` (checklist quotations present in the
+  manuscript).
+- `mysterycall_stamp()` and `mysterycall_check_stamps()`: tag reported values
+  with a hash of model formula, data date and calendar, and fail when a set
+  mixes runs (a supplement built from an older model).
+- `mysterycall_exclusive_partition()`: one flow-diagram category per row by
+  precedence (a refusal that is also a referral counts once, as a refusal),
+  with a sum-to-total check and optional sidecar CSV.
+- `mysterycall_call_grid_accounting()`: planned cells completed, attempted
+  only, or never called; repeat, unlabelled and off-grid calls; a closure check
+  against completed calls; sampled, reached and contributing physicians.
+- `mysterycall_us_federal_holidays()`: the observed federal holiday list in
+  base R (now the source for `mysterycall_us_federal_calendar()`). Without
+  bizdays, the business-day helpers count weekdays minus these holidays,
+  matching bizdays, instead of returning calendar days.
+
 ## Data integrity
 
 - `mysterycall_acceptance_rate_calc()` computed reachability per call row
@@ -329,7 +370,6 @@
   `bg = "white"`, matching `mysterycall_strobe_flow()` and
   `mysterycall_strobe_diagram()`. A regression test checks the saved PNG's
   corner pixel is opaque white.
-
 ## Continuous integration
 
 - R-devel is no longer in the per-push `R-CMD-check` matrix. RSPM ships
