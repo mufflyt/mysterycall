@@ -1,5 +1,23 @@
 # mysterycall 1.6.3.9000 (development version)
 
+## Documentation
+
+- `mysterycall_prepare_calls()` described its wait-time output as "(calendar
+  days)". The function has not behaved that way since the canonical outcome
+  was introduced: it returns `business_days_until_appointment`, computed with
+  `mysterycall_count_business_days()`, and keeps `calendar_days` alongside only
+  for the calendar-vs-business sensitivity analysis. The `@param` text for
+  `business_days_col` already said "canonical", so the summary line contradicted
+  the documentation two screens below it.
+
+  This matters more than a typo. A reader checking which outcome the pipeline
+  produces reads the one-line description, not the parameter list, and calendar
+  days are not interchangeable with business days: in a study of 578 completed
+  encounters the two agreed on 48, and calendar days overstated the wait by a
+  median of 11 days. Someone trusting the summary would either mis-specify a
+  prespecified business-day analysis or re-derive an outcome the package already
+  computes correctly.
+
 ## Data integrity
 
 - `mysterycall_acceptance_rate_calc()` computed reachability per call row
