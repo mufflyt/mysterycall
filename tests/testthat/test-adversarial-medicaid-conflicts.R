@@ -84,9 +84,8 @@ test_that("the count of conflicts equals the hand count on simulated data", {
 })
 
 test_that("status and insurance of different lengths are refused", {
-  # Known bug: unlike mysterycall_medicaid_refused(), conflicts() does not
+  # Fixed bug: unlike mysterycall_medicaid_refused(), conflicts() does not
   # check lengths, so a length-1 insurance is recycled across every status
   # and the output reports insurance NA for rows beyond the first.
-  skip("Known bug: mysterycall_medicaid_conflicts() recycles mismatched lengths")
   expect_error(mysterycall_medicaid_conflicts(c("3", "3"), "Medicaid"))
 })

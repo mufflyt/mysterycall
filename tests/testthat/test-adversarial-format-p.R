@@ -46,9 +46,8 @@ test_that("zero-length input gives zero-length output without a test", {
 })
 
 test_that("zero-length input with a test gives zero-length output", {
-  # Known bug: paste0(character(0), ", ", "Fisher") recycles to ", Fisher",
+  # Fixed bug: paste0(character(0), ", ", "Fisher") recycles to ", Fisher",
   # so an empty P vector returns one spurious string.
-  skip("Known bug: format_p(numeric(0), test = 'Fisher') returns ', Fisher'.")
   expect_identical(mysterycall_format_p(numeric(0), test = "Fisher"), character(0))
 })
 
@@ -97,15 +96,13 @@ test_that("works end to end with mysterycall_test_categorical()$method", {
 })
 
 test_that("zero-length test vector does not leave a dangling comma", {
-  # Known bug: paste0(out, ", ", character(0)) yields "0.070, " because
+  # Fixed bug: paste0(out, ", ", character(0)) yields "0.070, " because
   # character(0) is accepted by assert_character() and then recycled to "".
-  skip("Known bug: test = character(0) produces a trailing ', ' (\"0.070, \").")
   expect_identical(mysterycall_format_p(0.07, test = character(0)), "0.070")
 })
 
 test_that("a test vector whose length does not match p is refused", {
-  # Known bug: a length-2 test vector is silently recycled over 3 P values,
+  # Fixed bug: a length-2 test vector is silently recycled over 3 P values,
   # so the third P value is labelled with the first test's name.
-  skip("Known bug: test of length 2 is recycled silently over 3 P values.")
   expect_error(mysterycall_format_p(c(0.07, 0.2, 0.3), test = c("a", "b")))
 })

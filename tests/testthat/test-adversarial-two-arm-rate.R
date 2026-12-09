@@ -190,18 +190,16 @@ test_that("columns can have any names", {
 })
 
 test_that("rows with a missing arm are not silently dropped", {
-  # Known bug: factor() drops NA arms, so an eligible event with arm NA
+  # Fixed bug: factor() drops NA arms, so an eligible event with arm NA
   # vanishes from both arms with no error or warning.
-  skip("Known bug: eligible rows with NA arm are silently dropped from the counts.")
   d <- mk_arm(c("A", "A", "B", "B", NA), c(TRUE, FALSE, TRUE, FALSE, TRUE), TRUE)
   expect_error(mysterycall_two_arm_rate(d, "arm", "ev", "den"))
 })
 
 test_that("an arm with an empty denominator is refused", {
-  # Known bug: when one arm has no eligible rows the function returns
+  # Fixed bug: when one arm has no eligible rows the function returns
   # "0/0 (NA)" next to a Fisher P of 1, an undefined comparison reported as a
   # null result.
-  skip("Known bug: an arm with zero eligible rows yields P = 1 instead of an error.")
   d <- mk_arm(c("A", "A", "B", "B"), c(TRUE, FALSE, FALSE, FALSE), c(TRUE, TRUE, FALSE, FALSE))
   expect_error(mysterycall_two_arm_rate(d, "arm", "ev", "den"))
 })

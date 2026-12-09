@@ -15,7 +15,8 @@ mysterycall_medicaid_codes(
 \item{accepted, refused, not_medicaid_call, undetermined}{Character. The code
 for each answer. Defaults match the standard mystery-caller instrument:
 1 = accepts Medicaid, 2 = does not accept Medicaid, 3 = not applicable
-because the call was commercial, 4 = no answer.}
+because the call was commercial, 4 = no answer. Each must be a single,
+non-missing, non-empty value; a number is accepted and stored as text.}
 }
 \value{
 A named character vector with elements \code{accepted}, \code{refused},

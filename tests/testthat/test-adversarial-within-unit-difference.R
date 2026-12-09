@@ -193,10 +193,9 @@ test_that("arm labels with surrounding whitespace do not match", {
 })
 
 test_that("unit ids containing a carriage return are not mangled", {
-  # Known bug: cells are keyed with interaction(sep = "\r") and split on "\r",
+  # Fixed bug: cells are keyed with interaction(sep = "\r") and split on "\r",
   # so a unit id containing "\r" is split into the wrong columns (rbind warns
   # and pairs are lost or misassigned).
-  skip("Known bug: unit ids containing \\r break the internal cell key")
   d <- data.frame(u = c("a\rb", "a\rb", "c", "c", "d", "d"), arm = rep(c("T", "R"), 3),
                   y = c(5, 3, 4, 1, 6, 2))
   out <- wud(d, "y", "arm", "u", c("T", "R"))
@@ -204,10 +203,9 @@ test_that("unit ids containing a carriage return are not mangled", {
 })
 
 test_that("rows with an NA stratum are not dropped silently", {
-  # Known bug: interaction(drop = TRUE) discards NA strata, so a unit whose
+  # Fixed bug: interaction(drop = TRUE) discards NA strata, so a unit whose
   # stratum is NA vanishes from every row, including "overall", with no
   # warning. Unit 2 below is lost and overall n_units is 3, not 4.
-  skip("Known bug: NA values in `by` silently drop those units")
   d <- data.frame(u = rep(1:4, each = 2), arm = rep(c("T", "R"), 4),
                   y = c(5, 3, 4, 1, 6, 2, 9, 1), s = c("x", "x", NA, NA, "x", "x", "y", "y"))
   expect_warning(out <- wud(d, "y", "arm", "u", c("T", "R"), by = "s"))

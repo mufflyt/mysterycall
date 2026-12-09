@@ -17,7 +17,10 @@ mysterycall_audit_strobe_quotes(
 "yes"). Default \code{15}.}
 }
 \value{
-Data frame with \code{quote} and \code{found}; \code{attr(, "all_ok")}.
+Data frame with \code{quote} and \code{found}; \code{attr(, "all_ok")} is \code{TRUE}
+when every quote is found, \code{FALSE} when any is missing, and \code{NA} (with a
+warning) when no quoted passage was extracted at all, since an empty audit
+checks nothing.
 }
 \description{
 Extracts each passage between curly or straight double quotes in the

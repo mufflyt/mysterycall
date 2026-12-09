@@ -7,6 +7,7 @@
 #' @param n,d Optional integer numerator and denominator vectors. When given,
 #'   `x` is ignored and the result reads `"59/324 (18%)"`, so the counts and
 #'   the percentage cannot drift apart. Default `NULL` keeps the old output.
+#'   `n` may not exceed `d`, and counts print without scientific notation.
 #'
 #' @return A character vector representing the formatted percentage(s) with the specified number of decimal places.
 #'
@@ -37,12 +38,19 @@ mysterycall_format_pct <- function(x, digits = 1, n = NULL, d = NULL) {
   if (!is.null(n) || !is.null(d)) {
     checkmate::assert_integerish(n, lower = 0)
     checkmate::assert_integerish(d, lower = 0, len = length(n))
+    if (any(n > d, na.rm = TRUE))
+      stop("`n` exceeds `d` in some elements; check for swapped or mismatched counts.",
+           call. = FALSE)
     x <- ifelse(d == 0, NA_real_, n / d)
   }
   checkmate::assert_numeric(x)
   checkmate::assert_count(digits)
+  if (!length(x)) return(character(0))
   result <- paste0(formatC(100 * x, format = "f", digits = digits), "%")
   result[is.na(x)] <- NA_character_
-  if (!is.null(n)) result <- paste0(n, "/", d, " (", ifelse(is.na(result), "NA", result), ")")
+  if (!is.null(n)) {
+    int <- function(v) format(v, scientific = FALSE, trim = TRUE)
+    result <- paste0(int(n), "/", int(d), " (", ifelse(is.na(result), "NA", result), ")")
+  }
   result
 }

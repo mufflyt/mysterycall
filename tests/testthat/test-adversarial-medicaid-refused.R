@@ -126,10 +126,9 @@ test_that("NA insurance stays NA under 'na'", {
 })
 
 test_that("NA insurance is not silently scored as a commercial 0 under 'zero'", {
-  # Known bug: is_med treats NA insurance as non-Medicaid, so under "zero" a
+  # Fixed bug: is_med treats NA insurance as non-Medicaid, so under "zero" a
   # call with an unknown arm (even one coded as a refusal) is scored 0 and
   # enters the disparity comparison as a reference-arm call.
-  skip("Known bug: NA insurance scored 0 under non_medicaid = 'zero'")
   expect_identical(mysterycall_medicaid_refused(c("2", "1"), c(NA, NA), "zero"),
                    c(NA_integer_, NA))
 })

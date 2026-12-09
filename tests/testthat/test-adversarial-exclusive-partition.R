@@ -53,10 +53,9 @@ test_that("custom remainder label; clash with a category label is rejected", {
 })
 
 test_that("zero-row data gives zero counts", {
-  # Known bug: vapply() on zero rows yields a 0 x 0 matrix after matrix(),
+  # Fixed bug: vapply() on zero rows yields a 0 x 0 matrix after matrix(),
   # so colSums() is empty, n_flagged is recycled to NA with a warning, and
   # n_flagged reads NA instead of 0 for every category.
-  skip("Known bug: exclusive_partition() reports n_flagged NA on zero-row data")
   r <- xp(data.frame(a = logical(0), b = logical(0)), c("a", "b"))
   expect_length(r$category, 0L)
   expect_identical(r$counts$n, c(0L, 0L, 0L))

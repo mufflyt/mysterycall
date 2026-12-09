@@ -248,8 +248,8 @@ mysterycall_exclusive_partition <- function(data, categories, remainder = "inclu
     if (!is.logical(v)) stop("Column `", col, "` must be logical.", call. = FALSE)
     !is.na(v) & v
   }, logical(nrow(data)))
-  flags <- matrix(flags, nrow = nrow(data))
-  first <- apply(cbind(flags, TRUE), 1L, which.max)
+  flags <- matrix(flags, nrow = nrow(data), ncol = length(categories))
+  first <- apply(cbind(flags, rep(TRUE, nrow(data))), 1L, which.max)
   lev   <- c(labels, remainder)
   category <- factor(lev[first], levels = lev)
   n <- as.integer(table(category))

@@ -90,12 +90,13 @@ test_that("matching is case sensitive and literal (regex characters are not spec
   expect_identical(r$found, c(FALSE, TRUE, FALSE))
 })
 
-test_that("a checklist with no quotations gives zero rows and all_ok TRUE", {
+test_that("a checklist with no quotations gives zero rows, a warning and all_ok NA", {
+  # An audit that extracted nothing checked nothing, so it must not pass.
   ck <- sq_txt("Item 1: see Methods, paragraph 2.")
-  r <- mysterycall_audit_strobe_quotes(ck, manuscript)
+  expect_warning(r <- mysterycall_audit_strobe_quotes(ck, manuscript), "nothing was audited")
   expect_identical(nrow(r), 0L)
   expect_named(r, c("quote", "found"))
-  expect_true(attr(r, "all_ok"))
+  expect_identical(attr(r, "all_ok"), NA)
 })
 
 test_that("unicode passages are matched", {
@@ -123,10 +124,9 @@ test_that("missing files are an error", {
 })
 
 test_that("curly quotes in a plain-text checklist are extracted", {
-  # Known bug: .mc_docx_text() normalises quotes only for .docx input, and the
+  # Fixed bug: .mc_docx_text() normalises quotes only for .docx input, and the
   # extraction pattern matches straight quotes only, so a .txt/.md checklist
   # quoting with curly quotes yields zero rows and all_ok = TRUE (vacuous pass).
-  skip("Known bug: curly-quoted passages in a .txt checklist are never extracted")
   ck <- tempfile(fileext = ".txt"); ms <- tempfile(fileext = ".txt")
   writeLines("Item 1: \u201cWe called every office twice in random order.\u201d", ck)
   writeLines("Methods. We called every office twice.", ms)

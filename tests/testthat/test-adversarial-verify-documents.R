@@ -151,11 +151,10 @@ test_that("unicode text in a plain-text document is searchable", {
 })
 
 test_that("dashes and non-breaking spaces are normalised in plain-text documents too", {
-  # Known bug: .mc_docx_text() returns .txt/.md text without calling
+  # Fixed bug: .mc_docx_text() returns .txt/.md text without calling
   # .mc_normalise_text(), although the documentation of `pattern` says curly
   # quotes and dashes are normalised before searching. A pattern written with
   # "-" therefore misses an en dash in a .txt or .md document.
-  skip("Known bug: plain-text documents are not normalised (en dash, nbsp, curly quotes)")
   f <- adv_txt("IRR 1.30 (95% CI 1.10–1.53)")
   r <- mysterycall_verify_documents(
     cl(id = "t", printed = "1.30", value = 1.3, document = "t",
@@ -175,9 +174,8 @@ test_that("input errors: missing columns, missing documents, unnamed paths, miss
 })
 
 test_that("zero claims give a zero-row result with all_ok TRUE", {
-  # Known bug: with zero claims mapply() returns list(), so `found` is a list
+  # Fixed bug: with zero claims mapply() returns list(), so `found` is a list
   # column and `is.na(found) | found` errors instead of returning zero rows.
-  skip("Known bug: verify_documents() errors on a zero-row claims table")
   empty <- cl(id = character(0), printed = character(0), value = numeric(0),
               document = character(0), pattern = character(0))
   r <- mysterycall_verify_documents(empty, c(ms = ms))

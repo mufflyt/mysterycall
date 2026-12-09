@@ -10,9 +10,8 @@ test_that("x-only behaviour is unchanged", {
 })
 
 test_that("zero-length x gives zero-length output", {
-  # Known bug: paste0(character(0), "%") returns "%", so an empty input
+  # Fixed bug: paste0(character(0), "%") returns "%", so an empty input
   # yields one spurious string.
-  skip("Known bug: format_pct(numeric(0)) returns '%' instead of character(0).")
   expect_identical(mysterycall_format_pct(numeric(0)), character(0))
 })
 
@@ -53,8 +52,7 @@ test_that("integer and double counts give identical strings", {
 })
 
 test_that("zero-length n and d return zero-length output", {
-  # Known bug: same paste0() recycling; returns "/ (%)" style junk of length 1.
-  skip("Known bug: format_pct(n = integer(0), d = integer(0)) returns a length-1 string.")
+  # Fixed bug: same paste0() recycling; returns "/ (%)" style junk of length 1.
   expect_length(mysterycall_format_pct(n = integer(0), d = integer(0)), 0L)
 })
 
@@ -97,15 +95,13 @@ test_that("agrees with mysterycall_two_arm_rate() labels", {
 })
 
 test_that("large counts are printed as plain integers", {
-  # Known bug: paste0() on a double 100000 gives "1e+05", so the label reads
+  # Fixed bug: paste0() on a double 100000 gives "1e+05", so the label reads
   # "1e+05/2e+05 (50.0%)". Integers print fine; doubles from arithmetic do not.
-  skip("Known bug: double counts >= 1e5 print in scientific notation ('1e+05/2e+05').")
   expect_identical(mysterycall_format_pct(n = 100000, d = 200000), "100000/200000 (50.0%)")
 })
 
 test_that("a numerator larger than its denominator is refused", {
-  # Known bug: n > d is accepted and prints "5/3 (166.7%)", which no
+  # Fixed bug: n > d is accepted and prints "5/3 (166.7%)", which no
   # proportion can be; it signals swapped or mismatched counts.
-  skip("Known bug: n > d accepted silently ('5/3 (166.7%)').")
   expect_error(mysterycall_format_pct(n = 5, d = 3))
 })

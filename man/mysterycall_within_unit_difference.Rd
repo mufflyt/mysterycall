@@ -45,7 +45,9 @@ are averaged first, so a repeat attempt cannot enter a pair twice.
 \details{
 Each \code{by} stratum is summarised over its unit-level pairs. The \code{"overall"}
 row first collapses each unit to the mean of its stratum differences, so a
-unit contributing three strata still counts once.
+unit contributing three strata still counts once. A unit whose \code{by} value
+is \code{NA} is left out of the stratum rows, with a warning giving the count,
+but still counts in \code{"overall"}.
 }
 \examples{
 d <- data.frame(npi = rep(1:6, each = 2), ins = rep(c("Medicaid", "BCBS"), 6),

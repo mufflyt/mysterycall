@@ -27,7 +27,9 @@ Default \code{0.001}.}
 
 \item{test}{Character or \code{NULL}. When given (for example the \code{method} of a
 \code{\link[=mysterycall_test_categorical]{mysterycall_test_categorical()}} result), it is appended so the prose names
-the test: \code{"p = 0.070, Fisher's exact test"}. Default \code{NULL} adds nothing.}
+the test: \code{"p = 0.070, Fisher's exact test"}. Default \code{NULL} (or a
+zero-length vector) adds nothing. Otherwise \code{test} must have length 1 or
+the length of \code{p}.}
 }
 \value{
 A character vector the length of \code{p}.

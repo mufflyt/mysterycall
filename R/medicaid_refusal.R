@@ -7,7 +7,8 @@
 #' @param accepted,refused,not_medicaid_call,undetermined Character. The code
 #'   for each answer. Defaults match the standard mystery-caller instrument:
 #'   1 = accepts Medicaid, 2 = does not accept Medicaid, 3 = not applicable
-#'   because the call was commercial, 4 = no answer.
+#'   because the call was commercial, 4 = no answer. Each must be a single,
+#'   non-missing, non-empty value; a number is accepted and stored as text.
 #'
 #' @return A named character vector with elements `accepted`, `refused`,
 #'   `not_medicaid_call` and `undetermined`.
@@ -17,6 +18,13 @@
 #' @export
 mysterycall_medicaid_codes <- function(accepted = "1", refused = "2",
                                        not_medicaid_call = "3", undetermined = "4") {
+  args <- list(accepted = accepted, refused = refused,
+               not_medicaid_call = not_medicaid_call, undetermined = undetermined)
+  bad <- names(args)[!vapply(args, function(v) length(v) == 1L && !is.na(v) &&
+                               nzchar(as.character(v)), logical(1))]
+  if (length(bad))
+    stop("Each Medicaid code must be a single, non-missing, non-empty value; check: ",
+         paste(bad, collapse = ", "), ".", call. = FALSE)
   codes <- c(accepted = accepted, refused = refused,
              not_medicaid_call = not_medicaid_call, undetermined = undetermined)
   checkmate::assert_character(codes, any.missing = FALSE, unique = TRUE)
@@ -77,7 +85,9 @@ mysterycall_validate_medicaid_status <- function(status,
 #' comparison the commercial arm is the reference group that by construction
 #' faces no Medicaid refusal, so it scores 0 (`"zero"`). A call coded
 #' "not a Medicaid call" is treated as commercial whatever its insurance label;
-#' use [mysterycall_medicaid_conflicts()] to list those rows.
+#' use [mysterycall_medicaid_conflicts()] to list those rows. A call with `NA`
+#' insurance stays `NA` under either setting unless it is coded "not a
+#' Medicaid call": an unknown arm is not evidence of a commercial call.
 #'
 #' @inheritParams mysterycall_validate_medicaid_status
 #' @param insurance Vector of insurance arms, one per call.
@@ -106,7 +116,8 @@ mysterycall_medicaid_refused <- function(status, insurance,
 
   out <- rep(NA_integer_, length(s))
   out[is_med & definite] <- as.integer(s[is_med & definite] == codes[["refused"]])
-  out[!is_med | not_med_call] <- if (non_medicaid == "zero") 0L else NA_integer_
+  commercial <- (!is.na(insurance) & !is_med) | not_med_call
+  out[commercial] <- if (non_medicaid == "zero") 0L else NA_integer_
   out
 }
 
@@ -153,6 +164,10 @@ mysterycall_medicaid_disparity_scope <- function(status, codes = mysterycall_med
 mysterycall_medicaid_conflicts <- function(status, insurance, label = NULL,
                                            medicaid_label = "Medicaid",
                                            codes = mysterycall_medicaid_codes()) {
+  if (length(status) != length(insurance) ||
+      (!is.null(label) && length(label) != length(status)))
+    stop("`status`, `insurance` and `label` (when given) must be the same length.",
+         call. = FALSE)
   s <- .mc_status(status)
   med <- !is.na(insurance) & insurance == medicaid_label
   i <- which((med & !is.na(s) & s == codes[["not_medicaid_call"]]) |

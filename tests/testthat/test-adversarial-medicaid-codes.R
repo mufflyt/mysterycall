@@ -40,10 +40,9 @@ test_that("missing or non-scalar codes are refused", {
 })
 
 test_that("a codebook must have exactly one code per answer", {
-  # Known bug: assert_character() does not check length, so accepted = NULL
+  # Fixed bug: assert_character() does not check length, so accepted = NULL
   # returns a 3-element codebook with no "accepted" entry, and a length-2 code
   # returns 5 elements; downstream codes[["accepted"]] then errors or misreads.
-  skip("Known bug: mysterycall_medicaid_codes() accepts NULL or multi-value codes")
   expect_error(mysterycall_medicaid_codes(accepted = NULL))
   expect_error(mysterycall_medicaid_codes(accepted = c("1", "5")))
 })
