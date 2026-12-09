@@ -1,0 +1,132 @@
+---
+title: "Physicians Who Share a Practice: Clustering Sensitivity"
+output:
+  rmarkdown::html_vignette:
+    toc: true
+    toc_depth: 2
+description: >
+  Physicians in one practice may share a scheduler and an appointment book.
+  mysterycall_clustering_sensitivity() refits an interaction under four
+  random-effect structures so you can show the result does not depend on
+  treating those physicians as independent.
+vignette: >
+  %\VignetteIndexEntry{Physicians Who Share a Practice: Clustering Sensitivity}
+  %\VignetteEncoding{UTF-8}
+  %\VignetteEngine{knitr::rmarkdown}
+---
+
+```{r setup, include = FALSE, purl=FALSE}
+eval_vignettes <- identical(tolower(Sys.getenv("NOT_CRAN")), "true") &&
+  requireNamespace("glmmTMB", quietly = TRUE)
+knitr::opts_chunk$set(
+  collapse  = TRUE,
+  comment   = "#>",
+  eval      = eval_vignettes
+)
+library(mysterycall)
+```
+
+## The reviewer's question
+
+Most mystery-caller studies sample physicians and fit a physician random
+intercept. But two physicians in the same group practice may be booked by the
+same front desk, so their calls are not independent. A reviewer may ask: does
+your finding survive if you account for practices?
+
+`mysterycall_clustering_sensitivity()` answers that by refitting your full and
+reduced models under four random-effect structures and reporting the
+likelihood-ratio test of the full model (for example, an insurance by scenario
+interaction) under each.
+
+## A simulated study
+
+Sixty physicians in forty practices: twenty practices hold two physicians, the
+rest one. Each physician is called four times (two insurance arms, two
+scenarios), and the Medicaid penalty appears in one scenario only.
+
+```{r simulate}
+set.seed(42)
+n_phys <- 60
+phys <- data.frame(npi = seq_len(n_phys),
+                   practice = c(rep(1:20, each = 2), 21:40))
+d <- phys[rep(seq_len(n_phys), each = 4), ]
+d$insurance <- rep(c("BCBS", "Medicaid"), nrow(d) / 2)
+d$scenario  <- rep(c("Incontinence", "Incontinence", "Prolapse", "Prolapse"), n_phys)
+practice_effect  <- stats::rnorm(40, 0, 0.2)
+physician_effect <- stats::rnorm(n_phys, 0, 0.4)
+mu <- exp(3.3 + practice_effect[d$practice] + physician_effect[d$npi] +
+          0.35 * (d$insurance == "Medicaid" & d$scenario == "Prolapse"))
+d$bd <- stats::rnbinom(nrow(d), mu = mu, size = 4)
+```
+
+## Four structures
+
+```{r fit}
+res <- mysterycall_clustering_sensitivity(
+  d,
+  full    = bd ~ insurance * scenario,
+  reduced = bd ~ insurance + scenario,
+  unit_col = "npi", cluster_col = "practice")
+res
+```
+
+- **`primary`**, `(1 | npi)`: the model in the paper.
+- **`nested`**, `(1 | practice/npi)`: physicians within practices. This is the
+  right check. It keeps the physician term and adds a practice term, so it can
+  only absorb *more* dependence than the primary model.
+- **`cluster_only`**, `(1 | practice)`: replaces the physician term with a
+  practice term. It throws away physician identity, which usually carries most
+  of the between-unit variance, and it fits worse. Compare `aic_full`.
+- **`one_unit_per_cluster`**, `(1 | npi)` on a subset: all calls of one
+  physician per practice (the physician with the most calls, ties broken by
+  identifier), so no two physicians share a practice at all.
+
+## Reading the result
+
+If the interaction P is similar under `primary`, `nested` and
+`one_unit_per_cluster`, sharing a practice is not driving the finding.
+
+Do not treat `cluster_only` as the strictest test because its P value is the
+largest. A model that discards the physician term is not stricter, it is
+misspecified, and its larger AIC says so. It is reported so that this mistake
+is visible rather than made.
+
+Expect `one_unit_per_cluster` to have a larger P even when nothing is wrong:
+it drops every second physician in shared practices, and less data means less
+power. Report its N with it.
+
+## How much sharing is there?
+
+```{r sharing}
+attr(res, "sharing")
+```
+
+`clusters` is the number of practices, `shared_clusters` the number holding
+more than one physician, and `calls_in_shared` the calls in those practices.
+If few practices are shared, the four structures will agree almost by
+construction, and one sentence in the paper is enough.
+
+## Scenario estimates under the nested model
+
+The fitted full models are kept, so you can report the estimate that matters
+under the nested structure, not only a P value.
+
+```{r emmeans, eval = eval_vignettes && requireNamespace("emmeans", quietly = TRUE)}
+nested <- attr(res, "models")$nested
+emm <- emmeans::emmeans(nested, ~ insurance | scenario, type = "response")
+emmeans::contrast(emm, "revpairwise", by = "scenario")
+```
+
+## A common slip
+
+Restricting to "one physician per practice" with `group_by(practice) |>
+slice(1)` on the call-level data keeps one *call* per practice, not one
+physician. Every physician then has a single observation, the physician random
+intercept cannot be separated from the residual, and the result describes a
+different sample than the text says. The helper selects physicians first and
+keeps all of their calls.
+
+The function also refuses data in which one physician appears in more than one
+practice, because nesting needs each physician inside a single practice.
+Resolve those rows upstream (for example, assign each physician the practice
+where most calls were placed) before running it.
