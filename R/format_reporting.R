@@ -78,6 +78,10 @@ mysterycall_format_ci <- function(lower,
 #' @param threshold Numeric. Values below this print as `"< threshold"`.
 #'   Default `0.001`.
 #'
+#' @param test Character or `NULL`. When given (for example the `method` of a
+#'   [mysterycall_test_categorical()] result), it is appended so the prose names
+#'   the test: `"p = 0.070, Fisher's exact test"`. Default `NULL` adds nothing.
+#'
 #' @return A character vector the length of `p`.
 #'
 #' @references
@@ -95,8 +99,10 @@ mysterycall_format_ci <- function(lower,
 mysterycall_format_p <- function(p,
                                  digits    = 3L,
                                  name      = NULL,
-                                 threshold = 0.001) {
+                                 threshold = 0.001,
+                                 test      = NULL) {
   checkmate::assert_numeric(p)
+  if (!is.null(test)) checkmate::assert_character(test)
   checkmate::assert_count(digits)
   checkmate::assert_number(threshold, lower = 0, upper = 1)
   if (!is.null(name)) checkmate::assert_string(name)
@@ -109,6 +115,7 @@ mysterycall_format_p <- function(p,
   if (!is.null(name)) {
     out <- ifelse(small, paste0(name, " ", out), paste0(name, " = ", out))
   }
+  if (!is.null(test)) out <- paste0(out, ", ", test)
   out[is.na(p)] <- NA_character_
   out
 }

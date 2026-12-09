@@ -68,6 +68,83 @@ NULL
 }
 
 
+#' US federal holidays as observed, in base R
+#'
+#' The 11 federal holidays (New Year's Day, Martin Luther King Jr. Day,
+#' Presidents Day, Memorial Day, Juneteenth, Independence Day, Labor Day,
+#' Columbus Day, Veterans Day, Thanksgiving, Christmas) for each year, with
+#' fixed-date holidays observed on Friday when they fall on Saturday and Monday
+#' when they fall on Sunday. Needs no other package, so business days can be
+#' counted when bizdays is unavailable.
+#'
+#' @param start_year,end_year Single integers, inclusive.
+#' @return A sorted `Date` vector.
+#' @examples
+#' h <- mysterycall_us_federal_holidays(2026, 2026)
+#' as.Date(c("2026-06-19", "2026-07-03", "2026-11-26")) %in% h
+#' @family business days
+#' @export
+mysterycall_us_federal_holidays <- function(start_year, end_year = start_year) {
+  if (!is.numeric(start_year) || !is.numeric(end_year) ||
+      length(start_year) != 1L || length(end_year) != 1L) {
+    stop("`start_year` and `end_year` must each be a single number.", call. = FALSE)
+  }
+  if (end_year < start_year) stop("`end_year` must be >= `start_year`.", call. = FALSE)
+  holidays <- vector("list", as.integer(end_year - start_year + 1L))
+
+  for (i in seq_along(holidays)) {
+    yr <- as.integer(start_year) + i - 1L
+
+    fixed <- lapply(
+      list(
+        paste0(yr, "-01-01"),  # New Year's Day
+        paste0(yr, "-06-19"),  # Juneteenth
+        paste0(yr, "-07-04"),  # Independence Day
+        paste0(yr, "-11-11"),  # Veterans Day
+        paste0(yr, "-12-25")   # Christmas
+      ),
+      function(s) .mc_observe(as.Date(s))
+    )
+
+    floating <- list(
+      .mc_nth_weekday(yr,  1L, 2L, 3L),   # MLK Day:       3rd Monday Jan
+      .mc_nth_weekday(yr,  2L, 2L, 3L),   # Presidents Day: 3rd Monday Feb
+      .mc_last_weekday(yr, 5L, 2L),        # Memorial Day:  last Monday May
+      .mc_nth_weekday(yr,  9L, 2L, 1L),   # Labor Day:      1st Monday Sep
+      .mc_nth_weekday(yr, 10L, 2L, 2L),   # Columbus Day:   2nd Monday Oct
+      .mc_nth_weekday(yr, 11L, 5L, 4L)    # Thanksgiving:   4th Thursday Nov
+    )
+
+    holidays[[i]] <- do.call(c, c(fixed, floating))
+  }
+
+  all_holidays <- sort(unique(do.call(c, holidays)))
+  all_holidays
+}
+
+# Base-R business-day count over (start, end]: weekdays that are not observed
+# federal holidays, with a non-business start rolled forward to the next
+# business day. Matches bizdays::bizdays() with the USFederal calendar; used
+# when bizdays is not installed.
+.mc_count_business_days_base <- function(start_date, end_date) {
+  start_date <- as.Date(start_date); end_date <- as.Date(end_date)
+  ok  <- !is.na(start_date) & !is.na(end_date) & end_date >= start_date
+  out <- rep(NA_integer_, length(start_date))
+  if (!any(ok)) return(out)
+  yrs <- as.integer(format(c(start_date[ok], end_date[ok]), "%Y"))
+  hol <- mysterycall_us_federal_holidays(min(yrs), max(yrs) + 1L)
+  out[ok] <- mapply(function(a, b) {
+    if (a == b) return(0L)
+    d <- seq(a + 1L, b, by = "day")
+    n <- sum(!as.POSIXlt(d)$wday %in% c(0L, 6L) & !d %in% hol)
+    # bizdays rolls a weekend or holiday start forward to the next business day.
+    start_off <- as.POSIXlt(a)$wday %in% c(0L, 6L) || a %in% hol
+    as.integer(n - (start_off && n > 0L))
+  }, start_date[ok], end_date[ok])
+  out
+}
+
+
 #' Build a US federal holiday calendar
 #'
 #' Creates a [bizdays::create.calendar()] object covering all 11 US federal
@@ -115,35 +192,7 @@ mysterycall_us_federal_calendar <- function(
     stop("`end_year` must be >= `start_year`.", call. = FALSE)
   }
 
-  holidays <- vector("list", as.integer(end_year - start_year + 1L))
-
-  for (i in seq_along(holidays)) {
-    yr <- as.integer(start_year) + i - 1L
-
-    fixed <- lapply(
-      list(
-        paste0(yr, "-01-01"),  # New Year's Day
-        paste0(yr, "-06-19"),  # Juneteenth
-        paste0(yr, "-07-04"),  # Independence Day
-        paste0(yr, "-11-11"),  # Veterans Day
-        paste0(yr, "-12-25")   # Christmas
-      ),
-      function(s) .mc_observe(as.Date(s))
-    )
-
-    floating <- list(
-      .mc_nth_weekday(yr,  1L, 2L, 3L),   # MLK Day:       3rd Monday Jan
-      .mc_nth_weekday(yr,  2L, 2L, 3L),   # Presidents Day: 3rd Monday Feb
-      .mc_last_weekday(yr, 5L, 2L),        # Memorial Day:  last Monday May
-      .mc_nth_weekday(yr,  9L, 2L, 1L),   # Labor Day:      1st Monday Sep
-      .mc_nth_weekday(yr, 10L, 2L, 2L),   # Columbus Day:   2nd Monday Oct
-      .mc_nth_weekday(yr, 11L, 5L, 4L)    # Thanksgiving:   4th Thursday Nov
-    )
-
-    holidays[[i]] <- do.call(c, c(fixed, floating))
-  }
-
-  all_holidays <- sort(unique(do.call(c, holidays)))
+  all_holidays <- mysterycall_us_federal_holidays(start_year, end_year)
 
   bizdays::create.calendar(
     name      = "USFederal",
@@ -189,8 +238,12 @@ mysterycall_count_business_days <- function(start_date,
                                             end_date,
                                             calendar = NULL) {
   if (!requireNamespace("bizdays", quietly = TRUE)) {
-    warning("Package 'bizdays' is not installed; returning CALENDAR days (weekends/holidays NOT excluded) in a business-days slot. Results differ from the business-day outcome. Install with: install.packages('bizdays')", call. = FALSE)
-    return(as.integer(as.Date(end_date) - as.Date(start_date)))
+    if (!is.null(calendar))
+      stop("A `calendar` was given but bizdays is not installed.", call. = FALSE)
+    message("bizdays is not installed; counting weekdays minus US federal holidays in base R.")
+    n <- max(length(start_date), length(end_date))
+    return(.mc_count_business_days_base(rep_len(as.Date(start_date), n),
+                                        rep_len(as.Date(end_date), n)))
   }
   if (is.null(calendar)) calendar <- mysterycall_us_federal_calendar()
 
@@ -270,10 +323,10 @@ mysterycall_business_days <- function(data,
                                       result_col = "business_days_until_appointment",
                                       calendar   = NULL) {
   if (!requireNamespace("bizdays", quietly = TRUE)) {
-    warning("Package 'bizdays' is not installed; column '", result_col, "' will hold CALENDAR days (weekends/holidays NOT excluded), not business days. Install with: install.packages('bizdays')", call. = FALSE)
+    message("bizdays is not installed; counting weekdays minus US federal holidays in base R.")
     validate_dataframe(data, name = "data", allow_zero_rows = FALSE)
     validate_required_columns(data, c(call_col, appt_col), name = "data")
-    data[[result_col]] <- as.integer(as.Date(data[[appt_col]]) - as.Date(data[[call_col]]))
+    data[[result_col]] <- .mc_count_business_days_base(data[[call_col]], data[[appt_col]])
     return(data)
   }
 

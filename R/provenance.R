@@ -166,3 +166,69 @@ print.mysterycall_provenance <- function(x, ...) {
   cat(.format_provenance(x), "\n")
   invisible(x)
 }
+
+#' Stamp a reported value with the analysis run that produced it
+#'
+#' Attaches a short hash of the model formula, the data snapshot date and the
+#' business-day calendar to a value (a number, a table, a sentence). Values
+#' printed in the abstract, tables and supplements can then be checked with
+#' [mysterycall_check_stamps()] to show they came from the same run, which
+#' catches a supplement regenerated from an older model.
+#'
+#' @param value Any R object to be reported.
+#' @param model_formula A formula or character string.
+#' @param data_date Date (or string) of the data snapshot.
+#' @param calendar Character name of the business-day calendar, or `NULL`.
+#'
+#' @return `value`, unchanged, with attribute `"mysterycall_stamp"`: a list of
+#'   `model_formula`, `data_date`, `calendar` and `hash` (12 hex characters).
+#' @examples
+#' irr <- mysterycall_stamp(1.30, days ~ insurance * scenario + (1 | npi),
+#'                          "2026-08-01", "us_federal")
+#' attr(irr, "mysterycall_stamp")$hash
+#' @family provenance
+#' @export
+mysterycall_stamp <- function(value, model_formula, data_date, calendar = NULL) {
+  f   <- if (inherits(model_formula, "formula")) paste(deparse(model_formula), collapse = " ")
+         else as.character(model_formula)
+  checkmate::assert_string(f)
+  key <- paste(gsub("\\s+", " ", f), as.character(data_date),
+               if (is.null(calendar)) "" else calendar, sep = "|")
+  tmp <- tempfile(); on.exit(unlink(tmp))
+  writeLines(key, tmp, useBytes = TRUE)
+  stamp <- list(model_formula = f, data_date = as.character(data_date),
+                calendar = calendar, hash = substr(unname(tools::md5sum(tmp)), 1, 12))
+  attr(value, "mysterycall_stamp") <- stamp
+  value
+}
+
+#' Check that a set of stamped values came from one analysis run
+#'
+#' @param ... Stamped values, or a single named list of them.
+#' @return Invisibly, the shared hash. Errors when any value is unstamped or
+#'   when the stamps differ, naming the values and what differs.
+#' @examples
+#' a <- mysterycall_stamp(1.30, "days ~ insurance", "2026-08-01")
+#' b <- mysterycall_stamp("18%", "days ~ insurance", "2026-08-01")
+#' mysterycall_check_stamps(abstract = a, table2 = b)
+#' @family provenance
+#' @export
+mysterycall_check_stamps <- function(...) {
+  vals <- list(...)
+  if (length(vals) == 1L && is.list(vals[[1]]) && is.null(attr(vals[[1]], "mysterycall_stamp")))
+    vals <- vals[[1]]
+  nm <- names(vals); if (is.null(nm)) nm <- rep("", length(vals))
+  nm[nm == ""] <- paste0("value", which(nm == ""))
+  st <- lapply(vals, attr, "mysterycall_stamp")
+  if (any(none <- vapply(st, is.null, logical(1))))
+    stop("Unstamped value(s): ", paste(nm[none], collapse = ", "), call. = FALSE)
+  h <- vapply(st, `[[`, character(1), "hash")
+  if (length(unique(h)) > 1L) {
+    desc <- vapply(st, function(s) sprintf("%s | %s | %s", s$model_formula, s$data_date,
+                                           if (is.null(s$calendar)) "-" else s$calendar),
+                   character(1))
+    stop("Values come from different analysis runs:\n",
+         paste0("  ", nm, ": ", h, "  (", desc, ")", collapse = "\n"), call. = FALSE)
+  }
+  invisible(h[[1]])
+}

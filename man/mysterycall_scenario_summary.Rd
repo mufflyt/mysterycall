@@ -85,6 +85,7 @@ cat(res$sentence)
 \code{\link[=mysterycall_sensitivity_both_insurance]{mysterycall_sensitivity_both_insurance()}}
 
 Other descriptive helpers:
+\code{\link[=mysterycall_call_grid_accounting]{mysterycall_call_grid_accounting()}},
 \code{\link[=mysterycall_demographics_sentence]{mysterycall_demographics_sentence()}},
 \code{\link[=mysterycall_descriptive_stats]{mysterycall_descriptive_stats()}},
 \code{\link[=mysterycall_distribution_summary]{mysterycall_distribution_summary()}},

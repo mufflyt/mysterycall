@@ -51,6 +51,7 @@ mysterycall_distribution_summary(df, "insurance")
 \code{\link[=mysterycall_descriptive_stats]{mysterycall_descriptive_stats()}} for numeric summaries.
 
 Other descriptive helpers:
+\code{\link[=mysterycall_call_grid_accounting]{mysterycall_call_grid_accounting()}},
 \code{\link[=mysterycall_demographics_sentence]{mysterycall_demographics_sentence()}},
 \code{\link[=mysterycall_descriptive_stats]{mysterycall_descriptive_stats()}},
 \code{\link[=mysterycall_facet_histogram]{mysterycall_facet_histogram()}},

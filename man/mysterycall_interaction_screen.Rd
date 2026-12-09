@@ -12,7 +12,8 @@ mysterycall_interaction_screen(
   p_adjust_method = "none",
   max_pairs = 50L,
   output_dir = NULL,
-  filename = "interaction_screen.csv"
+  filename = "interaction_screen.csv",
+  family = c("gaussian", "nbinom2")
 )
 }
 \arguments{
@@ -43,6 +44,14 @@ Default \code{50L}.}
 
 \item{filename}{Character scalar. CSV file name.
 Default \code{"interaction_screen.csv"}.}
+
+\item{family}{Character scalar. \code{"gaussian"} (default, unchanged behaviour)
+fits linear mixed models with \code{\link[lmerTest:lmer]{lmerTest::lmer()}} and takes the smallest
+interaction-coefficient t-test P. \code{"nbinom2"} fits negative binomial
+GLMMs with \code{\link[glmmTMB:glmmTMB]{glmmTMB::glmmTMB()}} and tests each pair by likelihood-ratio
+test against the additive model, which suits count outcomes such as
+business days. The family used is recorded in \code{attr(result, "family")}
+so a write-up cannot describe a Gaussian screen as a count model.}
 }
 \value{
 A named list:

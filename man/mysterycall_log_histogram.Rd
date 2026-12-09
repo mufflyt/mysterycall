@@ -97,6 +97,7 @@ mysterycall_log_histogram(df, x_col = "days", facet_col = "insurance",
 }
 \seealso{
 Other descriptive helpers:
+\code{\link[=mysterycall_call_grid_accounting]{mysterycall_call_grid_accounting()}},
 \code{\link[=mysterycall_demographics_sentence]{mysterycall_demographics_sentence()}},
 \code{\link[=mysterycall_descriptive_stats]{mysterycall_descriptive_stats()}},
 \code{\link[=mysterycall_distribution_summary]{mysterycall_distribution_summary()}},

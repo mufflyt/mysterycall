@@ -126,3 +126,83 @@ print.mysterycall_scenario_coverage <- function(x, ...) {
 as.data.frame.mysterycall_scenario_coverage <- function(x, ...) {
   as.data.frame(x$coverage, ...)
 }
+
+#' Account for every planned cell and every completed call in a call grid
+#'
+#' Reconciles the planned grid (physician x scenario) with the calls actually
+#' made, so the Methods and flow diagram can state exactly where each completed
+#' call went. The closure check requires
+#' `cells completed + repeat calls + unlabelled calls + off-grid calls ==
+#' completed calls`; a failure means a call is unaccounted for.
+#'
+#' @param planned Data frame of planned cells, one row per `id_col` x
+#'   `scenario_col`.
+#' @param calls Data frame of call attempts. A missing or empty scenario means
+#'   the call was not labelled.
+#' @param id_col,scenario_col Column names shared by `planned` and `calls`.
+#' @param completed_col Logical column in `calls`: `TRUE` for a completed call.
+#'
+#' @return A list:
+#' \describe{
+#'   \item{`cells`}{`planned` with `n_attempts`, `n_completed` and `status`
+#'     (`"completed"`, `"attempted, not completed"`, `"never called"`).}
+#'   \item{`totals`}{One-row data frame: `n_planned`, `n_cells_completed`,
+#'     `n_cells_attempted_only`, `n_cells_never_called`, `n_completed_calls`,
+#'     `n_repeat_calls` (completed calls beyond the first in a cell),
+#'     `n_unlabelled`, `n_off_grid` (completed, labelled, not a planned cell),
+#'     `closure_ok`, and physicians `n_sampled`, `n_reached` (any completed
+#'     call) and `n_contributing` (a completed call in a planned cell).}
+#' }
+#' @examples
+#' planned <- expand.grid(npi = 1:2, scenario = c("A", "B"), stringsAsFactors = FALSE)
+#' calls <- data.frame(npi = c(1, 1, 1, 2, 2), scenario = c("A", "A", "B", NA, "B"),
+#'                     done = c(TRUE, TRUE, TRUE, TRUE, FALSE))
+#' mysterycall_call_grid_accounting(planned, calls, "npi", "scenario", "done")$totals
+#' @family descriptive helpers
+#' @seealso [mysterycall_scenario_coverage()]
+#' @export
+mysterycall_call_grid_accounting <- function(planned, calls, id_col, scenario_col,
+                                             completed_col) {
+  checkmate::assert_data_frame(planned, min.rows = 1L)
+  checkmate::assert_data_frame(calls)
+  checkmate::assert_names(names(planned), must.include = c(id_col, scenario_col))
+  checkmate::assert_names(names(calls), must.include = c(id_col, scenario_col, completed_col))
+  done <- calls[[completed_col]]
+  checkmate::assert_logical(done, any.missing = FALSE, .var.name = completed_col)
+  key <- function(d) paste(d[[id_col]], d[[scenario_col]], sep = "\r")
+  pk  <- key(planned)
+  if (anyDuplicated(pk)) stop("`planned` repeats a cell.", call. = FALSE)
+
+  sc <- as.character(calls[[scenario_col]])
+  labelled <- !is.na(sc) & nzchar(sc)
+  ck <- key(calls)
+  att  <- table(factor(ck[labelled], levels = pk))
+  comp <- table(factor(ck[labelled & done], levels = pk))
+  cells <- planned
+  cells$n_attempts  <- as.integer(att)
+  cells$n_completed <- as.integer(comp)
+  cells$status <- ifelse(cells$n_completed > 0L, "completed",
+                  ifelse(cells$n_attempts > 0L, "attempted, not completed", "never called"))
+
+  n_completed <- sum(done)
+  n_cells_completed <- sum(cells$n_completed > 0L)
+  n_repeat   <- sum(pmax(cells$n_completed - 1L, 0L))
+  n_unlab    <- sum(done & !labelled)
+  n_off_grid <- sum(done & labelled & !ck %in% pk)
+  reached <- unique(calls[[id_col]][done])
+  totals <- data.frame(
+    n_planned              = length(pk),
+    n_cells_completed      = n_cells_completed,
+    n_cells_attempted_only = sum(cells$status == "attempted, not completed"),
+    n_cells_never_called   = sum(cells$status == "never called"),
+    n_completed_calls      = n_completed,
+    n_repeat_calls         = n_repeat,
+    n_unlabelled           = n_unlab,
+    n_off_grid             = n_off_grid,
+    closure_ok = n_cells_completed + n_repeat + n_unlab + n_off_grid == n_completed,
+    n_sampled      = length(unique(planned[[id_col]])),
+    n_reached      = length(reached),
+    n_contributing = length(unique(cells[[id_col]][cells$n_completed > 0L]))
+  )
+  list(cells = cells, totals = totals)
+}

@@ -34,6 +34,13 @@ NULL
 #'   `NULL` uses [mysterycall_tempdir()]. Pass `NA` to skip writing.
 #' @param filename Character scalar. CSV file name.
 #'   Default `"interaction_screen.csv"`.
+#' @param family Character scalar. `"gaussian"` (default, unchanged behaviour)
+#'   fits linear mixed models with [lmerTest::lmer()] and takes the smallest
+#'   interaction-coefficient t-test P. `"nbinom2"` fits negative binomial
+#'   GLMMs with [glmmTMB::glmmTMB()] and tests each pair by likelihood-ratio
+#'   test against the additive model, which suits count outcomes such as
+#'   business days. The family used is recorded in `attr(result, "family")`
+#'   so a write-up cannot describe a Gaussian screen as a count model.
 #'
 #' @return A named list:
 #' \describe{
@@ -72,7 +79,12 @@ mysterycall_interaction_screen <- function(
     p_adjust_method = "none",
     max_pairs       = 50L,
     output_dir      = NULL,
-    filename        = "interaction_screen.csv") {
+    filename        = "interaction_screen.csv",
+    family          = c("gaussian", "nbinom2")) {
+
+  family <- match.arg(family)
+  family_label <- if (family == "gaussian") "linear mixed models (lmerTest::lmer)" else
+    "negative binomial (NB2) GLMMs (glmmTMB), likelihood-ratio tests"
 
   if (!is.data.frame(data))
     stop("`data` must be a data frame.", call. = FALSE)
@@ -86,7 +98,9 @@ mysterycall_interaction_screen <- function(
       "random_effect '%s' not found in `data`.\nAvailable columns: %s",
       random_effect, paste(names(data), collapse = ", ")
     ), call. = FALSE)
-  if (!requireNamespace("lmerTest", quietly = TRUE))
+  if (family == "nbinom2" && !requireNamespace("glmmTMB", quietly = TRUE))
+    stop("family = \"nbinom2\" requires the glmmTMB package.", call. = FALSE)
+  if (family == "gaussian" && !requireNamespace("lmerTest", quietly = TRUE))
     stop(
       "This function requires the lmerTest package.\n",
       "Install it with: install.packages(\"lmerTest\")",
@@ -103,7 +117,7 @@ mysterycall_interaction_screen <- function(
 
   if (length(factor_cols) < 2L) {
     message("fewer than 2 factor columns found \u2014 no pairs to test.")
-    return(list(
+    return(structure(list(
       interaction_results = tibble::tibble(Interaction = character(),
                                            P_Value     = numeric()),
       aic_results         = tibble::tibble(Interaction = character(),
@@ -111,7 +125,7 @@ mysterycall_interaction_screen <- function(
       best_interaction    = NULL,
       n_pairs_tested      = 0L,
       sentence            = "No significant interactions were found."
-    ))
+    ), family = family_label))
   }
 
   # Generate all pairs
@@ -138,6 +152,21 @@ mysterycall_interaction_screen <- function(
       fml <- stats::as.formula(sprintf(
         "%s ~ %s * %s + %s", outcome_col, var1, var2, random_term
       ))
+      if (family == "nbinom2") {
+        fml0  <- stats::as.formula(sprintf(
+          "%s ~ %s + %s + %s", outcome_col, var1, var2, random_term))
+        model  <- glmmTMB::glmmTMB(fml,  data = df_filtered, family = glmmTMB::nbinom2)
+        model0 <- glmmTMB::glmmTMB(fml0, data = df_filtered, family = glmmTMB::nbinom2)
+        lrt    <- stats::anova(model0, model)
+        interaction_rows[[length(interaction_rows) + 1L]] <- data.frame(
+          Interaction = interaction_label,
+          P_Value     = lrt[["Pr(>Chisq)"]][2L],
+          stringsAsFactors = FALSE
+        )
+        aic_rows[[length(aic_rows) + 1L]] <- data.frame(
+          Interaction = interaction_label, AIC = stats::AIC(model),
+          stringsAsFactors = FALSE)
+      } else {
       withCallingHandlers(
         { model <- lmerTest::lmer(fml, data = df_filtered, REML = FALSE) },
         warning = function(w) {
@@ -170,6 +199,7 @@ mysterycall_interaction_screen <- function(
         AIC         = model_aic,
         stringsAsFactors = FALSE
       )
+      }
     }, error = function(e) {
       message(sprintf("Model failed for %s: %s",
                       interaction_label, conditionMessage(e)))
@@ -222,6 +252,9 @@ mysterycall_interaction_screen <- function(
       best_interaction$AIC[1L],
       correction_note
     )
+    # Default sentence is left unchanged for backward compatibility.
+    if (family == "nbinom2")
+      sentence <- paste0(sentence, " Pairs were screened with ", family_label, ".")
   } else {
     best_interaction <- NULL
     sentence <- "No significant interactions were found."
@@ -238,12 +271,12 @@ mysterycall_interaction_screen <- function(
     message(sprintf("Interaction results written to %s", out_path))
   }
 
-  list(
+  structure(list(
     interaction_results = interaction_results,
     aic_results         = aic_results,
     best_interaction    = if (is.null(best_interaction)) NULL
                           else tibble::as_tibble(best_interaction),
     n_pairs_tested      = n_pairs_tested,
     sentence            = sentence
-  )
+  ), family = family_label)
 }

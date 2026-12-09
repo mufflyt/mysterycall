@@ -93,7 +93,9 @@
 #' @param conf_level Numeric. Confidence level (drives the post-hoc alpha).
 #'   Default `0.95`.
 #'
-#' @return A `mysterycall_categorical_test` object: a list with `method`,
+#' @return A `mysterycall_categorical_test` object. `method` names the test
+#'   actually run, `method_requested` the `method` argument, and
+#'   `auto_switched` is `TRUE` when `"auto"` moved to an exact test. Also a list with `method`,
 #'   `statistic`, `df`, `p_value`, `cramers_v`, `effect_size` (label),
 #'   `n`, `min_expected`, `table`, and `posthoc` (a tibble or `NULL`).
 #'
@@ -198,7 +200,11 @@ mysterycall_test_categorical <- function(
       table        = tab,
       posthoc      = ph,
       settings     = list(row_var = row_var, col_var = col_var,
-                          conf_level = conf_level, p_adjust = p_adjust)
+                          conf_level = conf_level, p_adjust = p_adjust),
+      # Which test was asked for, and whether "auto" moved to an exact test,
+      # so prose can name the test that produced the P value.
+      method_requested = method,
+      auto_switched    = method == "auto" && use_exact
     ),
     class = "mysterycall_categorical_test"
   )
