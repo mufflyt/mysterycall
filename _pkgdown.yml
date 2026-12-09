@@ -216,6 +216,9 @@ reference:
       - mysterycall_academic_patterns
       - mysterycall_government_patterns
       - mysterycall_age
+      - mysterycall_decode_redcap_transfers
+      - mysterycall_as_logical_flag
+      - mysterycall_impute_standardize
 
   - title: "Business Days"
     desc: >
@@ -692,6 +695,19 @@ reference:
       - mysterycall_within_unit_difference
       - mysterycall_clustering_sensitivity
 
+  - title: "Analysis Gates"
+    desc: >
+      Gates that stop an analysis instead of reporting on it afterwards: a frozen
+      statistical analysis plan, reporting-scale drift, YAML row contracts, and
+      power-curve table integrity.
+    contents:
+      - mysterycall_read_sap
+      - mysterycall_sap_hash
+      - mysterycall_gate_sap
+      - mysterycall_estimand_drift
+      - mysterycall_validate_row_contract
+      - mysterycall_gate_power_curve
+
   - title: "Matched-Pair Analyses"
     desc: >
       Within-practice paired comparisons for the matched-pair design (same
@@ -707,6 +723,7 @@ reference:
     contents:
       - mysterycall_build_matched_controls
       - mysterycall_geocode_city_state
+      - mysterycall_haversine_miles
       - mysterycall_normalize_org_name
       - MYSTERYCALL_GENERIC_ORG_TOKENS
       - mysterycall_org_tokens
@@ -931,6 +948,10 @@ articles:
       - data-cleaning
       - guarding-contaminated-outcomes
       - cohort-provenance
+      - redcap-transfers
+      - logical-flags
+      - impute-standardize
+      - row-contracts
 
   - title: "Demographics"
     navbar: Demographics
@@ -959,4 +980,8 @@ articles:
       - writing-results-section
       - supplementary-digital-content
       - subspecialist-density
+      - haversine-distance
+      - frozen-analysis-plan
+      - estimand-drift
+      - power-curve-gate
 

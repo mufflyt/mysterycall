@@ -1,0 +1,93 @@
+---
+title: "Yes/No Columns Without Losing the Missing Values"
+output:
+  rmarkdown::html_vignette:
+    toc: true
+    toc_depth: 2
+    df_print: kable
+description: >
+  Converting yes/no columns to logical without turning missing or unreadable values into FALSE, which silently changes every rate built on the flag.
+vignette: >
+  %\VignetteIndexEntry{Yes/No Columns Without Losing the Missing Values}
+  %\VignetteEncoding{UTF-8}
+  %\VignetteEngine{knitr::rmarkdown}
+---
+
+```{r setup, include = FALSE, purl=FALSE}
+eval_vignettes <- identical(tolower(Sys.getenv("NOT_CRAN")), "true")
+knitr::opts_chunk$set(
+  collapse  = TRUE,
+  comment   = "#>",
+  eval      = eval_vignettes
+)
+library(mysterycall)
+```
+
+## The problem
+
+The same yes/no answer arrives spelled many ways: `"Yes"`, `"Y"`, `"TRUE"`,
+`"1"`, `1`, `TRUE`. A common shortcut is
+
+```r
+tolower(x) %in% c("yes", "true", "1")
+```
+
+It looks harmless, but every value that is missing or unreadable comes back as
+`FALSE`. "Not recorded" is counted as "no", and the denominator of every rate
+built on the flag is wrong.
+
+```{r shortcut}
+accepts_medicaid <- c("Yes", "no", "", NA, "Y", "unknown", "No")
+shortcut <- tolower(trimws(accepts_medicaid)) %in% c("yes", "y", "true", "1")
+mean(shortcut)   # 2 of 7: missing rows counted as "no"
+```
+
+## The function
+
+`mysterycall_as_logical_flag()` keeps missing values missing and refuses values
+it does not recognise.
+
+```{r flag}
+flag <- mysterycall_as_logical_flag(accepts_medicaid)
+flag
+mean(flag, na.rm = TRUE)   # 2 of 4 recorded answers
+```
+
+## Reading the output
+
+* `TRUE` tokens: `1`, `true`, `t`, `yes`, `y`.
+* `FALSE` tokens: `0`, `false`, `f`, `no`, `n`.
+* `NA` tokens: `NA`, `""`, `na`, `n/a`, `unknown`, `missing`, `.`.
+
+Case and surrounding whitespace are ignored, numbers are compared by value
+(`1`, `1L` and `1.0` are all `TRUE`), factors are read by their labels, and
+logical input is returned unchanged. The rate is now over the four answers that
+were actually recorded, which is the denominator the methods section should
+state.
+
+## Domain words
+
+Registries often use words of their own. Add them explicitly:
+
+```{r extra}
+mysterycall_as_logical_flag(
+  c("accepted", "declined", "Accepted", NA),
+  extra_true = "accepted", extra_false = "declined"
+)
+```
+
+## Pitfalls
+
+* **Unrecognised values are an error.** Mapping `"maybe"` to `FALSE` hides a
+  coding problem as a "no"; mapping it to `NA` hides it as missingness. Either
+  changes a rate silently, so the function stops and names the values:
+
+  ```{r unknown}
+  try(mysterycall_as_logical_flag(c("yes", "maybe", "2")))
+  ```
+
+  Add the token to `extra_true` or `extra_false` if it has a real meaning, or
+  recode it to `NA` first if it does not.
+* **A token in both lists** (for example `extra_true = "n"`) is an error.
+* **Report the missing count.** Keeping `NA` only helps if the table shows how
+  many rows it excluded: `sum(is.na(flag))`.
