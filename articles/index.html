@@ -51,6 +51,8 @@
     <li><a class="dropdown-item" href="../articles/linear-mixed-models.html">Linear Mixed Models for Wait-Time Analysis</a></li>
     <li><a class="dropdown-item" href="../articles/logistic-model.html">Logistic Model: Appointment Offered (Yes/No)</a></li>
     <li><a class="dropdown-item" href="../articles/two-part-denominators.html">The Two-Part Model and the Denominator Trap</a></li>
+    <li><a class="dropdown-item" href="../articles/within-unit-difference.html">Each Office as Its Own Control: Paired Within-Unit Differences</a></li>
+    <li><a class="dropdown-item" href="../articles/clustering-sensitivity.html">Physicians Who Share a Practice: Clustering Sensitivity</a></li>
     <li><a class="dropdown-item" href="../articles/adding-covariates.html">Adding Physician Covariates to the Wait-Time Model</a></li>
     <li><a class="dropdown-item" href="../articles/power-analysis.html">Power Analysis and Sample Size for Mystery Caller Studies</a></li>
     <li><a class="dropdown-item" href="../articles/table-generation.html">Generating Publication Tables</a></li>
@@ -143,6 +145,10 @@
         <dd>
         </dd><dt><a href="two-part-denominators.html">The Two-Part Model and the Denominator Trap</a></dt>
         <dd><p>Access has two stages, whether an appointment is offered and how long the wait is among offers. Each stage needs its own denominator, and exclusion criteria that absorb the no-offer outcome will silently destroy the first stage.</p>
+        </dd><dt><a href="within-unit-difference.html">Each Office as Its Own Control: Paired Within-Unit Differences</a></dt>
+        <dd><p>In a crossed audit design every physician is called under both insurance arms. mysterycall_within_unit_difference() reports the paired difference inside each physician, the contrast a reviewer means by “each office serves as its own control”.</p>
+        </dd><dt><a href="clustering-sensitivity.html">Physicians Who Share a Practice: Clustering Sensitivity</a></dt>
+        <dd><p>Physicians in one practice may share a scheduler and an appointment book. mysterycall_clustering_sensitivity() refits an interaction under four random-effect structures so you can show the result does not depend on treating those physicians as independent.</p>
         </dd><dt><a href="adding-covariates.html">Adding Physician Covariates to the Wait-Time Model</a></dt>
         <dd>
         </dd><dt><a href="power-analysis.html">Power Analysis and Sample Size for Mystery Caller Studies</a></dt>

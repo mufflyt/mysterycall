@@ -53,6 +53,8 @@ response variable, and optional random effect."><meta property="og:image" conten
     <li><a class="dropdown-item" href="../articles/linear-mixed-models.html">Linear Mixed Models for Wait-Time Analysis</a></li>
     <li><a class="dropdown-item" href="../articles/logistic-model.html">Logistic Model: Appointment Offered (Yes/No)</a></li>
     <li><a class="dropdown-item" href="../articles/two-part-denominators.html">The Two-Part Model and the Denominator Trap</a></li>
+    <li><a class="dropdown-item" href="../articles/within-unit-difference.html">Each Office as Its Own Control: Paired Within-Unit Differences</a></li>
+    <li><a class="dropdown-item" href="../articles/clustering-sensitivity.html">Physicians Who Share a Practice: Clustering Sensitivity</a></li>
     <li><a class="dropdown-item" href="../articles/adding-covariates.html">Adding Physician Covariates to the Wait-Time Model</a></li>
     <li><a class="dropdown-item" href="../articles/power-analysis.html">Power Analysis and Sample Size for Mystery Caller Studies</a></li>
     <li><a class="dropdown-item" href="../articles/table-generation.html">Generating Publication Tables</a></li>
@@ -142,7 +144,7 @@ internally.</p>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Formula string with random effect: days ~ `age` + (1 | name )</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Final formula object created: days ~ age + (1 | name)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> days ~ age + (1 | name)</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> &lt;environment: 0x642d299c1a78&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> &lt;environment: 0x5a814540b6c8&gt;</span>
 <span class="r-in"><span><span class="fu">mysterycall_create_formula</span><span class="op">(</span><span class="va">df</span>, <span class="st">"days"</span><span class="op">)</span>  <span class="co"># fixed-effects only</span></span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Creating formula with response variable: days</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Predictor variables identified: age, name</span>
@@ -150,7 +152,7 @@ internally.</p>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Initial formula string: days ~ `age` + `name`</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Final formula object created: days ~ age + name</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> days ~ age + name</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> &lt;environment: 0x642d2b7f9350&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> &lt;environment: 0x5a81454c68c8&gt;</span>
 <span class="r-in"><span></span></span>
 </code></pre></div>
     </div>

@@ -51,6 +51,8 @@
     <li><a class="dropdown-item" href="../articles/linear-mixed-models.html">Linear Mixed Models for Wait-Time Analysis</a></li>
     <li><a class="dropdown-item" href="../articles/logistic-model.html">Logistic Model: Appointment Offered (Yes/No)</a></li>
     <li><a class="dropdown-item" href="../articles/two-part-denominators.html">The Two-Part Model and the Denominator Trap</a></li>
+    <li><a class="dropdown-item" href="../articles/within-unit-difference.html">Each Office as Its Own Control: Paired Within-Unit Differences</a></li>
+    <li><a class="dropdown-item" href="../articles/clustering-sensitivity.html">Physicians Who Share a Practice: Clustering Sensitivity</a></li>
     <li><a class="dropdown-item" href="../articles/adding-covariates.html">Adding Physician Covariates to the Wait-Time Model</a></li>
     <li><a class="dropdown-item" href="../articles/power-analysis.html">Power Analysis and Sample Size for Mystery Caller Studies</a></li>
     <li><a class="dropdown-item" href="../articles/table-generation.html">Generating Publication Tables</a></li>
@@ -3097,6 +3099,71 @@
 
         </dt>
         <dd>US federal holidays as observed, in base R</dd>
+      </dl></div><div class="section level2">
+      <h2 id="medicaid-refusal-and-clustered-designs">Medicaid Refusal and Clustered Designs<a class="anchor" aria-label="anchor" href="#medicaid-refusal-and-clustered-designs"></a></h2>
+
+      <div class="section-desc"><p>Medicaid refusal classified from stable REDCap codes, on one or two denominators; paired within-unit differences; and whether an interaction survives clustering of physicians within practices.</p></div>
+
+      <dl></dl></div><div class="section level2">
+
+
+
+
+      <dl><dt>
+
+          <code><a href="mysterycall_medicaid_codes.html">mysterycall_medicaid_codes()</a></code>
+
+        </dt>
+        <dd>Medicaid acceptance codebook</dd>
+
+        <dt>
+
+          <code><a href="mysterycall_validate_medicaid_status.html">mysterycall_validate_medicaid_status()</a></code>
+
+        </dt>
+        <dd>Validate Medicaid acceptance codes</dd>
+
+        <dt>
+
+          <code><a href="mysterycall_medicaid_refused.html">mysterycall_medicaid_refused()</a></code>
+
+        </dt>
+        <dd>Medicaid refusal indicator from coded answers</dd>
+
+        <dt>
+
+          <code><a href="mysterycall_medicaid_definite.html">mysterycall_medicaid_definite()</a></code> <code><a href="mysterycall_medicaid_definite.html">mysterycall_medicaid_disparity_scope()</a></code>
+
+        </dt>
+        <dd>Calls with a determinate Medicaid answer</dd>
+
+        <dt>
+
+          <code><a href="mysterycall_medicaid_conflicts.html">mysterycall_medicaid_conflicts()</a></code>
+
+        </dt>
+        <dd>Rows where the Medicaid code contradicts the insurance arm</dd>
+
+        <dt>
+
+          <code><a href="mysterycall_medicaid_refusal_rate.html">mysterycall_medicaid_refusal_rate()</a></code>
+
+        </dt>
+        <dd>Medicaid refusal rate, on one or two denominators</dd>
+
+        <dt>
+
+          <code><a href="mysterycall_within_unit_difference.html">mysterycall_within_unit_difference()</a></code>
+
+        </dt>
+        <dd>Paired within-unit differences between two arms</dd>
+
+        <dt>
+
+          <code><a href="mysterycall_clustering_sensitivity.html">mysterycall_clustering_sensitivity()</a></code>
+
+        </dt>
+        <dd>Does an interaction survive clustering of units within practices?</dd>
       </dl></div><div class="section level2">
       <h2 id="matched-pair-analyses">Matched-Pair Analyses<a class="anchor" aria-label="anchor" href="#matched-pair-analyses"></a></h2>
 

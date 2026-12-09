@@ -57,7 +57,7 @@ Other logging:
 mysterycall:::mysterycall_workflow_start("Demo", total_steps = 2)
 #> ============================================================
 #>   Demo
-#>   Started: 2026-12-09 12:54:36
+#>   Started: 2026-12-09 13:30:33
 #>   Total Steps: 2
 #> ============================================================
 #> 

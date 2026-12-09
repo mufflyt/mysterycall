@@ -138,6 +138,22 @@
   exclusion criteria that absorb the no-offer outcome will silently
   destroy the first stage.
 
+- [Each Office as Its Own Control: Paired Within-Unit
+  Differences](https://mufflyt.github.io/mysterycall/articles/within-unit-difference.md):
+
+  In a crossed audit design every physician is called under both
+  insurance arms. mysterycall_within_unit_difference() reports the
+  paired difference inside each physician, the contrast a reviewer means
+  by “each office serves as its own control”.
+
+- [Physicians Who Share a Practice: Clustering
+  Sensitivity](https://mufflyt.github.io/mysterycall/articles/clustering-sensitivity.md):
+
+  Physicians in one practice may share a scheduler and an appointment
+  book. mysterycall_clustering_sensitivity() refits an interaction under
+  four random-effect structures so you can show the result does not
+  depend on treating those physicians as independent.
+
 - [Adding Physician Covariates to the Wait-Time
   Model](https://mufflyt.github.io/mysterycall/articles/adding-covariates.md):
 

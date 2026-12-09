@@ -1084,6 +1084,30 @@ and flow and call-grid accounting.
 - [`mysterycall_us_federal_holidays()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_us_federal_holidays.md)
   : US federal holidays as observed, in base R
 
+## Medicaid Refusal and Clustered Designs
+
+Medicaid refusal classified from stable REDCap codes, on one or two
+denominators; paired within-unit differences; and whether an interaction
+survives clustering of physicians within practices.
+
+- [`mysterycall_medicaid_codes()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_medicaid_codes.md)
+  : Medicaid acceptance codebook
+- [`mysterycall_validate_medicaid_status()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_validate_medicaid_status.md)
+  : Validate Medicaid acceptance codes
+- [`mysterycall_medicaid_refused()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_medicaid_refused.md)
+  : Medicaid refusal indicator from coded answers
+- [`mysterycall_medicaid_definite()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_medicaid_definite.md)
+  [`mysterycall_medicaid_disparity_scope()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_medicaid_definite.md)
+  : Calls with a determinate Medicaid answer
+- [`mysterycall_medicaid_conflicts()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_medicaid_conflicts.md)
+  : Rows where the Medicaid code contradicts the insurance arm
+- [`mysterycall_medicaid_refusal_rate()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_medicaid_refusal_rate.md)
+  : Medicaid refusal rate, on one or two denominators
+- [`mysterycall_within_unit_difference()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_within_unit_difference.md)
+  : Paired within-unit differences between two arms
+- [`mysterycall_clustering_sensitivity()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_clustering_sensitivity.md)
+  : Does an interaction survive clustering of units within practices?
+
 ## Matched-Pair Analyses
 
 Within-practice paired comparisons for the matched-pair design (same

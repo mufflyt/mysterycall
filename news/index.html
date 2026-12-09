@@ -51,6 +51,8 @@
     <li><a class="dropdown-item" href="../articles/linear-mixed-models.html">Linear Mixed Models for Wait-Time Analysis</a></li>
     <li><a class="dropdown-item" href="../articles/logistic-model.html">Logistic Model: Appointment Offered (Yes/No)</a></li>
     <li><a class="dropdown-item" href="../articles/two-part-denominators.html">The Two-Part Model and the Denominator Trap</a></li>
+    <li><a class="dropdown-item" href="../articles/within-unit-difference.html">Each Office as Its Own Control: Paired Within-Unit Differences</a></li>
+    <li><a class="dropdown-item" href="../articles/clustering-sensitivity.html">Physicians Who Share a Practice: Clustering Sensitivity</a></li>
     <li><a class="dropdown-item" href="../articles/adding-covariates.html">Adding Physician Covariates to the Wait-Time Model</a></li>
     <li><a class="dropdown-item" href="../articles/power-analysis.html">Power Analysis and Sample Size for Mystery Caller Studies</a></li>
     <li><a class="dropdown-item" href="../articles/table-generation.html">Generating Publication Tables</a></li>
@@ -99,6 +101,12 @@
 <code><a href="../reference/mysterycall_call_grid_accounting.html">mysterycall_call_grid_accounting()</a></code>: planned cells completed, attempted only, or never called; repeat, unlabelled and off-grid calls; a closure check against completed calls; sampled, reached and contributing physicians.</li>
 <li>
 <code><a href="../reference/mysterycall_us_federal_holidays.html">mysterycall_us_federal_holidays()</a></code>: the observed federal holiday list in base R (now the source for <code><a href="../reference/mysterycall_us_federal_calendar.html">mysterycall_us_federal_calendar()</a></code>). Without bizdays, the business-day helpers count weekdays minus these holidays, matching bizdays, instead of returning calendar days.</li>
+<li>
+<code><a href="../reference/mysterycall_medicaid_refused.html">mysterycall_medicaid_refused()</a></code> and companions (<code>_codes()</code>, <code>_validate_medicaid_status()</code>, <code>_definite()</code>, <code>_disparity_scope()</code>, <code>_conflicts()</code>, <code>_refusal_rate()</code>): classify Medicaid refusal from the stable REDCap code instead of the display label, keep unknown answers <code>NA</code>, fail on unrecognised codes, and report the refusal rate on determinate answers and, with <code>reached =</code>, on calls that reached a live person. The existing label-based <code><a href="../reference/mysterycall_clean_medicaid_col.html">mysterycall_clean_medicaid_col()</a></code> is unchanged.</li>
+<li>
+<code><a href="../reference/mysterycall_within_unit_difference.html">mysterycall_within_unit_difference()</a></code>: paired treatment-minus-reference differences within each unit (each office as its own control), repeat calls averaged first, with t, signed-rank and sign tests per stratum and overall.</li>
+<li>
+<code><a href="../reference/mysterycall_clustering_sensitivity.html">mysterycall_clustering_sensitivity()</a></code>: refits an interaction under physician, physician-within-practice, practice-only and one-physician-per-practice random effects, reporting each likelihood-ratio P and AIC.</li>
 </ul></div>
 <div class="section level3">
 <h3 id="data-integrity-1-6-3-9000">Data integrity<a class="anchor" aria-label="anchor" href="#data-integrity-1-6-3-9000"></a></h3>

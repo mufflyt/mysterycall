@@ -57,6 +57,8 @@ capture everything needed to reproduce the run."><meta property="og:image" conte
     <li><a class="dropdown-item" href="../articles/linear-mixed-models.html">Linear Mixed Models for Wait-Time Analysis</a></li>
     <li><a class="dropdown-item" href="../articles/logistic-model.html">Logistic Model: Appointment Offered (Yes/No)</a></li>
     <li><a class="dropdown-item" href="../articles/two-part-denominators.html">The Two-Part Model and the Denominator Trap</a></li>
+    <li><a class="dropdown-item" href="../articles/within-unit-difference.html">Each Office as Its Own Control: Paired Within-Unit Differences</a></li>
+    <li><a class="dropdown-item" href="../articles/clustering-sensitivity.html">Physicians Who Share a Practice: Clustering Sensitivity</a></li>
     <li><a class="dropdown-item" href="../articles/adding-covariates.html">Adding Physician Covariates to the Wait-Time Model</a></li>
     <li><a class="dropdown-item" href="../articles/power-analysis.html">Power Analysis and Sample Size for Mystery Caller Studies</a></li>
     <li><a class="dropdown-item" href="../articles/table-generation.html">Generating Publication Tables</a></li>
@@ -195,11 +197,11 @@ single top-level call that collects them all in one place.</p>
 <span class="r-in"><span><span class="co"># Inspect what was written</span></span></span>
 <span class="r-in"><span><span class="va">out</span> <span class="op">&lt;-</span> <span class="fu">mysterycall_session_snapshot</span><span class="op">(</span>file <span class="op">=</span> <span class="va">snap</span>, append <span class="op">=</span> <span class="cn">TRUE</span>, quiet <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">out</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Session snapshot: /tmp/RtmpgTUdrX/file28d9641e0c26.txt</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Session snapshot: /tmp/RtmpzbSgwl/file243c4a06bf82.txt</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> ============================================================</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> === REPRODUCIBILITY SNAPSHOT ===</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> ============================================================</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Date/Time: 2026-12-09 12:58:48 UTC</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Date/Time: 2026-12-09 13:35:17 UTC</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> R Version: R version 4.6.2 (2026-10-29)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Platform:  x86_64-pc-linux-gnu</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
