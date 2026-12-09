@@ -120,6 +120,7 @@ NULL
     rurality_col,
     central_col,
     transfers_col,
+    transfers_coding = "redcap",
     recode_credential,
     recode_academic,
     recode_rurality,
@@ -211,6 +212,20 @@ NULL
   data <- .recode_if_present(data, academic_col,   recode_academic,   "academic")
   data <- .recode_if_present(data, rurality_col,   recode_rurality,   "rurality")
   data <- .recode_if_present(data, central_col,    recode_central,    "central scheduling")
+
+  # The REDCap transfers field is a 1-4 dropdown, not a count (see
+  # mysterycall_decode_redcap_transfers()).
+  if (!is.null(transfers_col) && nzchar(transfers_col)) {
+    if (!transfers_col %in% names(data)) {
+      message(sprintf("  transfers_col '%s' not found; skipping decode.", transfers_col))
+    } else if (identical(transfers_coding, "redcap")) {
+      dec <- mysterycall_decode_redcap_transfers(data[[transfers_col]])
+      data[[transfers_col]] <- dec$transfers
+      data[[paste0(transfers_col, "_censored")]] <- dec$transfers_censored
+      message(sprintf("  Decoded '%s' from the REDCap 1-4 dropdown to a 0-3 count.",
+                      transfers_col))
+    }
+  }
 
   # ------------------------------------------------------------------
   # 6. Order factor levels by frequency
@@ -319,9 +334,15 @@ NULL
 #' @param central_col     Character scalar or `NULL`. Central-scheduling
 #'   indicator column. Default `"central_number_e_g_appointment_center"`.
 #'   Renamed to `"Central scheduling"` in output.
-#' @param transfers_col   Character scalar or `NULL`. Number-of-transfers
-#'   column.  No recode is applied; the column is kept as-is. Default `NULL`
-#'   (skip).
+#' @param transfers_col   Character scalar or `NULL`. Transfers column.
+#'   Default `NULL` (skip). With the default `transfers_coding = "redcap"` the
+#'   column is decoded in place from the REDCap 1-4 dropdown to a 0-3 count by
+#'   [mysterycall_decode_redcap_transfers()], and a logical
+#'   `<transfers_col>_censored` column is added (`TRUE` for "more than two").
+#'   Values outside 1-4 are an error.
+#' @param transfers_coding `"redcap"` (default) decodes `transfers_col` as the
+#'   REDCap dropdown; `"count"` keeps the column as-is, for data that already
+#'   holds a transfer count (the behaviour before version 1.7.0).
 #' @param recode_credential Named character vector mapping raw credential values
 #'   to display labels. Default `c("MD" = "Allopathic training", "DO" =
 #'   "Osteopathic training")`.
@@ -415,6 +436,7 @@ mysterycall_clean_data <- function(
     rurality_col    = "cbsatype10",
     central_col     = "central_number_e_g_appointment_center",
     transfers_col   = NULL,
+    transfers_coding = c("redcap", "count"),
     recode_credential = c("MD" = "Allopathic training",
                           "DO" = "Osteopathic training"),
     recode_academic   = c("University" = "Academic Practice"),
@@ -438,6 +460,7 @@ mysterycall_clean_data <- function(
     rurality_col      = rurality_col,
     central_col       = central_col,
     transfers_col     = transfers_col,
+    transfers_coding  = match.arg(transfers_coding),
     recode_credential = recode_credential,
     recode_academic   = recode_academic,
     recode_rurality   = recode_rurality,
@@ -510,6 +533,7 @@ mysterycall_clean_data_keep_identifiers <- function(
     rurality_col    = "cbsatype10",
     central_col     = "central_number_e_g_appointment_center",
     transfers_col   = NULL,
+    transfers_coding = c("redcap", "count"),
     recode_credential = c("MD" = "Allopathic training",
                           "DO" = "Osteopathic training"),
     recode_academic   = c("University" = "Academic Practice"),
@@ -533,6 +557,7 @@ mysterycall_clean_data_keep_identifiers <- function(
     rurality_col      = rurality_col,
     central_col       = central_col,
     transfers_col     = transfers_col,
+    transfers_coding  = match.arg(transfers_coding),
     recode_credential = recode_credential,
     recode_academic   = recode_academic,
     recode_rurality   = recode_rurality,
