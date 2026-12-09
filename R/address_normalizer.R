@@ -327,11 +327,11 @@ normalize_suffix <- function(...) { .Deprecated("mysterycall_normalize_suffix");
 mysterycall_normalize_units <- function(addr1, addr2 = NA_character_) {
   a1 <- mysterycall_caps(addr1)
   a2 <- if (is.na(addr2)) NA_character_ else mysterycall_caps(addr2)
-  a1 <- stringr::str_replace_all(a1, "\\bSUITE\\s*#?\\s*(\\w+)\\b", "STE \\1")
-  a1 <- stringr::str_replace_all(a1, "\\bAPT\\.?\\s*#?\\s*(\\w+)\\b", "APT \\1")
-  a1 <- stringr::str_replace_all(a1, "\\bUNIT\\s*#?\\s*(\\w+)\\b", "UNIT \\1")
-  a1 <- stringr::str_replace_all(a1, "\\bFLOOR\\s*(\\w+)\\b", "FL \\1")
-  a1 <- stringr::str_replace_all(a1, "\\bROOM\\s*(\\w+)\\b", "RM \\1")
+  a1 <- stringr::str_replace_all(a1, "\\bSUITE(?!\\p{L})\\s*#?\\s*(\\w+)\\b", "STE \\1")
+  a1 <- stringr::str_replace_all(a1, "\\bAPT(?!\\p{L})\\.?\\s*#?\\s*(\\w+)\\b", "APT \\1")
+  a1 <- stringr::str_replace_all(a1, "\\bUNIT(?!\\p{L})\\s*#?\\s*(\\w+)\\b", "UNIT \\1")
+  a1 <- stringr::str_replace_all(a1, "\\bFLOOR(?!\\p{L})\\s*(\\w+)\\b", "FL \\1")
+  a1 <- stringr::str_replace_all(a1, "\\bROOM(?!\\p{L})\\s*(\\w+)\\b", "RM \\1")
   a1 <- stringr::str_replace_all(a1, "\\s+#\\s*(\\w+)\\b", " #\\1")
   if (!is.na(a2)) {
     a2 <- map_token(a2, .unit_map)
@@ -406,9 +406,16 @@ mysterycall_strip_suite <- function(addr) {
   # Designator (full word or USPS abbreviation) plus its unit token. Longer
   # alternatives come first (FLOOR before FL, APARTMENT before APT) so the full
   # word matches and its number is consumed rather than left orphaned.
+  # (?!\\p{L}) ends the designator: without it FL matched the start of FLAGLER
+  # and \w+ ate the rest, so "100 Flagler St" keyed to "100 ST" and agreed with
+  # "100 Florida St". A digit may follow directly ("STE100", "RM12B").
+  # The unit token may not be a street suffix, so "100 Room St" and
+  # "100 Unit Ave" keep their street name.
+  suffixes <- paste(unique(c(names(.suffix_map), unname(.suffix_map))), collapse = "|")
   a <- stringr::str_replace_all(
     a,
-    "\\b(SUITE|STE|APARTMENT|APT|UNIT|FLOOR|FL|ROOM|RM)\\.?\\s*#?\\s*\\w+\\b",
+    paste0("\\b(SUITES|SUITE|STES|STE|APARTMENT|APTS|APT|UNIT|FLOOR|FLR|FL|ROOM|RM)",
+           "(?!\\p{L})\\.?\\s*#?\\s*(?!(?:", suffixes, ")\\b)\\w+\\b"),
     ""
   )
   # Bare hash-prefixed units (e.g. "#200"): "#" is not a word character, so a
