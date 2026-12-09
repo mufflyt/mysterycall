@@ -658,6 +658,24 @@ reference:
       - mysterycall_leave_one_out
       - mysterycall_provider_split_simulation
 
+  - title: "Reporting Safeguards"
+    desc: >
+      Checks that keep a manuscript's numbers honest: family-wise simple effects,
+      shared denominators, cross-document verification, run stamps, and flow and
+      call-grid accounting.
+    contents:
+      - mysterycall_simple_effects
+      - mysterycall_two_arm_rate
+      - mysterycall_verify_documents
+      - mysterycall_agrees_at_precision
+      - mysterycall_check_ratio_ci
+      - mysterycall_audit_strobe_quotes
+      - mysterycall_stamp
+      - mysterycall_check_stamps
+      - mysterycall_exclusive_partition
+      - mysterycall_call_grid_accounting
+      - mysterycall_us_federal_holidays
+
   - title: "Matched-Pair Analyses"
     desc: >
       Within-practice paired comparisons for the matched-pair design (same
