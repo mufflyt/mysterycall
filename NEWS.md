@@ -53,6 +53,9 @@ All are additive: existing defaults and outputs are unchanged.
 - `mysterycall_clustering_sensitivity()`: refits an interaction under
   physician, physician-within-practice, practice-only and one-physician-per-practice
   random effects, reporting each likelihood-ratio P and AIC.
+- Adversarial tests (`tests/testthat/test-adversarial-*.R`) for every function
+  above, and one vignette per function in a new "Reporting Safeguards" article
+  group.
 
 ## Data integrity
 

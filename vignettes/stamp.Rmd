@@ -1,0 +1,102 @@
+---
+title: "Stamping Reported Values with the Run That Produced Them"
+output:
+  rmarkdown::html_vignette:
+    toc: true
+    toc_depth: 2
+description: >
+  mysterycall_stamp() attaches a short hash of the model formula, the data
+  snapshot date and the business-day calendar to any reported value, so a
+  number in the abstract can later be traced to the analysis run behind it.
+vignette: >
+  %\VignetteIndexEntry{Stamping Reported Values with the Run That Produced Them}
+  %\VignetteEncoding{UTF-8}
+  %\VignetteEngine{knitr::rmarkdown}
+---
+
+```{r setup, include = FALSE, purl=FALSE}
+eval_vignettes <- identical(tolower(Sys.getenv("NOT_CRAN")), "true")
+knitr::opts_chunk$set(
+  collapse  = TRUE,
+  comment   = "#>",
+  eval      = eval_vignettes
+)
+library(mysterycall)
+```
+
+## The problem: numbers that drift apart
+
+During a journal revision the model was refit after a reviewer asked for an
+interaction term. The abstract and the main tables were regenerated; one
+supplementary table was not. The manuscript, the supplement and the response
+letter then quoted three slightly different incidence rate ratios, and nobody
+could say which run each number came from.
+
+A value printed in a document has lost its history. `mysterycall_stamp()`
+gives it one back: a small attribute recording the model formula, the data
+snapshot date and the calendar used to count business days, plus a 12
+character hash of the three.
+
+## A runnable example
+
+```{r stamp}
+irr <- mysterycall_stamp(
+  1.30,
+  model_formula = days ~ insurance * scenario + (1 | npi),
+  data_date     = "2026-08-01",
+  calendar      = "us_federal"
+)
+irr
+attr(irr, "mysterycall_stamp")
+```
+
+The value itself is unchanged, so it can go straight into `sprintf()`,
+a table or inline R code:
+
+```{r unchanged}
+irr + 0
+sprintf("IRR %.2f", irr)
+```
+
+Anything can be stamped: a number, a formatted string, a data frame.
+
+```{r anything}
+tab <- mysterycall_stamp(data.frame(arm = c("Medicaid", "BCBS"), n = c(330, 300)),
+                         "days ~ insurance * scenario + (1 | npi)", "2026-08-01",
+                         "us_federal")
+attr(tab, "mysterycall_stamp")$hash
+```
+
+## How to read the output
+
+* `model_formula`: the formula as one string (whitespace collapsed before
+  hashing, so a reformatted formula hashes the same).
+* `data_date`: the snapshot date as a string.
+* `calendar`: the business-day calendar name, or `NULL`.
+* `hash`: the first 12 characters of an MD5 of the three. Two values with the
+  same hash came from the same formula, snapshot and calendar.
+
+A change in any of the three produces a new hash:
+
+```{r differs}
+h <- function(f, d, cal) attr(mysterycall_stamp(0, f, d, cal), "mysterycall_stamp")$hash
+c(original    = h("days ~ insurance", "2026-08-01", "us_federal"),
+  new_formula = h("days ~ insurance * scenario", "2026-08-01", "us_federal"),
+  new_data    = h("days ~ insurance", "2026-09-15", "us_federal"),
+  no_holidays = h("days ~ insurance", "2026-08-01", NULL))
+```
+
+## Pitfalls
+
+* The stamp is an attribute. Arithmetic on the value (`irr * 100`) usually
+  keeps it, but many functions (`round()`, `format()`, `paste()`,
+  subsetting) drop attributes. Stamp the value you actually print, as the
+  last step.
+* The hash records the inputs you pass, not the fitted model. If you refit
+  with different data but forget to update `data_date`, the stamp cannot tell.
+  Use the snapshot date of the file the model was fitted on.
+* Pass the formula object or the exact same string everywhere. A formula
+  written with different variable order hashes differently, by design.
+* Stamping is half of the check. Use `mysterycall_check_stamps()` to compare
+  the stamps of every value going into a document; see the
+  "Checking that Reported Values Came from One Run" vignette.

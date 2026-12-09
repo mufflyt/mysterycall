@@ -960,3 +960,28 @@ articles:
       - supplementary-digital-content
       - subspecialist-density
 
+  - title: "Reporting Safeguards"
+    navbar: Reporting Safeguards
+    contents:
+      - simple-effects
+      - interaction-screen-nbinom2
+      - format-p-test
+      - test-categorical-method
+      - format-pct-counts
+      - two-arm-rate
+      - verify-documents
+      - agrees-at-precision
+      - check-ratio-ci
+      - audit-strobe-quotes
+      - stamp
+      - check-stamps
+      - exclusive-partition
+      - call-grid-accounting
+      - federal-holidays
+      - medicaid-codes
+      - validate-medicaid-status
+      - medicaid-refused
+      - medicaid-definite
+      - medicaid-conflicts
+      - medicaid-refusal-rate
+

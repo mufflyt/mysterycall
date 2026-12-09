@@ -1,0 +1,93 @@
+---
+title: "Two Arms, One Denominator"
+output:
+  rmarkdown::html_vignette:
+    toc: true
+    toc_depth: 2
+description: >
+  mysterycall_two_arm_rate() counts events in two arms over one shared logical
+  denominator, runs Fisher's exact test, and refuses data where an event falls
+  outside the denominator.
+vignette: >
+  %\VignetteIndexEntry{Two Arms, One Denominator}
+  %\VignetteEncoding{UTF-8}
+  %\VignetteEngine{knitr::rmarkdown}
+---
+
+```{r setup, include = FALSE, purl=FALSE}
+eval_vignettes <- identical(tolower(Sys.getenv("NOT_CRAN")), "true")
+knitr::opts_chunk$set(
+  collapse  = TRUE,
+  comment   = "#>",
+  eval      = eval_vignettes
+)
+library(mysterycall)
+```
+
+## The problem: different denominators per arm
+
+A revision compared referral rates between Medicaid and commercial callers.
+The Medicaid rate used calls that reached a live person; the commercial rate
+used every call placed. The two percentages were each computed correctly, over
+different populations, and the comparison between them was meaningless.
+
+`mysterycall_two_arm_rate()` takes **one** logical column as the denominator
+for both arms. If any event sits outside it, the definitions visibly differ
+and the function stops.
+
+## A runnable example
+
+```{r data}
+set.seed(3)
+calls <- data.frame(
+  arm     = rep(c("Medicaid", "BCBS"), c(330, 300)),
+  reached = c(rep(TRUE, 324), rep(FALSE, 6), rep(TRUE, 298), rep(FALSE, 2))
+)
+calls$referral <- calls$reached &
+  stats::runif(nrow(calls)) < ifelse(calls$arm == "Medicaid", 0.18, 0.05)
+```
+
+```{r rate}
+mysterycall_two_arm_rate(calls, "arm", "referral", "reached")
+```
+
+## How to read the output
+
+* One row per arm (levels in alphabetical order unless `arm` is a factor).
+* `denominator` is the number of `TRUE` rows in `reached` for that arm, the
+  same definition in both rows.
+* `label` is built by `mysterycall_format_pct(n = events, d = denominator)`, so
+  it cannot disagree with the counts.
+* `p_value` is the two-sided Fisher exact test on the 2x2 table of events and
+  non-events; it is repeated on both rows with `test` naming it.
+
+The P value is exactly what `fisher.test()` gives on the same table:
+
+```{r check}
+r <- mysterycall_two_arm_rate(calls, "arm", "referral", "reached")
+stats::fisher.test(rbind(r$events, r$denominator - r$events))$p.value
+```
+
+## What it refuses
+
+An event outside the denominator (here a referral recorded on a call that
+never reached anyone) is an error, not a silently larger numerator:
+
+```{r refuse}
+bad <- calls
+bad$referral[330] <- TRUE   # an unreached Medicaid call
+try(mysterycall_two_arm_rate(bad, "arm", "referral", "reached"))
+```
+
+It also refuses an `NA` event inside the denominator, `NA` in the denominator
+column, and an arm column with anything other than two levels.
+
+## Pitfalls
+
+* **Decide the denominator first.** "Reached a person" and "all calls placed"
+  answer different questions; pick one and use it for both arms. If reviewers
+  want both, call the function twice with two denominator columns.
+* **Events must be logical.** Recode `"Yes"`/`"No"` to `TRUE`/`FALSE`
+  explicitly so a typo cannot become a non-event.
+* **`NA` events outside the denominator are allowed**, because those rows do
+  not enter the count.
