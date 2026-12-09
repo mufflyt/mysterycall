@@ -444,7 +444,7 @@ citation("mysterycall")
 ```
 
 > Muffly, T. (2026). *mysterycall: Mystery Caller Study Tools for Healthcare
-> Access Research* (R package version 1.6.3.9000).
+> Access Research* (R package version 1.7.0).
 > <https://github.com/mufflyt/mysterycall>
 
 ## Contributing
