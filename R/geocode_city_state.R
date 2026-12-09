@@ -59,16 +59,82 @@ mysterycall_geocode_city_state <- function(city, state, overrides = NULL) {
   tibble::tibble(city = city, state = state, lat = lat, lon = lon)
 }
 
-# Vectorized haversine distance in miles from one point to many.
-.mc_haversine_miles <- function(lat1, lon1, lat2, lon2) {
-  r <- 3959  # Earth radius, miles
-  if (is.na(lat1) || is.na(lon1)) return(rep(Inf, length(lat2)))
+# Haversine core: element-wise, NA in -> NA out, no validation.
+.mc_haversine_core <- function(lat1, lon1, lat2, lon2) {
+  r <- 3959  # mean Earth radius, miles
   p1 <- lat1 * pi / 180
   p2 <- lat2 * pi / 180
   dphi <- (lat2 - lat1) * pi / 180
   dlam <- (lon2 - lon1) * pi / 180
   a <- sin(dphi / 2)^2 + cos(p1) * cos(p2) * sin(dlam / 2)^2
-  d <- r * 2 * atan2(sqrt(a), sqrt(1 - a))
-  d[is.na(lat2) | is.na(lon2)] <- Inf
+  # pmin guards a > 1 from floating-point error at antipodes.
+  r * 2 * atan2(sqrt(pmin(a, 1)), sqrt(pmax(1 - a, 0)))
+}
+
+# Nearest-neighbour variant for matching: one point to many, a missing
+# coordinate is infinitely far so it can never be the closest candidate.
+.mc_haversine_miles <- function(lat1, lon1, lat2, lon2) {
+  if (is.na(lat1) || is.na(lon1)) return(rep(Inf, length(lat2)))
+  d <- .mc_haversine_core(lat1, lon1, lat2, lon2)
+  d[is.na(d)] <- Inf
   d
+}
+
+#' Great-circle distance in miles
+#'
+#' Haversine distance between two sets of points on a sphere of radius 3,959
+#' miles (the mean Earth radius). Used for travel-distance covariates, matched
+#' control calipers, and "nearest clinic" summaries.
+#'
+#' @section Missing values:
+#'   One policy: a missing coordinate gives a missing distance (`NA` in, `NA`
+#'   out), element by element. Returning `Inf` (so a missing point is never the
+#'   nearest) is right inside a nearest-neighbour search but wrong as a
+#'   reported distance, where it would pass `is.finite()` checks as a real
+#'   value in `max()` and distort means; returning `0` would be worse. An `NA`
+#'   forces the caller to decide, and `mean(..., na.rm = TRUE)` makes the
+#'   decision visible.
+#'
+#' @param lat1,lon1 Numeric vectors: latitude (degrees, -90 to 90) and
+#'   longitude (degrees, -180 to 180) of the first points.
+#' @param lat2,lon2 Numeric vectors: the second points, same units.
+#'
+#' @details All four vectors are recycled to the longest length; each must have
+#'   that length or length 1, otherwise it is an error (silent partial
+#'   recycling is how a lat/lon column ends up paired with the wrong row).
+#'   Coordinates outside the valid ranges are an error, which also catches
+#'   swapped latitude and longitude for most of the Americas (a longitude such
+#'   as -104.99 is not a valid latitude). Swaps that stay in range cannot be
+#'   detected.
+#'
+#' @return Numeric vector of distances in miles, the recycled length.
+#'   Zero-length input returns `numeric(0)`.
+#'
+#' @export
+#'
+#' @examples
+#' # Denver to Boulder, about 24 miles
+#' mysterycall_haversine_miles(39.7392, -104.9903, 40.0150, -105.2705)
+#'
+#' # One origin to several destinations; a missing destination stays NA
+#' mysterycall_haversine_miles(39.7392, -104.9903,
+#'                             c(40.0150, 38.8339, NA),
+#'                             c(-105.2705, -104.8214, -105))
+mysterycall_haversine_miles <- function(lat1, lon1, lat2, lon2) {
+  args <- list(lat1 = lat1, lon1 = lon1, lat2 = lat2, lon2 = lon2)
+  for (nm in names(args)) {
+    lim <- if (startsWith(nm, "lat")) 90 else 180
+    checkmate::assert_numeric(args[[nm]], lower = -lim, upper = lim,
+                              finite = TRUE, .var.name = nm)
+  }
+  lens <- lengths(args)
+  n <- if (any(lens == 0L)) 0L else max(lens)
+  if (any(!lens %in% c(1L, n))) {
+    stop(sprintf("Coordinate lengths must be equal or 1; got %s.",
+                 paste(sprintf("%s = %d", names(lens), lens), collapse = ", ")),
+         call. = FALSE)
+  }
+  if (n == 0L) return(numeric(0))
+  args <- lapply(args, function(v) as.numeric(rep_len(v, n)))
+  .mc_haversine_core(args$lat1, args$lon1, args$lat2, args$lon2)
 }
