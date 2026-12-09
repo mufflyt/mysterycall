@@ -1,7 +1,18 @@
-# Retrieve the bundled city/state -> lat/long lookup from the namespace, so the
-# reference works under both an installed package and devtools::load_all().
+# Retrieve the bundled city/state -> lat/long lookup. Lazy data lives in the
+# namespace's lazydata env, not the namespace itself, so get(asNamespace())
+# only found it when library(mysterycall) had put it on the search path. `::`
+# reads lazydata directly, installed or under devtools::load_all().
+# Rows with a blank or missing city are dropped: one NJ row had city NA, and
+# any blank/"NA" input city matched it and got real coordinates.
 .mc_city_coords <- function() {
-  get("city_state_to_lat_long", envir = asNamespace("mysterycall"))
+  ref <- mysterycall::city_state_to_lat_long
+  ref[!.mc_blank_city(ref$city), , drop = FALSE]
+}
+
+# TRUE for NA, empty, whitespace-only, or the literal string "NA".
+.mc_blank_city <- function(x) {
+  x <- toupper(trimws(as.character(x)))
+  is.na(x) | !nzchar(x) | x == "NA"
 }
 
 #' Look up latitude/longitude for city + state
@@ -22,7 +33,9 @@
 #'   of the table lookup.
 #'
 #' @return A tibble with columns `city`, `state` (both upper-cased/trimmed),
-#'   `lat`, `lon`. Unmatched rows get `NA` coordinates.
+#'   `lat`, `lon`. Unmatched rows get `NA` coordinates, as do rows whose city
+#'   is missing, blank, whitespace-only, or the literal string `"NA"` (a state
+#'   alone never resolves to coordinates).
 #'
 #' @examples
 #' mysterycall_geocode_city_state(c("Denver", "Boston"), c("CO", "MA"))
@@ -42,6 +55,7 @@ mysterycall_geocode_city_state <- function(city, state, overrides = NULL) {
   ref_key <- ref_key[keep]
 
   idx <- match(paste(city, state, sep = "\r"), ref_key)
+  idx[.mc_blank_city(city)] <- NA_integer_
   lat <- ref$lat[idx]
   lon <- ref$long[idx]
 
@@ -51,7 +65,7 @@ mysterycall_geocode_city_state <- function(city, state, overrides = NULL) {
     ok <- paste(toupper(trimws(overrides$city)), toupper(trimws(overrides$state)),
                 sep = "\r")
     hit <- match(paste(city, state, sep = "\r"), ok)
-    has <- !is.na(hit)
+    has <- !is.na(hit) & !.mc_blank_city(city)
     lat[has] <- overrides$lat[hit[has]]
     lon[has] <- overrides$lon[hit[has]]
   }

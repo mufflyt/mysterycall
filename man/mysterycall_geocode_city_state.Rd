@@ -19,7 +19,9 @@ of the table lookup.}
 }
 \value{
 A tibble with columns \code{city}, \code{state} (both upper-cased/trimmed),
-\code{lat}, \code{lon}. Unmatched rows get \code{NA} coordinates.
+\code{lat}, \code{lon}. Unmatched rows get \code{NA} coordinates, as do rows whose city
+is missing, blank, whitespace-only, or the literal string \code{"NA"} (a state
+alone never resolves to coordinates).
 }
 \description{
 A lightweight geocoder for the common case where a provider roster carries a

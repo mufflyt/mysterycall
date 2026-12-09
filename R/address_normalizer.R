@@ -411,16 +411,22 @@ mysterycall_strip_suite <- function(addr) {
   # "100 Florida St". A digit may follow directly ("STE100", "RM12B").
   # The unit token may not be a street suffix, so "100 Room St" and
   # "100 Unit Ave" keep their street name.
+  # A multi-unit designator ("STE 110&115", "SUITE 110/115", "STE 110-115",
+  # "STE 110, 115") carries further numbers after & / , or -; `more` eats
+  # them so "STE 110 & 115" does not leave "115" in the street key. Only
+  # unit-shaped tokens (1-4 digits, optional letter) qualify, so a following
+  # street or city word, or a five-digit ZIP after a comma, survives.
+  more <- "(?:\\s*[&/,-]\\s*#?\\s*\\d{1,4}[A-Z]?\\b)*"
   suffixes <- paste(unique(c(names(.suffix_map), unname(.suffix_map))), collapse = "|")
   a <- stringr::str_replace_all(
     a,
     paste0("\\b(SUITES|SUITE|STES|STE|APARTMENT|APTS|APT|UNIT|FLOOR|FLR|FL|ROOM|RM)",
-           "(?!\\p{L})\\.?\\s*#?\\s*(?!(?:", suffixes, ")\\b)\\w+\\b"),
+           "(?!\\p{L})\\.?\\s*[#&]?\\s*(?!(?:", suffixes, ")\\b)\\w+\\b", more),
     ""
   )
   # Bare hash-prefixed units (e.g. "#200"): "#" is not a word character, so a
   # leading \\b never holds after a space; strip these separately.
-  a <- stringr::str_replace_all(a, "#\\s*\\w+\\b", "")
+  a <- stringr::str_replace_all(a, paste0("#\\s*\\w+\\b", more), "")
   # Clean up separators orphaned by the removals (e.g. a trailing comma).
   a <- stringr::str_squish(a)
   stringr::str_replace(a, "[\\s,]+$", "")

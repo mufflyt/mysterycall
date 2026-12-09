@@ -20,6 +20,22 @@
   designator word followed by a street suffix (`"100 Unit St"`) is kept.
   `mysterycall_normalize_units()` and the `DEPT` stripper in the address
   comparison had the same flaw and are fixed the same way.
+- `mysterycall_strip_suite()` removes multi-number unit designators whole:
+  `"Ste 110&115"`, `"Suite 110/115"`, `"Ste 110-115"`, `"Ste 110, 115"` and
+  `"#110 & 115"`. The street key used to keep the extra numbers (`"STE &110&115"`
+  keyed to `"STE 110 115"`). Only 1-4 digit unit numbers after the separator are
+  taken, so a following city or five-digit ZIP is kept.
+- `mysterycall_geocode_city_state()` returns `NA` coordinates for a missing,
+  blank, whitespace-only or literal `"NA"` city. The bundled table has one
+  New Jersey row with no city, and those inputs matched it and got real
+  coordinates; blank-city reference rows are now dropped before the join.
+
+## Bug fixes
+
+- `mysterycall::mysterycall_geocode_city_state()` works from a script that
+  never ran `library(mysterycall)`. It fetched the gazetteer with
+  `get(envir = asNamespace())`, which cannot see lazy data unless the package
+  is attached; it now reads `mysterycall::city_state_to_lat_long`.
 
 ## New functions
 

@@ -135,3 +135,64 @@ test_that("address agreement keeps department words that only start with DEPT", 
   expect_false(agree("100 Deptford Rd", "100 Main Rd"))
   expect_true(agree("100 Main St Dept 12", "100 Main St"))
 })
+
+test_that("multi-number suites are removed whole, whatever the separator", {
+  # Before this fix "STE &110&115" keyed to "STE 110 115": the stripper only
+  # took one unit token, so the designator and the extra numbers survived.
+  expect_identical(ss("100 Main St STE &110&115"), "100 MAIN ST")
+  expect_identical(ss("100 Main St Ste 110&115"), "100 MAIN ST")
+  expect_identical(ss("100 Main St Ste 110 & 115"), "100 MAIN ST")
+  expect_identical(ss("100 Main St Suite 110/115"), "100 MAIN ST")
+  expect_identical(ss("100 Main St Suite 110 / 115"), "100 MAIN ST")
+  expect_identical(ss("100 Main St Ste 110-115"), "100 MAIN ST")
+  expect_identical(ss("100 Main St Ste 110 - 115"), "100 MAIN ST")
+  expect_identical(ss("100 Main St Ste 110, 115"), "100 MAIN ST")
+  expect_identical(ss("100 Main St Ste 110,115"), "100 MAIN ST")
+  expect_identical(ss("100 Main St #110 & 115"), "100 MAIN ST")
+  expect_identical(ss("100 Main St #110&115"), "100 MAIN ST")
+  expect_identical(ss("100 Main St #110/#115"), "100 MAIN ST")
+  expect_identical(ss("100 Main St Ste 110 / 115 / 120"), "100 MAIN ST")
+  expect_identical(ss("100 Main St Suite 110A & 110B"), "100 MAIN ST")
+  expect_identical(ss("100 Main St Suites 110 & 115"), "100 MAIN ST")
+  expect_identical(ss("100 Main St Rm 3 & 4"), "100 MAIN ST")
+  expect_identical(ss("100 Main St Fl 2-3"), "100 MAIN ST")
+  expect_identical(ss("100 Main St Unit 7/8"), "100 MAIN ST")
+})
+
+test_that("multi-number suites leave no fragment in the street key", {
+  key <- function(x) mysterycall_street_address_key(x)$normalized
+  expect_identical(key("100 Main St STE &110&115"), "100 MAIN ST")
+  expect_identical(key("100 Main St Ste 110&115"), "100 MAIN ST")
+  expect_identical(key("100 Main St Suite 110/115"), "100 MAIN ST")
+  expect_identical(key("100 Main St Ste 110-115"), "100 MAIN ST")
+  expect_identical(key("100 Main St Ste 110, 115"), "100 MAIN ST")
+  expect_identical(key("100 Main St #110 & 115"), "100 MAIN ST")
+  expect_true(agree("100 Main St STE &110&115", "100 Main St"))
+  expect_true(agree("100 Main St Ste 110-115", "100 Main St Suite 300"))
+})
+
+test_that("multi-number suite handling keeps the word-boundary fix", {
+  expect_identical(ss("100 Flagler St Ste 110&115"), "100 FLAGLER ST")
+  expect_identical(ss("100 Flagler St Ste 1&2"), "100 FLAGLER ST")
+  expect_identical(ss("5 Unity Blvd Unit 7/8"), "5 UNITY BLVD")
+  expect_identical(ss("12 Stewart Ave Ste 110-115"), "12 STEWART AVE")
+  expect_false(agree("100 Flagler St Ste 110&115", "100 Florida St Ste 110&115"))
+  expect_false(agree("12 Stewart Ave Ste 1/2", "12 Stevens Ave Ste 1/2"))
+})
+
+test_that("only unit-shaped numbers after a separator are eaten", {
+  # A city word or a five-digit ZIP after the suite is not a unit number.
+  expect_match(ss("100 Main St Ste 110 & 115, Denver"), "DENVER$")
+  expect_match(ss("100 Main St Ste 200, 80202"), "80202$")
+  expect_false(grepl("110|115", ss("100 Main St Ste 110 & 115, Denver")))
+  # A street address is not mistaken for a suite list.
+  expect_identical(ss("100-102 Main St"), "100-102 MAIN ST")
+  expect_identical(ss("100 & 102 Main St"), "100 & 102 MAIN ST")
+})
+
+test_that("multi-number stripping is idempotent", {
+  x <- c("100 Main St STE &110&115", "100 Main St #110 & 115",
+         "100 Main St Ste 110 & 115, Denver")
+  once <- ss(x)
+  expect_identical(ss(once), once)
+})
