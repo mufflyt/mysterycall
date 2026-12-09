@@ -73,10 +73,10 @@ Other logging:
 ``` r
 tracker <- mysterycall:::mysterycall_progress_tracker(c("Geocode", "Validate", "Export"))
 mysterycall:::mysterycall_progress_start(tracker, "Geocode")
-#> [16:29:32] Started Geocode
-#> [16:29:32] Progress: 0/3 steps complete (0.0%)
+#> [12:58:25] Started Geocode
+#> [12:58:25] Progress: 0/3 steps complete (0.0%)
 Sys.sleep(1)
 mysterycall:::mysterycall_progress_finish(tracker, "Geocode", score = 0.95)
-#> [16:29:33] Completed Geocode (high)
-#> [16:29:33] Progress: 1/3 steps complete (33.3%) - ETA 16:29:35
+#> [12:58:26] Completed Geocode (high)
+#> [12:58:26] Progress: 1/3 steps complete (33.3%) - ETA 12:58:28
 ```

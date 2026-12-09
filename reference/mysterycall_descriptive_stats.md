@@ -73,6 +73,7 @@ Also returns a human-readable `$sentence` field.
 for categorical summaries.
 
 Other descriptive helpers:
+[`mysterycall_call_grid_accounting()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_call_grid_accounting.md),
 [`mysterycall_demographics_sentence()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_demographics_sentence.md),
 [`mysterycall_distribution_summary()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_distribution_summary.md),
 [`mysterycall_facet_histogram()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_facet_histogram.md),

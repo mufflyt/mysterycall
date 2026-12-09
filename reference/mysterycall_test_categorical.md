@@ -71,9 +71,12 @@ mysterycall_test_categorical(
 
 ## Value
 
-A `mysterycall_categorical_test` object: a list with `method`,
-`statistic`, `df`, `p_value`, `cramers_v`, `effect_size` (label), `n`,
-`min_expected`, `table`, and `posthoc` (a tibble or `NULL`).
+A `mysterycall_categorical_test` object. `method` names the test
+actually run, `method_requested` the `method` argument, and
+`auto_switched` is `TRUE` when `"auto"` moved to an exact test. Also a
+list with `method`, `statistic`, `df`, `p_value`, `cramers_v`,
+`effect_size` (label), `n`, `min_expected`, `table`, and `posthoc` (a
+tibble or `NULL`).
 
 ## See also
 

@@ -6,7 +6,7 @@ number of decimal places.
 ## Usage
 
 ``` r
-mysterycall_format_pct(x, digits = 1)
+mysterycall_format_pct(x, digits = 1, n = NULL, d = NULL)
 ```
 
 ## Arguments
@@ -19,6 +19,12 @@ mysterycall_format_pct(x, digits = 1)
 
   An integer specifying the number of decimal places to include in the
   formatted percentage. The default is 1.
+
+- n, d:
+
+  Optional integer numerator and denominator vectors. When given, `x` is
+  ignored and the result reads `"59/324 (18%)"`, so the counts and the
+  percentage cannot drift apart. Default `NULL` keeps the old output.
 
 ## Value
 
@@ -41,6 +47,7 @@ Other table helpers:
 [`mysterycall_model_table()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_model_table.md),
 [`mysterycall_table_percentages()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_table_percentages.md),
 [`mysterycall_table_proportion()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_table_proportion.md),
+[`mysterycall_two_arm_rate()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_two_arm_rate.md),
 [`print.mysterycall_disparities_table()`](https://mufflyt.github.io/mysterycall/reference/print.mysterycall_disparities_table.md)
 
 ## Examples
@@ -61,4 +68,8 @@ print(formatted_values)  # Output: "12.35%", "67.89%", "54.32%"
 no_decimal <- mysterycall_format_pct(0.5, digits = 0)
 print(no_decimal)  # Output: "50%"
 #> [1] "50%"
+
+# Example 4: counts with the percentage
+mysterycall_format_pct(n = 59, d = 324, digits = 0)  # "59/324 (18%)"
+#> [1] "59/324 (18%)"
 ```

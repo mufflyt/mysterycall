@@ -95,7 +95,13 @@ produced.</p>
 
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">mysterycall_format_p</span><span class="op">(</span><span class="va">p</span>, digits <span class="op">=</span> <span class="fl">3L</span>, name <span class="op">=</span> <span class="cn">NULL</span>, threshold <span class="op">=</span> <span class="fl">0.001</span><span class="op">)</span></span></code></pre></div>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">mysterycall_format_p</span><span class="op">(</span></span>
+<span>  <span class="va">p</span>,</span>
+<span>  digits <span class="op">=</span> <span class="fl">3L</span>,</span>
+<span>  name <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  threshold <span class="op">=</span> <span class="fl">0.001</span>,</span>
+<span>  test <span class="op">=</span> <span class="cn">NULL</span></span>
+<span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
@@ -121,6 +127,12 @@ for prose: <code>name = "p"</code> yields <code>"p = 0.043"</code> and <code>"p 
 <dd><p>Numeric. Values below this print as <code>"&lt; threshold"</code>.
 Default <code>0.001</code>.</p></dd>
 
+
+<dt id="arg-test">test<a class="anchor" aria-label="anchor" href="#arg-test"></a></dt>
+<dd><p>Character or <code>NULL</code>. When given (for example the <code>method</code> of a
+<code><a href="mysterycall_test_categorical.html">mysterycall_test_categorical()</a></code> result), it is appended so the prose names
+the test: <code>"p = 0.070, Fisher's exact test"</code>. Default <code>NULL</code> adds nothing.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
@@ -144,6 +156,7 @@ Studies</em>. 2015;52(1):5-9. <a href="https://doi.org/10.1016/j.ijnurstu.2014.0
 <code><a href="mysterycall_model_table.html">mysterycall_model_table()</a></code>,
 <code><a href="mysterycall_table_percentages.html">mysterycall_table_percentages()</a></code>,
 <code><a href="mysterycall_table_proportion.html">mysterycall_table_proportion()</a></code>,
+<code><a href="mysterycall_two_arm_rate.html">mysterycall_two_arm_rate()</a></code>,
 <code><a href="print.mysterycall_disparities_table.html">print.mysterycall_disparities_table()</a></code></p></div>
     </div>
 

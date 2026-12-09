@@ -1436,6 +1436,42 @@ likelihood-ratio tests, and leave-one-group-out refit sensitivity.
 - [`mysterycall_provider_split_simulation()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_provider_split_simulation.md)
   : Site/Provider Split Simulation (Cluster Cross-Validation)
 
+## Reporting Safeguards
+
+Checks that keep a manuscript’s numbers honest: family-wise simple
+effects, shared denominators, cross-document verification, run stamps,
+and flow and call-grid accounting.
+
+- [`mysterycall_simple_effects()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_simple_effects.md)
+  : Simple effects with a multiplicity adjustment across the whole
+  family
+- [`mysterycall_two_arm_rate()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_two_arm_rate.md)
+  : Event rates in two arms over one shared denominator, with Fisher's
+  exact test
+- [`mysterycall_verify_documents()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_verify_documents.md)
+  : Check that printed numbers appear in every document and match the
+  analysis
+- [`mysterycall_agrees_at_precision()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_agrees_at_precision.md)
+  : Does a printed number agree with the computed value at its printed
+  precision?
+- [`mysterycall_check_ratio_ci()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_check_ratio_ci.md)
+  : Internal-consistency checks for a ratio, its confidence interval and
+  P value
+- [`mysterycall_audit_strobe_quotes()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_audit_strobe_quotes.md)
+  : Check that every quotation in a STROBE checklist occurs in the
+  manuscript
+- [`mysterycall_stamp()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_stamp.md)
+  : Stamp a reported value with the analysis run that produced it
+- [`mysterycall_check_stamps()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_check_stamps.md)
+  : Check that a set of stamped values came from one analysis run
+- [`mysterycall_exclusive_partition()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_exclusive_partition.md)
+  : Assign each row to exactly one flow-diagram category, by precedence
+- [`mysterycall_call_grid_accounting()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_call_grid_accounting.md)
+  : Account for every planned cell and every completed call in a call
+  grid
+- [`mysterycall_us_federal_holidays()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_us_federal_holidays.md)
+  : US federal holidays as observed, in base R
+
 ## Matched-Pair Analyses
 
 Within-practice paired comparisons for the matched-pair design (same

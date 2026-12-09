@@ -267,11 +267,11 @@ cat(mysterycall_overdispersion_sentence(fit))
     #> [1] mysterycall_1.6.3.9000
     #> 
     #> loaded via a namespace (and not attached):
-    #>  [1] gtable_0.3.6       xfun_0.62          bslib_0.12.0       ggplot2_4.0.4     
+    #>  [1] gtable_0.3.6       xfun_0.63          bslib_0.12.0       ggplot2_4.0.5     
     #>  [5] htmlwidgets_1.6.4  insight_1.7.0      lattice_0.23-1     tzdb_0.5.0        
     #>  [9] vctrs_0.7.3        tools_4.6.2        Rdpack_2.6.6       generics_0.1.4    
     #> [13] tibble_3.3.1       pkgconfig_2.0.3    Matrix_1.7-6       checkmate_2.3.4   
-    #> [17] RColorBrewer_1.1-3 S7_1.0.0           desc_1.4.3         gt_1.4.0          
+    #> [17] RColorBrewer_1.1-3 S7_1.0.1           desc_1.4.3         gt_1.4.0          
     #> [21] lifecycle_1.0.5    compiler_4.6.2     farver_2.1.2       stringr_1.6.0     
     #> [25] textshaping_1.1.0  janitor_2.2.1      snakecase_0.11.1   htmltools_0.5.9   
     #> [29] sass_0.5.0         yaml_2.3.12        pillar_1.11.1      pkgdown_2.2.1     
@@ -284,5 +284,5 @@ cat(mysterycall_overdispersion_sentence(fit))
     #> [57] httr_1.4.9         otel_0.3.0         lme4_2.1-0         ragg_1.5.2        
     #> [61] hms_1.1.4          evaluate_1.0.5     knitr_1.52         rbibutils_2.4.1   
     #> [65] rlang_1.3.0        Rcpp_1.1.2         glue_1.8.1         xml2_1.6.0        
-    #> [69] minqa_1.2.8        jsonlite_2.0.0     R6_2.6.1           systemfonts_1.3.4 
+    #> [69] minqa_1.2.8        jsonlite_2.0.0     R6_2.6.1           systemfonts_1.3.5 
     #> [73] fs_2.1.0

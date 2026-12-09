@@ -89,6 +89,7 @@ the per-cluster `coverage` table.
 [`mysterycall_flag_near_duplicate_keys()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_flag_near_duplicate_keys.md)
 
 Other descriptive helpers:
+[`mysterycall_call_grid_accounting()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_call_grid_accounting.md),
 [`mysterycall_demographics_sentence()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_demographics_sentence.md),
 [`mysterycall_descriptive_stats()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_descriptive_stats.md),
 [`mysterycall_distribution_summary()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_distribution_summary.md),

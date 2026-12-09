@@ -56,9 +56,9 @@ Other logging:
 ``` r
 tr <- mysterycall:::mysterycall_progress_tracker(c("Geocode"), update_every = 1e9)
 mysterycall:::mysterycall_progress_start(tr, "Geocode")
-#> [16:30:23] Started Geocode
-#> [16:30:23] Progress: 0/1 steps complete (0.0%)
+#> [13:00:01] Started Geocode
+#> [13:00:01] Progress: 0/1 steps complete (0.0%)
 mysterycall:::mysterycall_tracker_fail(tr, "Geocode", reason = "API timeout")
-#> [16:30:23] Failed Geocode: API timeout
-#> [16:30:23] Progress: 0/1 steps complete (0.0%)
+#> [13:00:01] Failed Geocode: API timeout
+#> [13:00:01] Progress: 0/1 steps complete (0.0%)
 ```

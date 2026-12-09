@@ -160,7 +160,9 @@ Default <code>0.95</code>.</p></dd>
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>A <code>mysterycall_categorical_test</code> object: a list with <code>method</code>,
+    <p>A <code>mysterycall_categorical_test</code> object. <code>method</code> names the test
+actually run, <code>method_requested</code> the <code>method</code> argument, and
+<code>auto_switched</code> is <code>TRUE</code> when <code>"auto"</code> moved to an exact test. Also a list with <code>method</code>,
 <code>statistic</code>, <code>df</code>, <code>p_value</code>, <code>cramers_v</code>, <code>effect_size</code> (label),
 <code>n</code>, <code>min_expected</code>, <code>table</code>, and <code>posthoc</code> (a tibble or <code>NULL</code>).</p>
     </div>

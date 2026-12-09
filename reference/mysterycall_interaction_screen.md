@@ -18,7 +18,8 @@ mysterycall_interaction_screen(
   p_adjust_method = "none",
   max_pairs = 50L,
   output_dir = NULL,
-  filename = "interaction_screen.csv"
+  filename = "interaction_screen.csv",
+  family = c("gaussian", "nbinom2")
 )
 ```
 
@@ -67,6 +68,19 @@ mysterycall_interaction_screen(
 - filename:
 
   Character scalar. CSV file name. Default `"interaction_screen.csv"`.
+
+- family:
+
+  Character scalar. `"gaussian"` (default, unchanged behaviour) fits
+  linear mixed models with
+  [`lmerTest::lmer()`](https://rdrr.io/pkg/lmerTest/man/lmer.html) and
+  takes the smallest interaction-coefficient t-test P. `"nbinom2"` fits
+  negative binomial GLMMs with
+  [`glmmTMB::glmmTMB()`](https://rdrr.io/pkg/glmmTMB/man/glmmTMB.html)
+  and tests each pair by likelihood-ratio test against the additive
+  model, which suits count outcomes such as business days. The family
+  used is recorded in `attr(result, "family")` so a write-up cannot
+  describe a Gaussian screen as a count model.
 
 ## Value
 

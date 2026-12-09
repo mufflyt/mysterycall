@@ -9,7 +9,13 @@ below the threshold at which the extra digits stop being meaningful.
 ## Usage
 
 ``` r
-mysterycall_format_p(p, digits = 3L, name = NULL, threshold = 0.001)
+mysterycall_format_p(
+  p,
+  digits = 3L,
+  name = NULL,
+  threshold = 0.001,
+  test = NULL
+)
 ```
 
 ## Arguments
@@ -32,6 +38,13 @@ mysterycall_format_p(p, digits = 3L, name = NULL, threshold = 0.001)
 - threshold:
 
   Numeric. Values below this print as `"< threshold"`. Default `0.001`.
+
+- test:
+
+  Character or `NULL`. When given (for example the `method` of a
+  [`mysterycall_test_categorical()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_test_categorical.md)
+  result), it is appended so the prose names the test:
+  `"p = 0.070, Fisher's exact test"`. Default `NULL` adds nothing.
 
 ## Value
 
@@ -58,6 +71,7 @@ Other table helpers:
 [`mysterycall_model_table()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_model_table.md),
 [`mysterycall_table_percentages()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_table_percentages.md),
 [`mysterycall_table_proportion()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_table_proportion.md),
+[`mysterycall_two_arm_rate()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_two_arm_rate.md),
 [`print.mysterycall_disparities_table()`](https://mufflyt.github.io/mysterycall/reference/print.mysterycall_disparities_table.md)
 
 ## Examples

@@ -103,7 +103,8 @@ that converges, allowing the best-fitting interaction to be identified.</p>
 <span>  p_adjust_method <span class="op">=</span> <span class="st">"none"</span>,</span>
 <span>  max_pairs <span class="op">=</span> <span class="fl">50L</span>,</span>
 <span>  output_dir <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  filename <span class="op">=</span> <span class="st">"interaction_screen.csv"</span></span>
+<span>  filename <span class="op">=</span> <span class="st">"interaction_screen.csv"</span>,</span>
+<span>  family <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"gaussian"</span>, <span class="st">"nbinom2"</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -153,6 +154,16 @@ Default <code>50L</code>.</p></dd>
 <dt id="arg-filename">filename<a class="anchor" aria-label="anchor" href="#arg-filename"></a></dt>
 <dd><p>Character scalar. CSV file name.
 Default <code>"interaction_screen.csv"</code>.</p></dd>
+
+
+<dt id="arg-family">family<a class="anchor" aria-label="anchor" href="#arg-family"></a></dt>
+<dd><p>Character scalar. <code>"gaussian"</code> (default, unchanged behaviour)
+fits linear mixed models with <code><a href="https://rdrr.io/pkg/lmerTest/man/lmer.html" class="external-link">lmerTest::lmer()</a></code> and takes the smallest
+interaction-coefficient t-test P. <code>"nbinom2"</code> fits negative binomial
+GLMMs with <code><a href="https://rdrr.io/pkg/glmmTMB/man/glmmTMB.html" class="external-link">glmmTMB::glmmTMB()</a></code> and tests each pair by likelihood-ratio
+test against the additive model, which suits count outcomes such as
+business days. The family used is recorded in <code>attr(result, "family")</code>
+so a write-up cannot describe a Gaussian screen as a count model.</p></dd>
 
 </dl></div>
     <div class="section level2">
