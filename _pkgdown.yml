@@ -676,6 +676,22 @@ reference:
       - mysterycall_call_grid_accounting
       - mysterycall_us_federal_holidays
 
+  - title: "Medicaid Refusal and Clustered Designs"
+    desc: >
+      Medicaid refusal classified from stable REDCap codes, on one or two
+      denominators; paired within-unit differences; and whether an interaction
+      survives clustering of physicians within practices.
+    contents:
+      - mysterycall_medicaid_codes
+      - mysterycall_validate_medicaid_status
+      - mysterycall_medicaid_refused
+      - mysterycall_medicaid_definite
+      - mysterycall_medicaid_disparity_scope
+      - mysterycall_medicaid_conflicts
+      - mysterycall_medicaid_refusal_rate
+      - mysterycall_within_unit_difference
+      - mysterycall_clustering_sensitivity
+
   - title: "Matched-Pair Analyses"
     desc: >
       Within-practice paired comparisons for the matched-pair design (same
@@ -933,6 +949,8 @@ articles:
       - linear-mixed-models
       - logistic-model
       - two-part-denominators
+      - within-unit-difference
+      - clustering-sensitivity
       - adding-covariates
       - power-analysis
       - table-generation

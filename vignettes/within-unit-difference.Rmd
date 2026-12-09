@@ -1,0 +1,128 @@
+---
+title: "Each Office as Its Own Control: Paired Within-Unit Differences"
+output:
+  rmarkdown::html_vignette:
+    toc: true
+    toc_depth: 2
+description: >
+  In a crossed audit design every physician is called under both insurance
+  arms. mysterycall_within_unit_difference() reports the paired difference
+  inside each physician, the contrast a reviewer means by "each office serves
+  as its own control".
+vignette: >
+  %\VignetteIndexEntry{Each Office as Its Own Control: Paired Within-Unit Differences}
+  %\VignetteEncoding{UTF-8}
+  %\VignetteEngine{knitr::rmarkdown}
+---
+
+```{r setup, include = FALSE, purl=FALSE}
+eval_vignettes <- identical(tolower(Sys.getenv("NOT_CRAN")), "true")
+knitr::opts_chunk$set(
+  collapse  = TRUE,
+  comment   = "#>",
+  eval      = eval_vignettes
+)
+library(mysterycall)
+```
+
+## The claim reviewers ask you to back up
+
+A mystery-caller study that calls every physician once as a Medicaid patient
+and once as a commercially insured patient can say that each office serves as
+its own control. Stable office traits (a long waiting list, a small practice,
+a busy region) affect both calls equally, so they cancel in the difference.
+
+A mixed model with a physician random intercept uses that structure, but it
+does not *show* it. Reviewers often ask for the plain version: for each
+physician, the Medicaid wait minus the commercial wait, and the average of
+those differences. `mysterycall_within_unit_difference()` computes exactly
+that, with three tests and the unit-level pairs kept for inspection.
+
+## A simulated study
+
+Forty physicians, each called under both arms in up to three clinical
+scenarios. Not every call produced an offer, and a few cells were called
+twice.
+
+```{r simulate}
+set.seed(2026)
+n_phys <- 40
+scenarios <- c("Prolapse", "Incontinence", "Bladder pain")
+d <- expand.grid(npi = seq_len(n_phys), scenario = scenarios,
+                 insurance = c("Medicaid", "BCBS"), stringsAsFactors = FALSE)
+office <- stats::rnorm(n_phys, 0, 0.5)              # stable office effect
+penalty <- ifelse(d$insurance == "Medicaid" & d$scenario == "Prolapse", 0.3, 0)
+d$days <- stats::rnbinom(nrow(d), size = 4,
+                         mu = exp(3.4 + office[d$npi] + penalty))
+d <- d[stats::runif(nrow(d)) > 0.35, ]              # calls without an offer
+d <- rbind(d, d[sample(nrow(d), 6), ])              # a few repeat calls
+nrow(d)
+```
+
+## Paired differences by scenario
+
+```{r by-scenario}
+res <- mysterycall_within_unit_difference(
+  d, outcome = "days", arm_col = "insurance", unit_col = "npi",
+  arms = c("Medicaid", "BCBS"), by = "scenario")
+res
+```
+
+Each row reads as follows.
+
+- `n_units`: physicians with at least one offer in *both* arms in that
+  scenario. A physician who was offered an appointment only as a commercial
+  caller contributes nothing to a paired contrast, so this is usually well
+  below the number of physicians called. Report it: it is the honest sample
+  size for the claim.
+- `mean_diff`: the average Medicaid minus commercial difference, in the units
+  of the outcome (here, days), with a t interval in `conf_low` and
+  `conf_high`.
+- `p_t`, `p_wilcoxon`, `p_sign`: a one-sample t test, a signed-rank test, and
+  an exact sign test of a zero difference. Wait times are skewed and a few
+  long waits can drive the mean; when the t test and the sign test disagree,
+  a handful of physicians is carrying the result, and the text should say so.
+
+## Two rules the function enforces
+
+**Repeat calls are averaged before differencing.** If a cell was called twice,
+both calls are averaged into one value, so a repeat attempt cannot enter the
+pair twice and quietly give that physician extra weight.
+
+```{r pairs}
+pairs <- attr(res, "pairs")
+head(pairs)
+```
+
+**The overall row counts each physician once.** A physician paired in all
+three scenarios would otherwise contribute three differences to a pooled
+mean, and a physician paired in one scenario would contribute one. The
+`overall` row first averages each physician's scenario differences, then
+tests those per-physician values.
+
+```{r overall}
+per_phys <- tapply(pairs$diff, pairs$unit, mean)
+c(n = length(per_phys), mean = mean(per_phys))
+res[res$stratum == "overall", c("n_units", "mean_diff", "p_t")]
+```
+
+## Without strata
+
+Leave `by` out to get a single paired comparison across all calls.
+
+```{r no-strata}
+mysterycall_within_unit_difference(d, "days", "insurance", "npi",
+                                   arms = c("Medicaid", "BCBS"))
+```
+
+## How this relates to the model
+
+The paired difference is descriptive and model-free; the random-intercept
+model is the primary analysis. They answer the same question in different
+units (days versus a rate ratio), and they should point the same way. If the
+model finds an effect in one scenario and the paired difference in that
+scenario is near zero, look at `n_units` first: the paired analysis may rest
+on very few physicians, which is itself worth reporting.
+
+When tests are `NA`, the stratum has fewer than three pairs or no variation,
+and no test is meaningful.

@@ -40,6 +40,19 @@ All are additive: existing defaults and outputs are unchanged.
   base R (now the source for `mysterycall_us_federal_calendar()`). Without
   bizdays, the business-day helpers count weekdays minus these holidays,
   matching bizdays, instead of returning calendar days.
+- `mysterycall_medicaid_refused()` and companions (`_codes()`,
+  `_validate_medicaid_status()`, `_definite()`, `_disparity_scope()`,
+  `_conflicts()`, `_refusal_rate()`): classify Medicaid refusal from the stable
+  REDCap code instead of the display label, keep unknown answers `NA`, fail on
+  unrecognised codes, and report the refusal rate on determinate answers and,
+  with `reached =`, on calls that reached a live person. The existing
+  label-based `mysterycall_clean_medicaid_col()` is unchanged.
+- `mysterycall_within_unit_difference()`: paired treatment-minus-reference
+  differences within each unit (each office as its own control), repeat calls
+  averaged first, with t, signed-rank and sign tests per stratum and overall.
+- `mysterycall_clustering_sensitivity()`: refits an interaction under
+  physician, physician-within-practice, practice-only and one-physician-per-practice
+  random effects, reporting each likelihood-ratio P and AIC.
 
 ## Data integrity
 
