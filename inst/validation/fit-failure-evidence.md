@@ -946,3 +946,15 @@ Every test either compares the function with a diagnosis made in the same test f
 | icc drops and counts bootstrap refits that did not converge | FAIL | PASS |
 | auto_model does not call a singular LMM defensible | FAIL | PASS |
 
+
+## Downstream use: do study results change?
+
+No. Each research analysis that calls a corrected function was run twice, once against the 1.7.0 tag and once against this branch at commit `14138e18`, and the outputs were compared. Later commits on the branch change only documentation and the print methods in `R/marginal_power.R` and `R/twopart_power.R`, which none of these analyses call.
+
+| Analysis | Corrected functions it calls | 1.7.0 versus `14138e18` |
+|---|---|---|
+| lizeth, full analysis script | `mysterycall_nb_power`, `mysterycall_auto_model` | Output byte-identical (425 lines) |
+| grace-ent, clustering and model selection | `mysterycall_icc`, `mysterycall_auto_model` | Every value identical; the only difference is the new `n_boot_failed` element, which is 0 |
+| private_equity, simulated power curve (10 cells, 120 simulations each) | `mysterycall_power_curve` | Power and interval identical in all 10 cells; `n_valid` = 120 and `n_failed` = 0 in every cell, so the two power definitions coincide |
+
+The defects are real but were not triggered by these analyses: none of their fits failed to converge. Study values are not reproduced here; the comparison logs are held with the study records.
