@@ -104,6 +104,11 @@ A list of class `mysterycall_impute_calls` containing:
   List of `m` `mysterycall_logistic_model` objects, one per imputed
   dataset.
 
+- `n_singular_fits`:
+
+  Integer. Number of imputed datasets whose GLMM fit was singular or did
+  not converge (also reported as a warning).
+
 - `sentence`:
 
   Character. Publication-ready summary sentence, e.g.
@@ -144,6 +149,19 @@ If fewer than 1% of `outcome_col` values are missing, a
 [`base::warning()`](https://rdrr.io/r/base/warning.html) is emitted
 noting that imputation may be unnecessary. The function still proceeds
 so you can confirm robustness.
+
+If only `outcome_col` is missing among the model columns, a warning says
+the result is equivalent to complete-case analysis: imputing the outcome
+from the analysis predictors alone adds no information.
+
+## Clustering is ignored in the imputation model
+
+[`mice::mice()`](https://amices.org/mice/reference/mice.html) is run
+with its default single-level methods, so the physician clustering is
+not used when imputing (only when analysing). This can bias the
+random-intercept variance toward zero. For a clustered imputation model
+use a two-level method such as `mice` method `"2l.bin"` with a
+`predictorMatrix` that marks the cluster column as `-2`.
 
 ## mice in Suggests
 

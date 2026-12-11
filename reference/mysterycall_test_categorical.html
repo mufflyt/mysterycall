@@ -140,7 +140,8 @@ proportion comparisons when the outcome is binary.</p>
 <span>  correct <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  posthoc <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  p_adjust <span class="op">=</span> <span class="st">"BH"</span>,</span>
-<span>  conf_level <span class="op">=</span> <span class="fl">0.95</span></span>
+<span>  conf_level <span class="op">=</span> <span class="fl">0.95</span>,</span>
+<span>  id_col <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -189,6 +190,19 @@ passed to <code><a href="https://rdrr.io/r/stats/p.adjust.html" class="external-
 <dt id="arg-conf-level">conf_level<a class="anchor" aria-label="anchor" href="#arg-conf-level"></a></dt>
 <dd><p>Numeric. Confidence level (drives the post-hoc alpha).
 Default <code>0.95</code>.</p></dd>
+
+
+<dt id="arg-id-col">id_col<a class="anchor" aria-label="anchor" href="#arg-id-col"></a></dt>
+<dd><p>Character scalar or <code>NULL</code> (default). Column identifying the
+unit that can be called more than once (physician NPI, practice ID).
+With <code>id_col = NULL</code> the chi-squared / Fisher tests assume independent
+groups only: every row a different unit. When <code>id_col</code> is given and any
+unit appears under more than one <code>col_var</code> level, <code>col_var</code> is treated as
+the arm and a paired test is run instead: McNemar for a binary
+<code>row_var</code> and two arms with one call per unit and arm, otherwise a
+Cochran-Mantel-Haenszel test with the unit as stratum. A mixed design
+(some units in one arm only) is an error. <code>paired</code> in the result is
+<code>TRUE</code> and <code>cramers_v</code> / <code>posthoc</code> are <code>NA</code> / <code>NULL</code> in that case.</p></dd>
 
 </dl></div>
     <div class="section level2">

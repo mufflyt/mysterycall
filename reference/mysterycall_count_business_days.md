@@ -26,9 +26,11 @@ mysterycall_count_business_days(start_date, end_date, calendar = NULL)
 - calendar:
 
   A `bizdays` calendar from
-  [`mysterycall_us_federal_calendar()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_us_federal_calendar.md).
-  When `NULL` (default) a calendar covering 2021 - 2036 is built
-  automatically.
+  [`mysterycall_us_federal_calendar()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_us_federal_calendar.md),
+  or the name of a registered `bizdays` calendar. A name that is not
+  registered is an error, and a calendar with no holidays (such as
+  `"weekends"`) raises a warning. When `NULL` (default) a US federal
+  holiday calendar covering 2021 - 2036 is built automatically.
 
 ## Value
 
@@ -36,8 +38,12 @@ Integer vector the same length as `start_date`.
 
 ## Details
 
-Pairs where `end_date < start_date` or either date is `NA` return `NA`.
-Pairs where `end_date == start_date` return `0`.
+Pairs where `end_date < start_date` or either date is `NA` return `NA`;
+a negative interval also raises a warning with its count (it is never
+turned positive). Pairs where `end_date == start_date` return `0`. A
+call date on a Saturday or Sunday raises a warning (calls are made on
+weekdays, so it is probably a data-entry error) but is not moved: the
+count starts from the next business day, as `bizdays` does.
 
 ## See also
 

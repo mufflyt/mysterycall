@@ -50,10 +50,14 @@ mysterycall_business_days(
 - calendar:
 
   A `bizdays` calendar from
-  [`mysterycall_us_federal_calendar()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_us_federal_calendar.md).
-  Built automatically when `NULL` (default). Pass a pre-built calendar
-  when calling this function many times to avoid rebuilding it on each
-  call.
+  [`mysterycall_us_federal_calendar()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_us_federal_calendar.md),
+  or the name of a registered `bizdays` calendar (an unregistered name
+  is an error). The US federal holiday calendar is built automatically
+  when `NULL` (default). Negative intervals and weekend call dates are
+  flagged as in
+  [`mysterycall_count_business_days()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_count_business_days.md).
+  Pass a pre-built calendar when calling this function many times to
+  avoid rebuilding it on each call.
 
 ## Value
 

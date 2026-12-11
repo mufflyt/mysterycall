@@ -112,6 +112,51 @@
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="1.7.0" id="mysterycall-170">mysterycall 1.7.0<a class="anchor" aria-label="anchor" href="#mysterycall-170"></a></h2>
 <div class="section level3">
+<h3 id="analysis-guards-behaviour-changes-these-used-to-run-silently-1-7-0">Analysis guards (behaviour changes: these used to run silently)<a class="anchor" aria-label="anchor" href="#analysis-guards-behaviour-changes-these-used-to-run-silently-1-7-0"></a></h3>
+<p>Guards against analysis errors found in older mystery-caller study code.</p>
+<ul><li>
+<code><a href="../reference/mysterycall_clean_data.html">mysterycall_clean_data()</a></code> and <code><a href="../reference/mysterycall_clean_data_keep_identifiers.html">mysterycall_clean_data_keep_identifiers()</a></code> now <strong>stop</strong> when an exclusion label contradicts the outcome: an exclusion reason on a call with a wait time, “Able to contact” with no wait time and no reason, or a Medicaid reason on a non-Medicaid <code>insurance_col</code> arm. New arguments <code>exclusion_col = "reason_for_exclusions"</code>, <code>contact_value</code> and <code>on_contradiction = c("error", "flag")</code>; <code>"flag"</code> warns and adds a <code>.exclusion_contradiction</code> column, and <code>exclusion_col = NULL</code> skips the check. The check runs only when both <code>exclusion_col</code> and <code>wait_col</code> are present.</li>
+<li>
+<code><a href="../reference/mysterycall_clean_data.html">mysterycall_clean_data()</a></code> <code>fill_cols</code> now fill (down, then up) <strong>within each <code>id_col</code> physician only</strong>, before deduplication. They used to fill down the whole sheet after deduplication, copying the previous physician’s academic affiliation or rurality into the next. Filling <code>insurance_col</code> or <code>id_col</code> is an error, and without an <code>id_col</code> nothing is filled (warning). Rows that used to inherit a neighbour’s value are now <code>NA</code>.</li>
+<li>
+<code><a href="../reference/mysterycall_clean_data.html">mysterycall_clean_data()</a></code> errors on a <code>recode_*</code> map that maps <code>NA</code>, <code>"NA"</code> or <code>""</code> to a category: a missing value is never turned into one.</li>
+<li>
+<code><a href="../reference/mysterycall_flag_exclusion_discrepancy.html">mysterycall_flag_exclusion_discrepancy()</a></code> checks all three contradictions above (the Medicaid one with the new <code>arm_col</code>), adds a <code>rule</code> column, and treats a blank reason as no reason.</li>
+<li>
+<code><a href="../reference/mysterycall_count_business_days.html">mysterycall_count_business_days()</a></code> and <code><a href="../reference/mysterycall_business_days.html">mysterycall_business_days()</a></code> warn on a weekend call date (the date is not moved), warn on a negative interval in the base-R fallback too (it was silently <code>NA</code>), error on a calendar name that is not registered with bizdays, and warn on a calendar with no holidays.</li>
+<li>
+<code><a href="../reference/mysterycall_kaplan_meier.html">mysterycall_kaplan_meier()</a></code> errors on a negative wait (it was clamped to
+<ol start="0" style="list-style-type: decimal"><li>and, for a wait beyond <code>max_days</code>, censors it there and says so (it was clamped silently and kept as an event).</li>
+</ol></li>
+<li>
+<code><a href="../reference/mysterycall_lmm.html">mysterycall_lmm()</a></code>, <code><a href="../reference/mysterycall_nb_model.html">mysterycall_nb_model()</a></code>, <code><a href="../reference/mysterycall_poisson_model.html">mysterycall_poisson_model()</a></code>, <code><a href="../reference/mysterycall_hurdle_wait.html">mysterycall_hurdle_wait()</a></code>, <code><a href="../reference/mysterycall_interaction_screen.html">mysterycall_interaction_screen()</a></code> and <code><a href="../reference/mysterycall_plot_interaction.html">mysterycall_plot_interaction()</a></code> error when the random-effect column is a name (<code>last</code>, <code>first_name</code>, <code>physician_name</code> and similar), the data hold an <code>npi</code> column, and the name does not map one-to-one onto NPIs. <code><a href="../reference/mysterycall_interaction_screen.html">mysterycall_interaction_screen()</a></code> defaults to <code>random_effect = "last"</code>, so it is the most likely to be affected.</li>
+<li>
+<code><a href="../reference/mysterycall_safe_left_join.html">mysterycall_safe_left_join()</a></code> and <code><a href="../reference/mysterycall_safe_inner_join.html">mysterycall_safe_inner_join()</a></code> error on a <code>by</code> made only of name columns; new <code>allow_name_key = FALSE</code>.</li>
+<li>
+<code><a href="../reference/mysterycall_two_arm_rate.html">mysterycall_two_arm_rate()</a></code>, <code><a href="../reference/mysterycall_disparities_table.html">mysterycall_disparities_table()</a></code> and <code><a href="../reference/mysterycall_table1.html">mysterycall_table1()</a></code> gain <code>unit_col</code>. When given, a paired or mixed design (a physician in more than one arm) is an error, because their tests assume independent arms (<code><a href="../reference/mysterycall_table1.html">mysterycall_table1()</a></code> allows it with <code>p_value = FALSE</code>). Without <code>unit_col</code> they behave as before and are documented as unpaired only.</li>
+<li>
+<code><a href="../reference/mysterycall_table1.html">mysterycall_table1()</a></code> prints <code>k/n (pct%)</code> in a cell whose denominator is smaller than the column’s stated N because of missing values. Complete columns keep the old <code>k (pct%)</code> form.</li>
+<li>
+<code><a href="../reference/mysterycall_assign_scenarios.html">mysterycall_assign_scenarios()</a></code> errors when <code>generalist_level</code> matches no row (with a near-match suggestion), warns on <code>scenario_map</code> names that match no row, and asserts balance within each location group. <code><a href="../reference/mysterycall_assign_blinded_slots.html">mysterycall_assign_blinded_slots()</a></code> asserts parity balance within each arm.</li>
+</ul><p>New functions:</p>
+<ul><li>
+<code><a href="../reference/mysterycall_check_design.html">mysterycall_check_design()</a></code>: paired, independent or mixed, with counts.</li>
+<li>
+<code><a href="../reference/mysterycall_report_effect.html">mysterycall_report_effect()</a></code>: estimate, SE, Wald CI and p of one term from one fitted model (glm, lme4, glmmTMB), formatted as <code>"IRR 1.46 (95% CI 1.21 to 1.76)"</code> and <code>"46% longer"</code>; refuses numbers, unknown or ambiguous terms, and exponentiating an identity link.</li>
+<li>
+<code><a href="../reference/mysterycall_check_unit_ids.html">mysterycall_check_unit_ids()</a></code>: duplicates per unit (or unit x arm), missing IDs, and name/NPI maps that merge or split physicians.</li>
+<li>
+<code><a href="../reference/mysterycall_percent_table.html">mysterycall_percent_table()</a></code>: one denominator, checked against a stated n; a multi-response table must be labelled.</li>
+<li>
+<code><a href="../reference/mysterycall_fill_within.html">mysterycall_fill_within()</a></code>: fill within a unit only; refuses the arm.</li>
+<li>
+<code><a href="../reference/mysterycall_filter_values.html">mysterycall_filter_values()</a></code>: errors on a requested value with no match.</li>
+<li>
+<code><a href="../reference/mysterycall_check_balance.html">mysterycall_check_balance()</a></code>: assignment balance within strata.</li>
+<li>
+<code><a href="../reference/mysterycall_pack_fields.html">mysterycall_pack_fields()</a></code> / <code><a href="../reference/mysterycall_pack_fields.html">mysterycall_unpack_fields()</a></code>: a combined field that round-trips commas, semicolons, quotes, newlines, <code>NA</code>, <code>""</code> and non-ASCII text.</li>
+</ul></div>
+<div class="section level3">
 <h3 id="shared-helpers-from-the-cross-project-survey-1-7-0">Shared helpers from the cross-project survey<a class="anchor" aria-label="anchor" href="#shared-helpers-from-the-cross-project-survey-1-7-0"></a></h3>
 <ul><li>New <code>mysterycall_wilson_ci(x, n, conf_level = 0.95)</code>: vectorized Wilson score interval returning <code>x</code>, <code>n</code>, <code>proportion</code>, <code>lower</code>, <code>upper</code>. <code>n = 0</code> or <code>NA</code> gives an <code>NA</code> row; bounds are exactly 0 at <code>x = 0</code> and 1 at <code>x = n</code>; values are not rounded.</li>
 <li>New <code>mysterycall_phone_key(x)</code>: one NANP normalizer to a 10-digit matching key or <code>NA</code>. Strips <code>+1</code>/<code>1</code> and punctuation, removes extensions (<code>x12</code>, <code>ext. 12</code>, <code>#12</code>) instead of merging them, and refuses wrong lengths, area codes or exchanges starting 0/1, N11 codes, the 555-01xx fictional range and repeated-digit numbers. <code><a href="../reference/mysterycall_validate_phone.html">mysterycall_validate_phone()</a></code> and <code>mysterycall_cluster_id(phone_cols =)</code> keep their looser rules.</li>

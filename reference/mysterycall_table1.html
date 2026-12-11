@@ -142,7 +142,8 @@ variables, chi-square or Fisher's exact for categorical.</p>
 <span>  min_cell <span class="op">=</span> <span class="fl">5L</span>,</span>
 <span>  variable_labels <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  output_path <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  acog_district_col <span class="op">=</span> <span class="cn">NULL</span></span>
+<span>  acog_district_col <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  unit_col <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -215,6 +216,14 @@ two things happen automatically: (1) the variable label is expanded to
 abbreviations, e.g. "District I (CT, ME, MA, NH, RI, VT)". A
 <code>variable_labels</code> entry for the same column takes precedence over the
 auto-generated label.</p></dd>
+
+
+<dt id="arg-unit-col">unit_col<a class="anchor" aria-label="anchor" href="#arg-unit-col"></a></dt>
+<dd><p>Optional character. Column identifying the physician or
+practice. The p-values are independent-samples tests, so when <code>unit_col</code>
+is given and some unit appears in more than one <code>stratify_by</code> group (see
+<code><a href="mysterycall_check_design.html">mysterycall_check_design()</a></code>) an error is raised unless
+<code>p_value = FALSE</code>. Without it the strata are assumed independent.</p></dd>
 
 </dl></div>
     <div class="section level2">

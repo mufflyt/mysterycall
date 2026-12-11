@@ -13,7 +13,8 @@ mysterycall_disparities_table(
   group_col,
   ref_group = NULL,
   ci_method = c("wilson", "exact", "wald"),
-  alpha = 0.05
+  alpha = 0.05,
+  unit_col = NULL
 )
 ```
 
@@ -45,6 +46,16 @@ mysterycall_disparities_table(
 - alpha:
 
   Numeric in (0, 1). Significance level. Default 0.05 yields 95% CIs.
+
+- unit_col:
+
+  Optional character. Column identifying the physician or practice. The
+  p-values come from an independent two-proportion test, so when
+  `unit_col` is given a paired or mixed design (a unit in more than one
+  group; see
+  [`mysterycall_check_design()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_check_design.md))
+  is an error. Without it the groups are assumed independent: the
+  p-values are for unpaired designs only.
 
 ## Value
 

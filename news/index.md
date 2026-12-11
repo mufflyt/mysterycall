@@ -2,6 +2,113 @@
 
 ## mysterycall 1.7.0
 
+### Analysis guards (behaviour changes: these used to run silently)
+
+Guards against analysis errors found in older mystery-caller study code.
+
+- [`mysterycall_clean_data()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_clean_data.md)
+  and
+  [`mysterycall_clean_data_keep_identifiers()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_clean_data_keep_identifiers.md)
+  now **stop** when an exclusion label contradicts the outcome: an
+  exclusion reason on a call with a wait time, “Able to contact” with no
+  wait time and no reason, or a Medicaid reason on a non-Medicaid
+  `insurance_col` arm. New arguments
+  `exclusion_col = "reason_for_exclusions"`, `contact_value` and
+  `on_contradiction = c("error", "flag")`; `"flag"` warns and adds a
+  `.exclusion_contradiction` column, and `exclusion_col = NULL` skips
+  the check. The check runs only when both `exclusion_col` and
+  `wait_col` are present.
+- [`mysterycall_clean_data()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_clean_data.md)
+  `fill_cols` now fill (down, then up) **within each `id_col` physician
+  only**, before deduplication. They used to fill down the whole sheet
+  after deduplication, copying the previous physician’s academic
+  affiliation or rurality into the next. Filling `insurance_col` or
+  `id_col` is an error, and without an `id_col` nothing is filled
+  (warning). Rows that used to inherit a neighbour’s value are now `NA`.
+- [`mysterycall_clean_data()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_clean_data.md)
+  errors on a `recode_*` map that maps `NA`, `"NA"` or `""` to a
+  category: a missing value is never turned into one.
+- [`mysterycall_flag_exclusion_discrepancy()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_flag_exclusion_discrepancy.md)
+  checks all three contradictions above (the Medicaid one with the new
+  `arm_col`), adds a `rule` column, and treats a blank reason as no
+  reason.
+- [`mysterycall_count_business_days()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_count_business_days.md)
+  and
+  [`mysterycall_business_days()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_business_days.md)
+  warn on a weekend call date (the date is not moved), warn on a
+  negative interval in the base-R fallback too (it was silently `NA`),
+  error on a calendar name that is not registered with bizdays, and warn
+  on a calendar with no holidays.
+- [`mysterycall_kaplan_meier()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_kaplan_meier.md)
+  errors on a negative wait (it was clamped to
+  0.  and, for a wait beyond `max_days`, censors it there and says so
+      (it was clamped silently and kept as an event).
+- [`mysterycall_lmm()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_lmm.md),
+  [`mysterycall_nb_model()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_nb_model.md),
+  [`mysterycall_poisson_model()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_poisson_model.md),
+  [`mysterycall_hurdle_wait()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_hurdle_wait.md),
+  [`mysterycall_interaction_screen()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_interaction_screen.md)
+  and
+  [`mysterycall_plot_interaction()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_plot_interaction.md)
+  error when the random-effect column is a name (`last`, `first_name`,
+  `physician_name` and similar), the data hold an `npi` column, and the
+  name does not map one-to-one onto NPIs.
+  [`mysterycall_interaction_screen()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_interaction_screen.md)
+  defaults to `random_effect = "last"`, so it is the most likely to be
+  affected.
+- [`mysterycall_safe_left_join()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_safe_left_join.md)
+  and
+  [`mysterycall_safe_inner_join()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_safe_inner_join.md)
+  error on a `by` made only of name columns; new
+  `allow_name_key = FALSE`.
+- [`mysterycall_two_arm_rate()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_two_arm_rate.md),
+  [`mysterycall_disparities_table()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_disparities_table.md)
+  and
+  [`mysterycall_table1()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_table1.md)
+  gain `unit_col`. When given, a paired or mixed design (a physician in
+  more than one arm) is an error, because their tests assume independent
+  arms
+  ([`mysterycall_table1()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_table1.md)
+  allows it with `p_value = FALSE`). Without `unit_col` they behave as
+  before and are documented as unpaired only.
+- [`mysterycall_table1()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_table1.md)
+  prints `k/n (pct%)` in a cell whose denominator is smaller than the
+  column’s stated N because of missing values. Complete columns keep the
+  old `k (pct%)` form.
+- [`mysterycall_assign_scenarios()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_assign_scenarios.md)
+  errors when `generalist_level` matches no row (with a near-match
+  suggestion), warns on `scenario_map` names that match no row, and
+  asserts balance within each location group.
+  [`mysterycall_assign_blinded_slots()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_assign_blinded_slots.md)
+  asserts parity balance within each arm.
+
+New functions:
+
+- [`mysterycall_check_design()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_check_design.md):
+  paired, independent or mixed, with counts.
+- [`mysterycall_report_effect()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_report_effect.md):
+  estimate, SE, Wald CI and p of one term from one fitted model (glm,
+  lme4, glmmTMB), formatted as `"IRR 1.46 (95% CI 1.21 to 1.76)"` and
+  `"46% longer"`; refuses numbers, unknown or ambiguous terms, and
+  exponentiating an identity link.
+- [`mysterycall_check_unit_ids()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_check_unit_ids.md):
+  duplicates per unit (or unit x arm), missing IDs, and name/NPI maps
+  that merge or split physicians.
+- [`mysterycall_percent_table()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_percent_table.md):
+  one denominator, checked against a stated n; a multi-response table
+  must be labelled.
+- [`mysterycall_fill_within()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_fill_within.md):
+  fill within a unit only; refuses the arm.
+- [`mysterycall_filter_values()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_filter_values.md):
+  errors on a requested value with no match.
+- [`mysterycall_check_balance()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_check_balance.md):
+  assignment balance within strata.
+- [`mysterycall_pack_fields()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_pack_fields.md)
+  /
+  [`mysterycall_unpack_fields()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_pack_fields.md):
+  a combined field that round-trips commas, semicolons, quotes,
+  newlines, `NA`, `""` and non-ASCII text.
+
 ### Shared helpers from the cross-project survey
 
 - New `mysterycall_wilson_ci(x, n, conf_level = 0.95)`: vectorized

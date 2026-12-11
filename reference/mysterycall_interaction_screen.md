@@ -36,7 +36,10 @@ mysterycall_interaction_screen(
 
 - random_effect:
 
-  Character scalar. Column for the random intercept. Default `"last"`.
+  Character scalar. Column for the random intercept. Default `"last"`
+  (last name). When the data also have an `npi` column and a name maps
+  to several NPIs (or an NPI to several names), clustering on the name
+  would merge or split physicians, and an error is raised.
 
 - alpha:
 

@@ -175,8 +175,11 @@ throughout the package.</p></dd>
 
 
 <dt id="arg-calendar">calendar<a class="anchor" aria-label="anchor" href="#arg-calendar"></a></dt>
-<dd><p>A <code>bizdays</code> calendar from <code><a href="mysterycall_us_federal_calendar.html">mysterycall_us_federal_calendar()</a></code>.
-Built automatically when <code>NULL</code> (default). Pass a pre-built calendar when
+<dd><p>A <code>bizdays</code> calendar from <code><a href="mysterycall_us_federal_calendar.html">mysterycall_us_federal_calendar()</a></code>,
+or the name of a registered <code>bizdays</code> calendar (an unregistered name is
+an error). The US federal holiday calendar is built automatically when
+<code>NULL</code> (default). Negative intervals and weekend call dates are flagged
+as in <code><a href="mysterycall_count_business_days.html">mysterycall_count_business_days()</a></code>. Pass a pre-built calendar when
 calling this function many times to avoid rebuilding it on each call.</p></dd>
 
 </dl></div>

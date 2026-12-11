@@ -53,7 +53,12 @@ mysterycall_kaplan_meier(
 
   Numeric scalar. Maximum follow-up days for administrative censoring.
   When `event_col = 0` and `time_col = NA`, time is imputed as
-  `max_days`. All times are clamped to `[0, max_days]`. Default `90`.
+  `max_days`. A time beyond `max_days` is administratively censored
+  there (time set to `max_days`, event set to 0) with a message giving
+  the count. A negative time is an error: it is a data-entry fault, not
+  a short wait. A censored row (event 0) with a time below `max_days` is
+  censored at `max_days`, since a refusal was followed for the whole
+  window. Default `90`.
 
 - conf_level:
 

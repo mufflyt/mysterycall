@@ -56,7 +56,9 @@ mysterycall_gee(
 - positive_values:
 
   Value(s) of `outcome` counted as the event. Default `TRUE` (also
-  matches `1`, `"TRUE"`, `"Yes"` via `%in%`).
+  matches `1` and `"TRUE"` via `%in%`, but not `"Yes"`). For a character
+  or factor outcome pass the event label(s), e.g. `"Yes"`. An error is
+  raised when no row, or every row, matches.
 
 - corstr:
 

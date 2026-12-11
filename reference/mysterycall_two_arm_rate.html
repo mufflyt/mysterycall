@@ -131,7 +131,14 @@ where the definition visibly differs.</p>
 
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">mysterycall_two_arm_rate</span><span class="op">(</span><span class="va">data</span>, <span class="va">arm_col</span>, <span class="va">event_col</span>, <span class="va">denominator_col</span>, digits <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></code></pre></div>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">mysterycall_two_arm_rate</span><span class="op">(</span></span>
+<span>  <span class="va">data</span>,</span>
+<span>  <span class="va">arm_col</span>,</span>
+<span>  <span class="va">event_col</span>,</span>
+<span>  <span class="va">denominator_col</span>,</span>
+<span>  digits <span class="op">=</span> <span class="fl">1</span>,</span>
+<span>  unit_col <span class="op">=</span> <span class="cn">NULL</span></span>
+<span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
@@ -157,6 +164,14 @@ denominator in both arms.</p></dd>
 
 <dt id="arg-digits">digits<a class="anchor" aria-label="anchor" href="#arg-digits"></a></dt>
 <dd><p>Integer. Decimal places for the percentage label.</p></dd>
+
+
+<dt id="arg-unit-col">unit_col<a class="anchor" aria-label="anchor" href="#arg-unit-col"></a></dt>
+<dd><p>Optional character. Column identifying the physician or
+practice. When given, a paired or mixed design (any unit called in both
+arms; see <code><a href="mysterycall_check_design.html">mysterycall_check_design()</a></code>) is an error, because Fisher's
+test assumes the arms hold different units. Without it the function
+assumes the arms are independent: it is for unpaired designs only.</p></dd>
 
 </dl></div>
     <div class="section level2">

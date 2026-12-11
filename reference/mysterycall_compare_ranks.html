@@ -125,7 +125,7 @@ medians (IQR).</p>
 
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">mysterycall_compare_ranks</span><span class="op">(</span><span class="va">data</span>, <span class="va">outcome_var</span>, <span class="va">group_var</span><span class="op">)</span></span></code></pre></div>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">mysterycall_compare_ranks</span><span class="op">(</span><span class="va">data</span>, <span class="va">outcome_var</span>, <span class="va">group_var</span>, id_col <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
@@ -142,6 +142,15 @@ medians (IQR).</p>
 
 <dt id="arg-group-var">group_var<a class="anchor" aria-label="anchor" href="#arg-group-var"></a></dt>
 <dd><p>Character scalar. Grouping column (two or more levels).</p></dd>
+
+
+<dt id="arg-id-col">id_col<a class="anchor" aria-label="anchor" href="#arg-id-col"></a></dt>
+<dd><p>Character scalar or <code>NULL</code> (default). Unit column (physician
+NPI, practice ID). With <code>NULL</code> the rank-sum / Kruskal-Wallis tests assume
+independent groups only. When given and units appear under more than
+one <code>group_var</code> level, a paired test is run instead: Wilcoxon
+signed-rank for two groups, Friedman for three or more. Each unit must
+have exactly one value per group (aggregate first), else an error.</p></dd>
 
 </dl></div>
     <div class="section level2">

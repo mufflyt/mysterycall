@@ -216,6 +216,10 @@ term and columns: <code>term</code>, <code>estimate_logodds</code> (pooled log-O
 <dd><p>List of <code>m</code> <code>mysterycall_logistic_model</code>
 objects, one per imputed dataset.</p></dd>
 
+<dt><code>n_singular_fits</code></dt>
+<dd><p>Integer. Number of imputed datasets whose GLMM
+fit was singular or did not converge (also reported as a warning).</p></dd>
+
 <dt><code>sentence</code></dt>
 <dd><p>Character. Publication-ready summary sentence, e.g.
 <code>"Results were robust to multiple imputation (m=20): OR 0.61, 95% CI 0.40-0.93, p=0.021, FMI=0.08."</code> Uses the first non-intercept term.</p></dd>
@@ -245,6 +249,19 @@ effects, as <code><a href="https://amices.org/mice/reference/pool.html" class="e
 <p>If fewer than 1% of <code>outcome_col</code> values are missing, a <code><a href="https://rdrr.io/r/base/warning.html" class="external-link">base::warning()</a></code>
 is emitted noting that imputation may be unnecessary. The function still
 proceeds so you can confirm robustness.</p>
+<p>If only <code>outcome_col</code> is missing among the model columns, a warning says
+the result is equivalent to complete-case analysis: imputing the outcome
+from the analysis predictors alone adds no information.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="clustering-is-ignored-in-the-imputation-model">Clustering is ignored in the imputation model<a class="anchor" aria-label="anchor" href="#clustering-is-ignored-in-the-imputation-model"></a></h2>
+
+
+<p><code><a href="https://amices.org/mice/reference/mice.html" class="external-link">mice::mice()</a></code> is run with its default single-level methods, so the
+physician clustering is not used when imputing (only when analysing). This
+can bias the random-intercept variance toward zero. For a clustered
+imputation model use a two-level method such as <code>mice</code> method <code>"2l.bin"</code>
+with a <code>predictorMatrix</code> that marks the cluster column as <code>-2</code>.</p>
     </div>
     <div class="section level2">
     <h2 id="mice-in-suggests">mice in Suggests<a class="anchor" aria-label="anchor" href="#mice-in-suggests"></a></h2>

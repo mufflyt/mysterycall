@@ -20,7 +20,8 @@ mysterycall_test_categorical(
   correct = TRUE,
   posthoc = FALSE,
   p_adjust = "BH",
-  conf_level = 0.95
+  conf_level = 0.95,
+  id_col = NULL
 )
 ```
 
@@ -68,6 +69,20 @@ mysterycall_test_categorical(
 - conf_level:
 
   Numeric. Confidence level (drives the post-hoc alpha). Default `0.95`.
+
+- id_col:
+
+  Character scalar or `NULL` (default). Column identifying the unit that
+  can be called more than once (physician NPI, practice ID). With
+  `id_col = NULL` the chi-squared / Fisher tests assume independent
+  groups only: every row a different unit. When `id_col` is given and
+  any unit appears under more than one `col_var` level, `col_var` is
+  treated as the arm and a paired test is run instead: McNemar for a
+  binary `row_var` and two arms with one call per unit and arm,
+  otherwise a Cochran-Mantel-Haenszel test with the unit as stratum. A
+  mixed design (some units in one arm only) is an error. `paired` in the
+  result is `TRUE` and `cramers_v` / `posthoc` are `NA` / `NULL` in that
+  case.
 
 ## Value
 

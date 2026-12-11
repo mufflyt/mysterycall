@@ -160,7 +160,10 @@ specialty (default <code>"specialty_primary"</code>).</p></dd>
 
 <dt id="arg-generalist-level">generalist_level<a class="anchor" aria-label="anchor" href="#arg-generalist-level"></a></dt>
 <dd><p>Character scalar. The value in <code>specialty_col</code> that
-identifies generalist providers who will receive scenario assignments.</p></dd>
+identifies generalist providers who will receive scenario assignments.
+It must match at least one row exactly (an error suggests the nearest
+value otherwise); a <code>scenario_map</code> name that matches no row is warned
+about.</p></dd>
 
 
 <dt id="arg-scenario-map">scenario_map<a class="anchor" aria-label="anchor" href="#arg-scenario-map"></a></dt>

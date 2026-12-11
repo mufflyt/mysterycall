@@ -30,7 +30,8 @@ mysterycall_safe_left_join(
   max_duplication = NULL,
   suffix = c(".x", ".y"),
   write_report = FALSE,
-  report_prefix = "join_left"
+  report_prefix = "join_left",
+  allow_name_key = FALSE
 )
 ```
 
@@ -82,6 +83,13 @@ mysterycall_safe_left_join(
 - report_prefix:
 
   Character scalar. Filename prefix for the audit CSV.
+
+- allow_name_key:
+
+  Logical. A `by` made only of name columns (`last`, `first_name`,
+  `physician_name` and similar) is an error, because namesakes merge and
+  spelling variants split; set `TRUE` to join on a name deliberately.
+  Default `FALSE`.
 
 ## Value
 

@@ -129,7 +129,8 @@ three or more.</p>
 <span>  <span class="va">data</span>,</span>
 <span>  wait_col <span class="op">=</span> <span class="st">"wait_days"</span>,</span>
 <span>  group_by <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  conf_level <span class="op">=</span> <span class="fl">0.95</span></span>
+<span>  conf_level <span class="op">=</span> <span class="fl">0.95</span>,</span>
+<span>  id_col <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -155,6 +156,15 @@ full dataset and no test is run.</p></dd>
 <dt id="arg-conf-level">conf_level<a class="anchor" aria-label="anchor" href="#arg-conf-level"></a></dt>
 <dd><p>Confidence level used by the Wilcoxon test. Default
 <code>0.95</code>.</p></dd>
+
+
+<dt id="arg-id-col">id_col<a class="anchor" aria-label="anchor" href="#arg-id-col"></a></dt>
+<dd><p>Optional character scalar naming the unit column (physician
+NPI, practice ID). With <code>NULL</code> (default) the between-group test assumes
+independent groups only. When given and any unit appears under more
+than one <code>group_by</code> level, a paired test replaces it (Wilcoxon
+signed-rank for two groups, Friedman for more; one wait per unit and
+group) and <code>test</code> is <code>NULL</code>; a mixed design is an error.</p></dd>
 
 </dl></div>
     <div class="section level2">

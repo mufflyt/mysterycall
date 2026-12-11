@@ -130,7 +130,8 @@ test or Fisher's exact test (when any cell falls below <code>min_cell</code>).</
 <span>  accepted_col <span class="op">=</span> <span class="st">"contact_office"</span>,</span>
 <span>  group_by <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  conf_level <span class="op">=</span> <span class="fl">0.95</span>,</span>
-<span>  min_cell <span class="op">=</span> <span class="fl">5L</span></span>
+<span>  min_cell <span class="op">=</span> <span class="fl">5L</span>,</span>
+<span>  id_col <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -161,8 +162,18 @@ Default <code>0.95</code>.</p></dd>
 
 
 <dt id="arg-min-cell">min_cell<a class="anchor" aria-label="anchor" href="#arg-min-cell"></a></dt>
-<dd><p>Minimum expected cell count; cells below this threshold
-trigger Fisher's exact test instead of chi-square. Default <code>5</code>.</p></dd>
+<dd><p>Minimum expected cell count; when any expected count is
+below it, a 2-group table uses Fisher's exact test and a larger table a
+Monte Carlo chi-square p-value (<code>simulate.p.value = TRUE</code>, B = 10000).
+Default <code>5</code>.</p></dd>
+
+
+<dt id="arg-id-col">id_col<a class="anchor" aria-label="anchor" href="#arg-id-col"></a></dt>
+<dd><p>Optional character scalar naming the unit column (physician
+NPI, practice ID). With <code>NULL</code> (default) the between-group test assumes
+independent groups only. When given and any unit appears under more
+than one <code>group_by</code> level, a paired test replaces it (McNemar for two groups, else a Cochran-Mantel-Haenszel test stratified by unit) and <code>test</code> is
+<code>NULL</code>; a mixed design (some units in one group only) is an error.</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -185,7 +196,8 @@ when no test was run.</p></dd>
 
 <dt><code>test_name</code></dt>
 <dd><p>Character. One of <code>"Fisher's exact"</code>,
-<code>"chi-square"</code>, <code>"chi-square (small cells)"</code>, or <code>"none"</code>.</p></dd>
+<code>"chi-square"</code>, <code>"chi-square (Monte Carlo p, small expected cells)"</code>,
+<code>"none"</code>, or the paired test's name when <code>id_col</code> routes to one.</p></dd>
 
 <dt><code>interpretation</code></dt>
 <dd><p>Character. One-sentence plain-language summary

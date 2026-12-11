@@ -1,10 +1,19 @@
-# Flag Records with Exclusions That Also Have a Wait Time
+# Flag Records Whose Exclusion Label Contradicts the Outcome
 
-A quality-control check that finds records where `reason_for_exclusions`
-indicates the call was NOT successfully completed (i.e. not
-`"Able to contact"`) but `business_days_until_appointment` is
-nonetheless non-negative – a logical discrepancy suggesting a data-entry
-error.
+A quality-control check for three contradictions between the exclusion
+reason and the call outcome, each a data-entry error that changes a
+denominator if left in:
+
+1.  an exclusion reason (anything other than `contact_value`) on a call
+    that has a wait time, i.e. an appointment was obtained;
+
+2.  an appointment recorded as offered (in `offered_col`) with no wait
+    time; checked only when `offered_col` is given, because a reached
+    office that offers no appointment is a valid outcome, not a
+    contradiction;
+
+3.  a Medicaid-specific reason (matching `medicaid_reason_pattern`) on a
+    call in a non-Medicaid arm, when `arm_col` is given.
 
 ## Usage
 
@@ -18,7 +27,11 @@ mysterycall_flag_exclusion_discrepancy(
     "business_days_until_appointment"),
   min_days = 0,
   output_dir = NULL,
-  filename = "discrepancy_rows.csv"
+  filename = "discrepancy_rows.csv",
+  arm_col = NULL,
+  offered_col = NULL,
+  medicaid_label = "Medicaid",
+  medicaid_reason_pattern = "medicaid"
 )
 ```
 
@@ -65,12 +78,35 @@ mysterycall_flag_exclusion_discrepancy(
   Character scalar. Output CSV file name. Default
   `"discrepancy_rows.csv"`.
 
+- arm_col:
+
+  Character scalar or `NULL`. Insurance-arm column; enables check 3.
+  Default `NULL`.
+
+- offered_col:
+
+  Optional character scalar. Column recording whether an appointment was
+  offered (yes/no). When given, rule 2 flags offered appointments with
+  no wait time. Default `NULL` (rule 2 off).
+
+- medicaid_label:
+
+  Value of `arm_col` that marks the Medicaid arm.
+
+- medicaid_reason_pattern:
+
+  Regular expression (case-insensitive) that identifies a
+  Medicaid-specific exclusion reason. Default `"medicaid"`.
+
 ## Value
 
 A
 [`tibble::tibble()`](https://tibble.tidyverse.org/reference/tibble.html)
-of discrepant rows, sorted descending by the id column (if present).
-Returns a zero-row tibble (invisibly) when no discrepancies are found.
+of discrepant rows, sorted descending by the id column (if present),
+with a `rule` column naming the contradiction (a row breaking two rules
+appears twice). Returns a zero-row tibble (invisibly) when no
+discrepancies are found. Blank reasons count as no reason. Earlier
+versions ran only check 1.
 
 ## What this detects
 
@@ -110,12 +146,12 @@ df <- data.frame(
 )
 # Dr A and Dr C are flagged: excluded but have a wait time >= 0
 result <- mysterycall_flag_exclusion_discrepancy(df, output_dir = NA)
-#> Quality check: 2 record(s) are marked as excluded but have business_days_until_appointment >= 0.
+#> Quality check: 2 contradiction(s) between exclusion label and outcome (exclusion reason but appointment obtained: 2).
 result
-#>   physician_information id_number        notes   reason_for_exclusions
-#> 1                  Dr C       003      Left VM     Number disconnected
-#> 2                  Dr A       001 Called twice Physician not available
-#>   business_days_until_appointment
-#> 1                               0
-#> 2                               5
+#> # A tibble: 2 × 6
+#>   physician_information id_number notes        reason_for_exclusions  
+#>   <chr>                 <chr>     <chr>        <chr>                  
+#> 1 Dr C                  003       Left VM      Number disconnected    
+#> 2 Dr A                  001       Called twice Physician not available
+#> # ℹ 2 more variables: business_days_until_appointment <dbl>, rule <chr>
 ```

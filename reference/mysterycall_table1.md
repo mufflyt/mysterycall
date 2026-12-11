@@ -22,7 +22,8 @@ mysterycall_table1(
   min_cell = 5L,
   variable_labels = NULL,
   output_path = NULL,
-  acog_district_col = NULL
+  acog_district_col = NULL,
+  unit_col = NULL
 )
 ```
 
@@ -95,6 +96,15 @@ mysterycall_table1(
   abbreviations, e.g. "District I (CT, ME, MA, NH, RI, VT)". A
   `variable_labels` entry for the same column takes precedence over the
   auto-generated label.
+
+- unit_col:
+
+  Optional character. Column identifying the physician or practice. The
+  p-values are independent-samples tests, so when `unit_col` is given
+  and some unit appears in more than one `stratify_by` group (see
+  [`mysterycall_check_design()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_check_design.md))
+  an error is raised unless `p_value = FALSE`. Without it the strata are
+  assumed independent.
 
 ## Value
 

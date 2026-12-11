@@ -8,7 +8,7 @@ size and per-group medians (IQR).
 ## Usage
 
 ``` r
-mysterycall_compare_ranks(data, outcome_var, group_var)
+mysterycall_compare_ranks(data, outcome_var, group_var, id_col = NULL)
 ```
 
 ## Arguments
@@ -24,6 +24,15 @@ mysterycall_compare_ranks(data, outcome_var, group_var)
 - group_var:
 
   Character scalar. Grouping column (two or more levels).
+
+- id_col:
+
+  Character scalar or `NULL` (default). Unit column (physician NPI,
+  practice ID). With `NULL` the rank-sum / Kruskal-Wallis tests assume
+  independent groups only. When given and units appear under more than
+  one `group_var` level, a paired test is run instead: Wilcoxon
+  signed-rank for two groups, Friedman for three or more. Each unit must
+  have exactly one value per group (aggregate first), else an error.
 
 ## Value
 

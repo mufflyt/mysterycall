@@ -175,8 +175,12 @@ Logical columns are coerced to integer silently. Default <code>"offered"</code>.
 <dt id="arg-max-days">max_days<a class="anchor" aria-label="anchor" href="#arg-max-days"></a></dt>
 <dd><p>Numeric scalar. Maximum follow-up days for administrative
 censoring. When <code>event_col = 0</code> and <code>time_col = NA</code>, time is
-imputed as <code>max_days</code>. All times are clamped to
-<code>[0, max_days]</code>. Default <code>90</code>.</p></dd>
+imputed as <code>max_days</code>. A time beyond <code>max_days</code> is
+administratively censored there (time set to <code>max_days</code>, event set
+to 0) with a message giving the count. A negative time is an error:
+it is a data-entry fault, not a short wait. A censored row (event 0)
+with a time below <code>max_days</code> is censored at <code>max_days</code>, since a
+refusal was followed for the whole window. Default <code>90</code>.</p></dd>
 
 
 <dt id="arg-conf-level">conf_level<a class="anchor" aria-label="anchor" href="#arg-conf-level"></a></dt>

@@ -178,8 +178,10 @@ row names, or sequential integers).</p></dd>
 <dd><p>Logical; TRUE when <code>p_adjusted &lt; alpha</code>.</p></dd>
 
 <dt>stars</dt>
-<dd><p>Significance stars: <code>"***"</code> (p&lt;0.001),
-<code>"**"</code> (p&lt;0.01), <code>"*"</code> (p&lt;0.05), <code>"ns"</code> otherwise.</p></dd>
+<dd><p>Significance stars on the adjusted p-value, tied to
+<code>alpha</code>: <code>"ns"</code> when <code>p_adjusted &gt;= alpha</code>;
+otherwise <code>"***"</code> (p&lt;0.001), <code>"**"</code> (p&lt;0.01), else
+<code>"*"</code>. A row is starred exactly when <code>significant</code> is TRUE.</p></dd>
 
 
 </dl></div>

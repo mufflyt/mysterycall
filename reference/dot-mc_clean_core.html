@@ -140,7 +140,10 @@ mysterycall_clean_data_keep_identifiers()."><meta property="og:image" content="h
 <span>  <span class="va">recode_central</span>,</span>
 <span>  <span class="va">drop_pii</span>,</span>
 <span>  <span class="va">fill_cols</span>,</span>
-<span>  <span class="va">keep_all</span></span>
+<span>  <span class="va">keep_all</span>,</span>
+<span>  exclusion_col <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  contact_value <span class="op">=</span> <span class="st">"Able to contact"</span>,</span>
+<span>  on_contradiction <span class="op">=</span> <span class="st">"error"</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -256,17 +259,38 @@ values. Default <code>c("Yes" = "Yes, central scheduling")</code>.</p></dd>
 
 
 <dt id="arg-fill-cols">fill_cols<a class="anchor" aria-label="anchor" href="#arg-fill-cols"></a></dt>
-<dd><p>Character vector of column names to forward-fill
-(last-observation-carried-forward) before any recoding or renaming. Uses
-<code><a href="https://tidyr.tidyverse.org/reference/fill.html" class="external-link">tidyr::fill()</a></code> when the package is installed, then <code><a href="https://rdrr.io/pkg/zoo/man/na.locf.html" class="external-link">zoo::na.locf()</a></code>, then
-a pure-base-R loop. Columns absent from <code>data</code> are silently ignored.
-Default <code>c("academic_affiliation", "cbsatype10")</code>.</p></dd>
+<dd><p>Character vector of column names to fill (down,
+then up) within each physician (<code>id_col</code>) before deduplication, via
+<code><a href="mysterycall_fill_within.html">mysterycall_fill_within()</a></code>. Values are never copied from one physician to
+the next, and <code>insurance_col</code> and <code>id_col</code> cannot be filled. Without an
+<code>id_col</code> in the data nothing is filled (with a warning). Columns absent
+from <code>data</code> are ignored. Default <code>c("academic_affiliation", "cbsatype10")</code>.</p></dd>
 
 
 <dt id="arg-keep-all">keep_all<a class="anchor" aria-label="anchor" href="#arg-keep-all"></a></dt>
 <dd><p>Logical. When <code>TRUE</code>, the full column set (minus PII) is
 returned.  When <code>FALSE</code>, only the set of standardized columns defined by
 the <code>*_col</code> parameters is returned.</p></dd>
+
+
+<dt id="arg-exclusion-col">exclusion_col<a class="anchor" aria-label="anchor" href="#arg-exclusion-col"></a></dt>
+<dd><p>Character scalar or <code>NULL</code>. Exclusion-reason column.
+When it and <code>wait_col</code> are both present, rows whose exclusion label
+contradicts the outcome are found (see
+<code><a href="mysterycall_flag_exclusion_discrepancy.html">mysterycall_flag_exclusion_discrepancy()</a></code>): a reason on a call with a
+wait time, <code>contact_value</code> with no wait time, or a Medicaid reason on a
+non-Medicaid <code>insurance_col</code> arm. Default <code>"reason_for_exclusions"</code>.</p></dd>
+
+
+<dt id="arg-contact-value">contact_value<a class="anchor" aria-label="anchor" href="#arg-contact-value"></a></dt>
+<dd><p>The <code>exclusion_col</code> value meaning the call reached
+the office. Default <code>"Able to contact"</code>.</p></dd>
+
+
+<dt id="arg-on-contradiction">on_contradiction<a class="anchor" aria-label="anchor" href="#arg-on-contradiction"></a></dt>
+<dd><p><code>"error"</code> (default) stops on any contradiction;
+<code>"flag"</code> warns and adds a <code>.exclusion_contradiction</code> column naming the
+rule(s) broken (<code>NA</code> on clean rows).</p></dd>
 
 </dl></div>
     <div class="section level2">

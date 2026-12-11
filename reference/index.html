@@ -2498,7 +2498,7 @@
           <code><a href="mysterycall_flag_exclusion_discrepancy.html">mysterycall_flag_exclusion_discrepancy()</a></code>
 
         </dt>
-        <dd>Flag Records with Exclusions That Also Have a Wait Time</dd>
+        <dd>Flag Records Whose Exclusion Label Contradicts the Outcome</dd>
 
         <dt>
 
@@ -3158,6 +3158,71 @@
 
         </dt>
         <dd>US federal holidays as observed, in base R</dd>
+      </dl></div><div class="section level2">
+      <h2 id="analysis-guards">Analysis Guards<a class="anchor" aria-label="anchor" href="#analysis-guards"></a></h2>
+
+      <div class="section-desc"><p>Guards that refuse analysis errors found in older mystery-caller study code: paired calls tested as independent, hand-typed effect sizes, unit IDs that merge or split physicians, unlabelled multi-response tables, fills across physicians, filters that match nothing, unbalanced assignment, and combined fields that do not round-trip.</p></div>
+
+      <dl></dl></div><div class="section level2">
+
+
+
+
+      <dl><dt>
+
+          <code><a href="mysterycall_check_design.html">mysterycall_check_design()</a></code>
+
+        </dt>
+        <dd>Is a two-arm comparison paired, independent, or mixed?</dd>
+
+        <dt>
+
+          <code><a href="mysterycall_report_effect.html">mysterycall_report_effect()</a></code>
+
+        </dt>
+        <dd>Report one model effect, with every number taken from the fitted model</dd>
+
+        <dt>
+
+          <code><a href="mysterycall_check_unit_ids.html">mysterycall_check_unit_ids()</a></code>
+
+        </dt>
+        <dd>Check that unit identifiers mean one physician each</dd>
+
+        <dt>
+
+          <code><a href="mysterycall_percent_table.html">mysterycall_percent_table()</a></code>
+
+        </dt>
+        <dd>Counts and percentages whose denominator is checked</dd>
+
+        <dt>
+
+          <code><a href="mysterycall_fill_within.html">mysterycall_fill_within()</a></code>
+
+        </dt>
+        <dd>Fill missing values downward within each unit only</dd>
+
+        <dt>
+
+          <code><a href="mysterycall_filter_values.html">mysterycall_filter_values()</a></code>
+
+        </dt>
+        <dd>Filter rows by values, refusing any value that matches nothing</dd>
+
+        <dt>
+
+          <code><a href="mysterycall_check_balance.html">mysterycall_check_balance()</a></code>
+
+        </dt>
+        <dd>Check that an assignment is balanced within strata</dd>
+
+        <dt>
+
+          <code><a href="mysterycall_pack_fields.html">mysterycall_pack_fields()</a></code> <code><a href="mysterycall_pack_fields.html">mysterycall_unpack_fields()</a></code>
+
+        </dt>
+        <dd>Pack several fields into one string that unpacks exactly</dd>
       </dl></div><div class="section level2">
       <h2 id="shared-analysis-helpers">Shared Analysis Helpers<a class="anchor" aria-label="anchor" href="#shared-analysis-helpers"></a></h2>
 

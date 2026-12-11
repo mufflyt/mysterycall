@@ -29,7 +29,10 @@ and
   recode_central,
   drop_pii,
   fill_cols,
-  keep_all
+  keep_all,
+  exclusion_col = NULL,
+  contact_value = "Able to contact",
+  on_contradiction = "error"
 )
 ```
 
@@ -144,20 +147,40 @@ and
 
 - fill_cols:
 
-  Character vector of column names to forward-fill
-  (last-observation-carried-forward) before any recoding or renaming.
-  Uses
-  [`tidyr::fill()`](https://tidyr.tidyverse.org/reference/fill.html)
-  when the package is installed, then
-  [`zoo::na.locf()`](https://rdrr.io/pkg/zoo/man/na.locf.html), then a
-  pure-base-R loop. Columns absent from `data` are silently ignored.
-  Default `c("academic_affiliation", "cbsatype10")`.
+  Character vector of column names to fill (down, then up) within each
+  physician (`id_col`) before deduplication, via
+  [`mysterycall_fill_within()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_fill_within.md).
+  Values are never copied from one physician to the next, and
+  `insurance_col` and `id_col` cannot be filled. Without an `id_col` in
+  the data nothing is filled (with a warning). Columns absent from
+  `data` are ignored. Default `c("academic_affiliation", "cbsatype10")`.
 
 - keep_all:
 
   Logical. When `TRUE`, the full column set (minus PII) is returned.
   When `FALSE`, only the set of standardized columns defined by the
   `*_col` parameters is returned.
+
+- exclusion_col:
+
+  Character scalar or `NULL`. Exclusion-reason column. When it and
+  `wait_col` are both present, rows whose exclusion label contradicts
+  the outcome are found (see
+  [`mysterycall_flag_exclusion_discrepancy()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_flag_exclusion_discrepancy.md)):
+  a reason on a call with a wait time, `contact_value` with no wait
+  time, or a Medicaid reason on a non-Medicaid `insurance_col` arm.
+  Default `"reason_for_exclusions"`.
+
+- contact_value:
+
+  The `exclusion_col` value meaning the call reached the office. Default
+  `"Able to contact"`.
+
+- on_contradiction:
+
+  `"error"` (default) stops on any contradiction; `"flag"` warns and
+  adds a `.exclusion_contradiction` column naming the rule(s) broken
+  (`NA` on clean rows).
 
 ## Value
 

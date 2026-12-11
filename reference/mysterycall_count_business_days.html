@@ -145,8 +145,11 @@ a character vector in <code>"YYYY-MM-DD"</code> format. Vectorised.</p></dd>
 
 
 <dt id="arg-calendar">calendar<a class="anchor" aria-label="anchor" href="#arg-calendar"></a></dt>
-<dd><p>A <code>bizdays</code> calendar from <code><a href="mysterycall_us_federal_calendar.html">mysterycall_us_federal_calendar()</a></code>.
-When <code>NULL</code> (default) a calendar covering 2021 -
+<dd><p>A <code>bizdays</code> calendar from <code><a href="mysterycall_us_federal_calendar.html">mysterycall_us_federal_calendar()</a></code>,
+or the name of a registered <code>bizdays</code> calendar. A name that is not
+registered is an error, and a calendar with no holidays (such as
+<code>"weekends"</code>) raises a warning. When <code>NULL</code> (default) a US federal
+holiday calendar covering 2021 -
 2036 is built automatically.</p></dd>
 
 </dl></div>
@@ -156,8 +159,12 @@ When <code>NULL</code> (default) a calendar covering 2021 -
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-    <p>Pairs where <code>end_date &lt; start_date</code> or either date is <code>NA</code> return <code>NA</code>.
-Pairs where <code>end_date == start_date</code> return <code>0</code>.</p>
+    <p>Pairs where <code>end_date &lt; start_date</code> or either date is <code>NA</code> return <code>NA</code>;
+a negative interval also raises a warning with its count (it is never
+turned positive). Pairs where <code>end_date == start_date</code> return <code>0</code>. A call
+date on a Saturday or Sunday raises a warning (calls are made on
+weekdays, so it is probably a data-entry error) but is not moved: the
+count starts from the next business day, as <code>bizdays</code> does.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>

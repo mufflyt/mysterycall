@@ -10,7 +10,14 @@ data where the definition visibly differs.
 ## Usage
 
 ``` r
-mysterycall_two_arm_rate(data, arm_col, event_col, denominator_col, digits = 1)
+mysterycall_two_arm_rate(
+  data,
+  arm_col,
+  event_col,
+  denominator_col,
+  digits = 1,
+  unit_col = NULL
+)
 ```
 
 ## Arguments
@@ -35,6 +42,15 @@ mysterycall_two_arm_rate(data, arm_col, event_col, denominator_col, digits = 1)
 - digits:
 
   Integer. Decimal places for the percentage label.
+
+- unit_col:
+
+  Optional character. Column identifying the physician or practice. When
+  given, a paired or mixed design (any unit called in both arms; see
+  [`mysterycall_check_design()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_check_design.md))
+  is an error, because Fisher's test assumes the arms hold different
+  units. Without it the function assumes the arms are independent: it is
+  for unpaired designs only.
 
 ## Value
 

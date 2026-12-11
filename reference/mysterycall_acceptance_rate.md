@@ -14,7 +14,8 @@ mysterycall_acceptance_rate(
   accepted_col = "contact_office",
   group_by = NULL,
   conf_level = 0.95,
-  min_cell = 5L
+  min_cell = 5L,
+  id_col = NULL
 )
 ```
 
@@ -43,8 +44,20 @@ mysterycall_acceptance_rate(
 
 - min_cell:
 
-  Minimum expected cell count; cells below this threshold trigger
-  Fisher's exact test instead of chi-square. Default `5`.
+  Minimum expected cell count; when any expected count is below it, a
+  2-group table uses Fisher's exact test and a larger table a Monte
+  Carlo chi-square p-value (`simulate.p.value = TRUE`, B = 10000).
+  Default `5`.
+
+- id_col:
+
+  Optional character scalar naming the unit column (physician NPI,
+  practice ID). With `NULL` (default) the between-group test assumes
+  independent groups only. When given and any unit appears under more
+  than one `group_by` level, a paired test replaces it (McNemar for two
+  groups, else a Cochran-Mantel-Haenszel test stratified by unit) and
+  `test` is `NULL`; a mixed design (some units in one group only) is an
+  error.
 
 ## Value
 
@@ -73,7 +86,8 @@ A named list with:
 - `test_name`:
 
   Character. One of `"Fisher's exact"`, `"chi-square"`,
-  `"chi-square (small cells)"`, or `"none"`.
+  `"chi-square (Monte Carlo p, small expected cells)"`, `"none"`, or the
+  paired test's name when `id_col` routes to one.
 
 - `interpretation`:
 

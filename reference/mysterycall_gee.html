@@ -188,7 +188,9 @@ the working-correlation choice.</p>
 
 <dt id="arg-positive-values">positive_values<a class="anchor" aria-label="anchor" href="#arg-positive-values"></a></dt>
 <dd><p>Value(s) of <code>outcome</code> counted as the event. Default
-<code>TRUE</code> (also matches <code>1</code>, <code>"TRUE"</code>, <code>"Yes"</code> via <code>%in%</code>).</p></dd>
+<code>TRUE</code> (also matches <code>1</code> and <code>"TRUE"</code> via <code>%in%</code>, but not <code>"Yes"</code>).
+For a character or factor outcome pass the event label(s), e.g.
+<code>"Yes"</code>. An error is raised when no row, or every row, matches.</p></dd>
 
 
 <dt id="arg-corstr">corstr<a class="anchor" aria-label="anchor" href="#arg-corstr"></a></dt>

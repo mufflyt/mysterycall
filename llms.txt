@@ -1267,7 +1267,7 @@ Flag outliers, exclusion discrepancies, and missing data patterns.
 - [`mysterycall_flag_excluded_with_appointments()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_flag_excluded_with_appointments.md)
   : Flag Excluded Records That Still Have a Recorded Wait Time
 - [`mysterycall_flag_exclusion_discrepancy()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_flag_exclusion_discrepancy.md)
-  : Flag Records with Exclusions That Also Have a Wait Time
+  : Flag Records Whose Exclusion Label Contradicts the Outcome
 - [`mysterycall_flag_included_na_appointments()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_flag_included_na_appointments.md)
   : Flag "Included" Records with a Missing Wait Time
 - [`mysterycall_flag_repeat_physicians()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_flag_repeat_physicians.md)
@@ -1510,6 +1510,33 @@ and flow and call-grid accounting.
   grid
 - [`mysterycall_us_federal_holidays()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_us_federal_holidays.md)
   : US federal holidays as observed, in base R
+
+## Analysis Guards
+
+Guards that refuse analysis errors found in older mystery-caller study
+code: paired calls tested as independent, hand-typed effect sizes, unit
+IDs that merge or split physicians, unlabelled multi-response tables,
+fills across physicians, filters that match nothing, unbalanced
+assignment, and combined fields that do not round-trip.
+
+- [`mysterycall_check_design()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_check_design.md)
+  : Is a two-arm comparison paired, independent, or mixed?
+- [`mysterycall_report_effect()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_report_effect.md)
+  : Report one model effect, with every number taken from the fitted
+  model
+- [`mysterycall_check_unit_ids()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_check_unit_ids.md)
+  : Check that unit identifiers mean one physician each
+- [`mysterycall_percent_table()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_percent_table.md)
+  : Counts and percentages whose denominator is checked
+- [`mysterycall_fill_within()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_fill_within.md)
+  : Fill missing values downward within each unit only
+- [`mysterycall_filter_values()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_filter_values.md)
+  : Filter rows by values, refusing any value that matches nothing
+- [`mysterycall_check_balance()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_check_balance.md)
+  : Check that an assignment is balanced within strata
+- [`mysterycall_pack_fields()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_pack_fields.md)
+  [`mysterycall_unpack_fields()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_pack_fields.md)
+  : Pack several fields into one string that unpacks exactly
 
 ## Shared Analysis Helpers
 

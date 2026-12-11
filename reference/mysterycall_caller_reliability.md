@@ -108,7 +108,7 @@ mysterycall_caller_reliability(df, "caller", "outcome", gold_col = "gold")
 #> -- mysterycall_caller_reliability --
 #> Method       : kappa 
 #> Statistic    : 0.5 
-#> 95% CI       : [ -0.3487 , 1.3487 ]
+#> 95% CI       : [ -0.3487 , 1 ]
 #> N pairs      : 4 
 #> Interpretation: moderate (Landis & Koch)
 ```

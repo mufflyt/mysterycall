@@ -148,7 +148,10 @@ labels, and optional PII removal.</p>
 <span>  recode_rurality <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>Metro <span class="op">=</span> <span class="st">"Metropolitan area"</span>, Micro <span class="op">=</span> <span class="st">"Rural area"</span><span class="op">)</span>,</span>
 <span>  recode_central <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>Yes <span class="op">=</span> <span class="st">"Yes, central scheduling"</span><span class="op">)</span>,</span>
 <span>  drop_pii <span class="op">=</span> <span class="cn">TRUE</span>,</span>
-<span>  fill_cols <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"academic_affiliation"</span>, <span class="st">"cbsatype10"</span><span class="op">)</span></span>
+<span>  fill_cols <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"academic_affiliation"</span>, <span class="st">"cbsatype10"</span><span class="op">)</span>,</span>
+<span>  exclusion_col <span class="op">=</span> <span class="st">"reason_for_exclusions"</span>,</span>
+<span>  contact_value <span class="op">=</span> <span class="st">"Able to contact"</span>,</span>
+<span>  on_contradiction <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"error"</span>, <span class="st">"flag"</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -264,11 +267,32 @@ values. Default <code>c("Yes" = "Yes, central scheduling")</code>.</p></dd>
 
 
 <dt id="arg-fill-cols">fill_cols<a class="anchor" aria-label="anchor" href="#arg-fill-cols"></a></dt>
-<dd><p>Character vector of column names to forward-fill
-(last-observation-carried-forward) before any recoding or renaming. Uses
-<code><a href="https://tidyr.tidyverse.org/reference/fill.html" class="external-link">tidyr::fill()</a></code> when the package is installed, then <code><a href="https://rdrr.io/pkg/zoo/man/na.locf.html" class="external-link">zoo::na.locf()</a></code>, then
-a pure-base-R loop. Columns absent from <code>data</code> are silently ignored.
-Default <code>c("academic_affiliation", "cbsatype10")</code>.</p></dd>
+<dd><p>Character vector of column names to fill (down,
+then up) within each physician (<code>id_col</code>) before deduplication, via
+<code><a href="mysterycall_fill_within.html">mysterycall_fill_within()</a></code>. Values are never copied from one physician to
+the next, and <code>insurance_col</code> and <code>id_col</code> cannot be filled. Without an
+<code>id_col</code> in the data nothing is filled (with a warning). Columns absent
+from <code>data</code> are ignored. Default <code>c("academic_affiliation", "cbsatype10")</code>.</p></dd>
+
+
+<dt id="arg-exclusion-col">exclusion_col<a class="anchor" aria-label="anchor" href="#arg-exclusion-col"></a></dt>
+<dd><p>Character scalar or <code>NULL</code>. Exclusion-reason column.
+When it and <code>wait_col</code> are both present, rows whose exclusion label
+contradicts the outcome are found (see
+<code><a href="mysterycall_flag_exclusion_discrepancy.html">mysterycall_flag_exclusion_discrepancy()</a></code>): a reason on a call with a
+wait time, <code>contact_value</code> with no wait time, or a Medicaid reason on a
+non-Medicaid <code>insurance_col</code> arm. Default <code>"reason_for_exclusions"</code>.</p></dd>
+
+
+<dt id="arg-contact-value">contact_value<a class="anchor" aria-label="anchor" href="#arg-contact-value"></a></dt>
+<dd><p>The <code>exclusion_col</code> value meaning the call reached
+the office. Default <code>"Able to contact"</code>.</p></dd>
+
+
+<dt id="arg-on-contradiction">on_contradiction<a class="anchor" aria-label="anchor" href="#arg-on-contradiction"></a></dt>
+<dd><p><code>"error"</code> (default) stops on any contradiction;
+<code>"flag"</code> warns and adds a <code>.exclusion_contradiction</code> column naming the
+rule(s) broken (<code>NA</code> on clean rows).</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -290,12 +314,19 @@ Non-matching values are left unchanged.  Pass an empty vector (<code>character(0
 to suppress recoding for a particular column.</p>
     </div>
     <div class="section level2">
+    <h2 id="missing-values">Missing values<a class="anchor" aria-label="anchor" href="#missing-values"></a></h2>
+
+
+<p>A missing outcome stays missing: the wait-time column is never recoded,
+and a <code>recode_*</code> map whose names include <code>NA</code>, <code>"NA"</code> or <code>""</code> is an
+error.</p>
+    </div>
+    <div class="section level2">
     <h2 id="optional-dependencies">Optional dependencies<a class="anchor" aria-label="anchor" href="#optional-dependencies"></a></h2>
 
 
-<p><code>tidyr</code> (in <code>Suggests</code>) is used for forward-filling; <code>zoo</code> and <code>forcats</code>
-are used opportunistically when installed.  All three are optional: the
-function degrades gracefully to built-in fallbacks when they are absent.</p>
+<p><code>forcats</code> is used opportunistically when installed; without it the
+function falls back to <code><a href="mysterycall_reorder_by_freq.html">mysterycall_reorder_by_freq()</a></code>.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
@@ -328,8 +359,8 @@ frequency-ordering used as a <code>forcats</code> fallback.</p>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="va">cleaned</span> <span class="op">&lt;-</span> <span class="fu">mysterycall_clean_data</span><span class="op">(</span><span class="va">raw</span><span class="op">)</span></span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> mysterycall_clean_data: 3 row(s), 12 column(s) received.</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span>   Filled column(s) within 'phone': academic_affiliation, cbsatype10.</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span>   Removing 1 duplicate row(s) based on 'phone'.</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span>   Forward-filled column(s): academic_affiliation, cbsatype10.</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span>   Created 'age_category' from 'age'.</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span>   Recoded 'Provider.Credential.Text' (credential).</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span>   Recoded 'academic_affiliation' (academic).</span>
@@ -362,8 +393,8 @@ frequency-ordering used as a <code>forcats</code> fallback.</p>
 <span class="r-in"><span>  age_labels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"&lt;45 yrs"</span>, <span class="st">"45-64 yrs"</span>, <span class="st">"&gt;=65 yrs"</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> mysterycall_clean_data: 3 row(s), 12 column(s) received.</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span>   Filled column(s) within 'phone': academic_affiliation, cbsatype10.</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span>   Removing 1 duplicate row(s) based on 'phone'.</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span>   Forward-filled column(s): academic_affiliation, cbsatype10.</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span>   Created 'age_category' from 'age'.</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span>   Recoded 'Provider.Credential.Text' (credential).</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span>   Recoded 'academic_affiliation' (academic).</span>
@@ -386,8 +417,8 @@ frequency-ordering used as a <code>forcats</code> fallback.</p>
 <span class="r-in"><span><span class="co"># Skip age processing entirely ----------------------------------------------</span></span></span>
 <span class="r-in"><span><span class="va">cleaned3</span> <span class="op">&lt;-</span> <span class="fu">mysterycall_clean_data</span><span class="op">(</span><span class="va">raw</span>, age_col <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> mysterycall_clean_data: 3 row(s), 12 column(s) received.</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span>   Filled column(s) within 'phone': academic_affiliation, cbsatype10.</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span>   Removing 1 duplicate row(s) based on 'phone'.</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span>   Forward-filled column(s): academic_affiliation, cbsatype10.</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span>   Recoded 'Provider.Credential.Text' (credential).</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span>   Recoded 'academic_affiliation' (academic).</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span>   Recoded 'cbsatype10' (rurality).</span>

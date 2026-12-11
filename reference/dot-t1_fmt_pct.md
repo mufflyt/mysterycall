@@ -5,7 +5,7 @@ Format n (%)
 ## Usage
 
 ``` r
-.t1_fmt_pct(k, n, digits)
+.t1_fmt_pct(k, n, digits, show_n = FALSE)
 ```
 
 ## Arguments

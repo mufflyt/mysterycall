@@ -69,8 +69,10 @@ A data.frame with columns:
 
 - stars:
 
-  Significance stars: `"***"` (p\<0.001), `"**"` (p\<0.01), `"*"`
-  (p\<0.05), `"ns"` otherwise.
+  Significance stars on the adjusted p-value, tied to `alpha`: `"ns"`
+  when `p_adjusted >= alpha`; otherwise `"***"` (p\<0.001), `"**"`
+  (p\<0.01), else `"*"`. A row is starred exactly when `significant` is
+  TRUE.
 
 ## See also
 

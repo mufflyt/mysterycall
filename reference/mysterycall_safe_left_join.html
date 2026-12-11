@@ -154,7 +154,8 @@ fan-outs).</p></li>
 <span>  max_duplication <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  suffix <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">".x"</span>, <span class="st">".y"</span><span class="op">)</span>,</span>
 <span>  write_report <span class="op">=</span> <span class="cn">FALSE</span>,</span>
-<span>  report_prefix <span class="op">=</span> <span class="st">"join_left"</span></span>
+<span>  report_prefix <span class="op">=</span> <span class="st">"join_left"</span>,</span>
+<span>  allow_name_key <span class="op">=</span> <span class="cn">FALSE</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -208,6 +209,13 @@ names. Default <code>c(".x", ".y")</code>.</p></dd>
 
 <dt id="arg-report-prefix">report_prefix<a class="anchor" aria-label="anchor" href="#arg-report-prefix"></a></dt>
 <dd><p>Character scalar. Filename prefix for the audit CSV.</p></dd>
+
+
+<dt id="arg-allow-name-key">allow_name_key<a class="anchor" aria-label="anchor" href="#arg-allow-name-key"></a></dt>
+<dd><p>Logical. A <code>by</code> made only of name columns (<code>last</code>,
+<code>first_name</code>, <code>physician_name</code> and similar) is an error, because
+namesakes merge and spelling variants split; set <code>TRUE</code> to join on a
+name deliberately. Default <code>FALSE</code>.</p></dd>
 
 </dl></div>
     <div class="section level2">

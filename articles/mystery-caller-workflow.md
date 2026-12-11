@@ -127,10 +127,10 @@ repeat_flag
 #> # A tibble: 0 × 3
 #> # ℹ 3 variables: id_number <chr>, physician_information <chr>, n_calls <int>
 disc_flag
-#> [1] physician_information           id_number                      
-#> [3] notes                           reason_for_exclusions          
-#> [5] business_days_until_appointment
-#> <0 rows> (or 0-length row.names)
+#> # A tibble: 0 × 6
+#> # ℹ 6 variables: physician_information <chr>, id_number <chr>, notes <chr>,
+#> #   reason_for_exclusions <chr>, business_days_until_appointment <int>,
+#> #   rule <chr>
 ```
 
 Both checks pass: no physician exceeds the call-count threshold and no

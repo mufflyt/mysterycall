@@ -40,7 +40,9 @@ mysterycall_assign_scenarios(
 - generalist_level:
 
   Character scalar. The value in `specialty_col` that identifies
-  generalist providers who will receive scenario assignments.
+  generalist providers who will receive scenario assignments. It must
+  match at least one row exactly (an error suggests the nearest value
+  otherwise); a `scenario_map` name that matches no row is warned about.
 
 - scenario_map:
 

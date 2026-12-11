@@ -156,7 +156,9 @@ Default <code>"business_days_until_appointment"</code>.</p></dd>
 
 <dt id="arg-random-effect">random_effect<a class="anchor" aria-label="anchor" href="#arg-random-effect"></a></dt>
 <dd><p>Character scalar. Column for the random intercept.
-Default <code>"last"</code>.</p></dd>
+Default <code>"last"</code> (last name). When the data also have an <code>npi</code> column
+and a name maps to several NPIs (or an NPI to several names), clustering
+on the name would merge or split physicians, and an error is raised.</p></dd>
 
 
 <dt id="arg-alpha">alpha<a class="anchor" aria-label="anchor" href="#arg-alpha"></a></dt>
