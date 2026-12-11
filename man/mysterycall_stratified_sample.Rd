@@ -4,23 +4,53 @@
 \alias{mysterycall_stratified_sample}
 \title{Draw a balanced stratified sample from a data frame}
 \usage{
-mysterycall_stratified_sample(data, group_col, n_per_group, seed = NULL)
+mysterycall_stratified_sample(
+  data,
+  group_col,
+  n_per_group,
+  seed = NULL,
+  dedup_col = NULL
+)
 }
 \arguments{
 \item{data}{A data frame.}
 
-\item{group_col}{Character scalar naming the stratification column.}
+\item{group_col}{Character vector naming one or more stratification
+columns.}
 
-\item{n_per_group}{Integer. Target sample size per group.}
+\item{n_per_group}{Integer. Target sample size per stratum.}
 
-\item{seed}{Optional integer random seed for reproducibility.}
+\item{seed}{Optional integer random seed for reproducibility. The caller's
+random number stream is restored afterwards.}
+
+\item{dedup_col}{Optional column name; keep one random row per value before
+sampling.}
 }
 \value{
-A data frame with rows in original row-number order.
+A data frame with rows in original row-number order, with
+attribute \code{"shortfall"}.
 }
 \description{
-Samples exactly \code{n_per_group} rows from each level of \code{group_col}. Groups
-with fewer than \code{n_per_group} rows are returned in full.
+Samples exactly \code{n_per_group} rows from each stratum, where a stratum is a
+level of \code{group_col} or, when several columns are given, a combination of
+their levels that occurs in the data. Rows are drawn uniformly at random
+within each stratum: no row is preferred for having more non-missing
+values.
+}
+\details{
+\strong{Shortfall.} A stratum with fewer than \code{n_per_group} rows is returned in
+full and is not topped up from other strata, so each stratum's share is
+never inflated by a neighbour's rows. The strata that fell short are listed
+in the \code{"shortfall"} attribute (a data frame of the strata columns plus
+\code{available} and \code{requested}; zero rows when none fell short).
+
+\strong{Deduplication.} With \code{dedup_col} (for example an NPI or cluster id), one
+row per id is kept before sampling, chosen at random, so an id cannot be
+drawn twice or count twice towards a stratum. Rows whose \code{dedup_col} is
+\code{NA} are each treated as distinct.
+
+Rows with \code{NA} in any stratum column belong to no stratum and are dropped,
+with a warning.
 }
 \examples{
 df <- data.frame(
@@ -30,6 +60,12 @@ df <- data.frame(
 out <- mysterycall_stratified_sample(df, group_col = "specialty",
                                      n_per_group = 30L, seed = 42L)
 table(out$specialty)
+
+df$region <- rep(c("West", "East"), 120)
+df$npi    <- rep(1:200, length.out = 240)
+out2 <- mysterycall_stratified_sample(df, c("specialty", "region"), 40L,
+                                      seed = 1L, dedup_col = "npi")
+attr(out2, "shortfall")
 }
 \seealso{
 Other data management:

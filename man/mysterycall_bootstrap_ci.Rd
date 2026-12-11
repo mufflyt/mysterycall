@@ -11,7 +11,8 @@ mysterycall_bootstrap_ci(
   n_boot = 2000L,
   seed = NULL,
   alpha = 0.05,
-  stat = c("proportion", "mean", "median")
+  stat = c("proportion", "mean", "median"),
+  cluster = NULL
 )
 }
 \arguments{
@@ -34,6 +35,15 @@ before bootstrapping to make results reproducible.}
 
 \item{stat}{Character. Statistic to bootstrap. One of
 \code{"proportion"} (mean of a 0/1 variable), \code{"mean"}, or \code{"median"}.}
+
+\item{cluster}{Character scalar or NULL. Name of a cluster id column (for
+example the physician NPI or practice id). When supplied, each replicate
+resamples whole clusters with replacement (see
+\code{\link[=mysterycall_cluster_resample]{mysterycall_cluster_resample()}}) instead of individual rows, so the
+interval reflects calls being correlated within a cluster. Within a
+\code{group_col} level only that level's clusters are resampled. Rows whose
+outcome is \code{NA} are dropped first; the remaining rows must have no \code{NA}
+cluster id. Default \code{NULL} (row-level bootstrap, unchanged behaviour).}
 }
 \value{
 A data frame with one row per group (or \code{"Overall"} when
@@ -62,6 +72,8 @@ df <- data.frame(
   accepted  = rbinom(200, 1, 0.6)
 )
 mysterycall_bootstrap_ci(df, "accepted", group_col = "insurance", seed = 1)
+df$npi <- rep(sprintf("npi\%02d", 1:40), each = 5)
+mysterycall_bootstrap_ci(df, "accepted", cluster = "npi", seed = 1)
 
 }
 \seealso{

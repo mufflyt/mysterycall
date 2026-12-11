@@ -1,5 +1,49 @@
 # mysterycall 1.7.0
 
+## Shared helpers from the cross-project survey
+
+- New `mysterycall_wilson_ci(x, n, conf_level = 0.95)`: vectorized Wilson
+  score interval returning `x`, `n`, `proportion`, `lower`, `upper`. `n = 0`
+  or `NA` gives an `NA` row; bounds are exactly 0 at `x = 0` and 1 at
+  `x = n`; values are not rounded.
+- New `mysterycall_phone_key(x)`: one NANP normalizer to a 10-digit matching
+  key or `NA`. Strips `+1`/`1` and punctuation, removes extensions (`x12`,
+  `ext. 12`, `#12`) instead of merging them, and refuses wrong lengths, area
+  codes or exchanges starting 0/1, N11 codes, the 555-01xx fictional range and
+  repeated-digit numbers. `mysterycall_validate_phone()` and
+  `mysterycall_cluster_id(phone_cols =)` keep their looser rules.
+- New `mysterycall_cluster_resample(data, cluster, seed = NULL)`: one cluster
+  bootstrap draw with a `.boot_cluster` id per drawn copy; refuses `NA`
+  cluster ids; a `seed` leaves the caller's RNG untouched.
+- `mysterycall_bootstrap_ci()` gains `cluster = NULL` to resample whole
+  clusters (within each `group_col` level) instead of rows.
+- New `mysterycall_data_fingerprint(data, cols = NULL)`: SHA-256 of the
+  analysis columns, sensitive to values, row and column order, names and
+  types, and stable across sessions.
+- `mysterycall_stamp()` gains `data = NULL` and records `data_fingerprint`;
+  `mysterycall_check_stamps()` errors when stamps carrying a fingerprint
+  disagree. The stamp `hash` is unchanged.
+- New `mysterycall_check_resamples(n_requested, n_success, min_fraction = 0.8,
+  strict = FALSE)`: refuses impossible counts and warns (or errors) when too
+  few resamples succeeded.
+- New `mysterycall_leakage_scan(data, outcome, predictors = NULL, min_n = 10)`:
+  flags predictors that copy a binary outcome, perfectly separate it, or are
+  missing exactly when it is one class.
+- `mysterycall_logistic_model()` and `mysterycall_auto_model()` gain
+  `leakage_check = TRUE`: when the outcome is binary they warn (never error)
+  about predictors the scan flags.
+- New `mysterycall_select_primary_call(data, unit, cell, valid_col,
+  order_col = NULL, rule = c("first_valid", "first"))`: one row per unit x
+  cell that keeps failed-only cells (flagged `.failed_only`) instead of
+  dropping them, with `.n_attempts`.
+- New `mysterycall_apply_exclusion_crosswalk(codes, crosswalk)`: maps raw
+  exclusion codes to categories and errors on `NA` or unmapped codes.
+- `mysterycall_stratified_sample()` accepts several `group_col` columns and a
+  `dedup_col`, samples uniformly within each stratum, records strata that fell
+  short in a `"shortfall"` attribute, and warns when rows with `NA` strata are
+  dropped. A single `group_col` draws exactly as before.
+- `digest` moves from Suggests to Imports.
+
 ## Behaviour changes
 
 - `mysterycall_classify_ruca()` classifies secondary codes by their primary

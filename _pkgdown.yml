@@ -680,6 +680,23 @@ reference:
       - mysterycall_call_grid_accounting
       - mysterycall_us_federal_holidays
 
+  - title: "Shared Analysis Helpers"
+    desc: >
+      Small building blocks shared across mystery-caller projects: Wilson
+      intervals, a phone-number matching key, cluster bootstrap draws, data
+      fingerprints, resample success checks, an outcome-leakage scan, primary
+      call selection that keeps failed-only cells, and an exclusion-code
+      crosswalk that refuses unmapped codes.
+    contents:
+      - mysterycall_wilson_ci
+      - mysterycall_phone_key
+      - mysterycall_cluster_resample
+      - mysterycall_data_fingerprint
+      - mysterycall_check_resamples
+      - mysterycall_leakage_scan
+      - mysterycall_select_primary_call
+      - mysterycall_apply_exclusion_crosswalk
+
   - title: "Medicaid Refusal and Clustered Designs"
     desc: >
       Medicaid refusal classified from stable REDCap codes, on one or two
@@ -695,6 +712,16 @@ reference:
       - mysterycall_medicaid_refusal_rate
       - mysterycall_within_unit_difference
       - mysterycall_clustering_sensitivity
+
+  - title: "Exposure Studies"
+    desc: >
+      Exposure timing audits, leave-one-platform-out sensitivity, paired
+      cumulative access contrasts, and guards against filtering imputed columns.
+    contents:
+      - mysterycall_check_exposure_timing
+      - mysterycall_platform_sensitivity
+      - mysterycall_access_contrast
+      - impute-filter-guard
 
   - title: "Analysis Gates"
     desc: >

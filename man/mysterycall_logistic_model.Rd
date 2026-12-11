@@ -11,6 +11,7 @@ mysterycall_logistic_model(
   random_intercept,
   conf_level = 0.95,
   nAGQ = 0L,
+  leakage_check = TRUE,
   ...
 )
 }
@@ -35,6 +36,11 @@ added to the formula automatically.}
 
 \item{nAGQ}{Integer passed to \code{\link[lme4:glmer]{lme4::glmer()}}. \code{0} (default) uses the
 fastest approximation; \code{1} uses the Laplace approximation.}
+
+\item{leakage_check}{Logical. When \code{TRUE} (default) and the outcome is
+binary, run \code{\link[=mysterycall_leakage_scan]{mysterycall_leakage_scan()}} on the predictors and warn (never
+error) about any that may encode the outcome. Set \code{FALSE} to silence it
+once the flagged predictors have been checked.}
 
 \item{...}{Additional arguments forwarded to \code{\link[lme4:glmer]{lme4::glmer()}}.}
 }

@@ -13,6 +13,7 @@ mysterycall_auto_model(
   conf_level = 0.95,
   include_lmm = TRUE,
   lmm_normality_threshold = 0.05,
+  leakage_check = TRUE,
   ...
 )
 }
@@ -40,6 +41,11 @@ a secondary communication/sensitivity check.}
 \item{lmm_normality_threshold}{Numeric. Shapiro-Wilk p-value threshold
 above which LMM residuals are considered approximately normal.
 Default \code{0.05}.}
+
+\item{leakage_check}{Logical. When \code{TRUE} (default) and the outcome is
+binary, run \code{\link[=mysterycall_leakage_scan]{mysterycall_leakage_scan()}} on the predictors and warn (never
+error) about any that may encode the outcome. Set \code{FALSE} to silence it
+once the flagged predictors have been checked.}
 
 \item{...}{Additional arguments forwarded to all model-fitting functions.}
 }
