@@ -49,7 +49,8 @@ so that a worse-fitting model is not mistaken for a stricter one.
 \examples{
 \dontshow{if (requireNamespace("glmmTMB", quietly = TRUE)) withAutoprint(\{ # examplesIf}
 set.seed(1)
-d <- data.frame(npi = rep(1:40, each = 4), practice = rep(1:25, length.out = 160)[rep(1:40, each = 4)],
+d <- data.frame(npi = rep(1:40, each = 4),
+                practice = rep(rep(1:25, length.out = 40), each = 4),
                 ins = rep(c("A", "B"), 80), sc = rep(c("x", "x", "y", "y"), 40))
 d$bd <- stats::rnbinom(160, mu = 30, size = 3)
 mysterycall_clustering_sensitivity(d, bd ~ ins * sc, bd ~ ins + sc, "npi", "practice")

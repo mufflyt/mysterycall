@@ -90,6 +90,7 @@ Suggests:
     officer,
     openxlsx,
     patchwork,
+    pkgload,
     pwr,
     progress,
     purrr,
