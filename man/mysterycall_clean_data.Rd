@@ -100,8 +100,8 @@ values. Default \code{c("Yes" = "Yes, central scheduling")}.}
 \code{first}, \code{last}, \code{middle}, \code{phone}, \code{address}, \code{notes}, \code{record_id},
 \code{npi}, and \code{zip} (case-insensitive) are removed from the output.}
 
-\item{fill_cols}{Character vector of column names to fill downward
-within each physician (\code{id_col}) before deduplication, via
+\item{fill_cols}{Character vector of column names to fill (down,
+then up) within each physician (\code{id_col}) before deduplication, via
 \code{\link[=mysterycall_fill_within]{mysterycall_fill_within()}}. Values are never copied from one physician to
 the next, and \code{insurance_col} and \code{id_col} cannot be filled. Without an
 \code{id_col} in the data nothing is filled (with a warning). Columns absent
