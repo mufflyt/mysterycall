@@ -13,7 +13,8 @@ mysterycall_test_categorical(
   correct = TRUE,
   posthoc = FALSE,
   p_adjust = "BH",
-  conf_level = 0.95
+  conf_level = 0.95,
+  id_col = NULL
 )
 }
 \arguments{
@@ -43,6 +44,17 @@ passed to \code{\link[stats:p.adjust]{stats::p.adjust()}}. Default \code{"BH"}.}
 
 \item{conf_level}{Numeric. Confidence level (drives the post-hoc alpha).
 Default \code{0.95}.}
+
+\item{id_col}{Character scalar or \code{NULL} (default). Column identifying the
+unit that can be called more than once (physician NPI, practice ID).
+With \code{id_col = NULL} the chi-squared / Fisher tests assume independent
+groups only: every row a different unit. When \code{id_col} is given and any
+unit appears under more than one \code{col_var} level, \code{col_var} is treated as
+the arm and a paired test is run instead: McNemar for a binary
+\code{row_var} and two arms with one call per unit and arm, otherwise a
+Cochran-Mantel-Haenszel test with the unit as stratum. A mixed design
+(some units in one arm only) is an error. \code{paired} in the result is
+\code{TRUE} and \code{cramers_v} / \code{posthoc} are \code{NA} / \code{NULL} in that case.}
 }
 \value{
 A \code{mysterycall_categorical_test} object. \code{method} names the test

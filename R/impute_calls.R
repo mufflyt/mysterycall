@@ -67,6 +67,8 @@ NULL
 #'   \item{`pct_missing`}{Numeric. Percentage of rows with missing outcome.}
 #'   \item{`individual_fits`}{List of `m` `mysterycall_logistic_model`
 #'     objects, one per imputed dataset.}
+#'   \item{`n_singular_fits`}{Integer. Number of imputed datasets whose GLMM
+#'     fit was singular or did not converge (also reported as a warning).}
 #'   \item{`sentence`}{Character. Publication-ready summary sentence, e.g.
 #'     `"Results were robust to multiple imputation (m=20): OR 0.61, 95% CI
 #'     0.40-0.93, p=0.021, FMI=0.08."` Uses the first non-intercept term.}
@@ -76,6 +78,17 @@ NULL
 #' If fewer than 1% of `outcome_col` values are missing, a [base::warning()]
 #' is emitted noting that imputation may be unnecessary. The function still
 #' proceeds so you can confirm robustness.
+#'
+#' If only `outcome_col` is missing among the model columns, a warning says
+#' the result is equivalent to complete-case analysis: imputing the outcome
+#' from the analysis predictors alone adds no information.
+#'
+#' @section Clustering is ignored in the imputation model:
+#' [mice::mice()] is run with its default single-level methods, so the
+#' physician clustering is not used when imputing (only when analysing). This
+#' can bias the random-intercept variance toward zero. For a clustered
+#' imputation model use a two-level method such as `mice` method `"2l.bin"`
+#' with a `predictorMatrix` that marks the cluster column as `-2`.
 #'
 #' @section mice in Suggests:
 #' `mice` is listed under `Suggests`, not `Imports`. If it is not installed,
@@ -228,6 +241,18 @@ mysterycall_impute_calls <- function(data,
   model_cols <- unique(c(outcome_col, predictors, random_intercept))
   data_mice  <- data[, model_cols, drop = FALSE]
 
+  # With only the outcome missing, mice imputes it from the same predictors
+  # the analysis model uses, which adds nothing over complete-case analysis.
+  if (n_missing > 0L &&
+      !any(vapply(setdiff(model_cols, outcome_col),
+                  function(cl) anyNA(data_mice[[cl]]), logical(1L)))) {
+    warning(sprintf(paste0(
+      "Only '%s' has missing values among the model columns; imputing it from ",
+      "the same predictors is equivalent to complete-case analysis (no ",
+      "auxiliary information). Add auxiliary variables or report complete-case."),
+      outcome_col), call. = FALSE)
+  }
+
   # Ensure outcome column is numeric for MICE (binary PMM / logreg)
   data_mice[[outcome_col]] <- as.numeric(data_mice[[outcome_col]])
 
@@ -257,6 +282,7 @@ mysterycall_impute_calls <- function(data,
 
   # -- Fit logistic GLMM on each imputed dataset ------------------------------
   individual_fits <- vector("list", m)
+  singular_fit <- logical(m)
 
   for (i in seq_len(m)) {
     if (verbose) message(sprintf("  Fitting model on imputed dataset %d / %d ...", i, m))
@@ -278,6 +304,7 @@ mysterycall_impute_calls <- function(data,
             conditionMessage(w),
             ignore.case = TRUE
           )) {
+            singular_fit[i] <<- TRUE
             invokeRestart("muffleWarning")
           }
         }
@@ -287,6 +314,14 @@ mysterycall_impute_calls <- function(data,
              call. = FALSE)
       }
     )
+  }
+
+  if (any(singular_fit)) {
+    warning(sprintf(paste0(
+      "Singular or non-convergent GLMM fit in %d of %d imputed dataset(s) ",
+      "(%s); the pooled estimates include them."),
+      sum(singular_fit), m, paste(which(singular_fit), collapse = ", ")),
+      call. = FALSE)
   }
 
   # -- Extract terms (use first fit as template) --------------------------------
@@ -398,6 +433,7 @@ mysterycall_impute_calls <- function(data,
       n_missing        = n_missing,
       pct_missing      = pct_missing,
       individual_fits  = individual_fits,
+      n_singular_fits  = sum(singular_fit),
       sentence         = sentence
     ),
     class = "mysterycall_impute_calls"

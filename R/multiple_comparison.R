@@ -24,8 +24,10 @@
 #'     \item{p_raw}{Original (unadjusted) p-value.}
 #'     \item{p_adjusted}{Adjusted p-value.}
 #'     \item{significant}{Logical; TRUE when \code{p_adjusted < alpha}.}
-#'     \item{stars}{Significance stars: \code{"***"} (p<0.001),
-#'       \code{"**"} (p<0.01), \code{"*"} (p<0.05), \code{"ns"} otherwise.}
+#'     \item{stars}{Significance stars on the adjusted p-value, tied to
+#'       \code{alpha}: \code{"ns"} when \code{p_adjusted >= alpha};
+#'       otherwise \code{"***"} (p<0.001), \code{"**"} (p<0.01), else
+#'       \code{"*"}. A row is starred exactly when \code{significant} is TRUE.}
 #'   }
 #'
 #' @examples
@@ -113,10 +115,11 @@ mysterycall_multiple_comparison_adjust <- function(
   # ---- significance stars ---------------------------------------------
   stars <- vapply(p_adj, function(p) {
     if (is.na(p))   return(NA_character_)
+    # Stars follow `significant`: "ns" at or above alpha, at least "*" below.
+    if (p >= alpha) return("ns")
     if (p < 0.001)  return("***")
     if (p < 0.01)   return("**")
-    if (p < 0.05)   return("*")
-    "ns"
+    "*"
   }, FUN.VALUE = character(1L))
 
   data.frame(

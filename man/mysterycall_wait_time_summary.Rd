@@ -8,7 +8,8 @@ mysterycall_wait_time_summary(
   data,
   wait_col = "wait_days",
   group_by = NULL,
-  conf_level = 0.95
+  conf_level = 0.95,
+  id_col = NULL
 )
 }
 \arguments{
@@ -23,6 +24,13 @@ full dataset and no test is run.}
 
 \item{conf_level}{Confidence level used by the Wilcoxon test. Default
 \code{0.95}.}
+
+\item{id_col}{Optional character scalar naming the unit column (physician
+NPI, practice ID). With \code{NULL} (default) the between-group test assumes
+independent groups only. When given and any unit appears under more
+than one \code{group_by} level, a paired test replaces it (Wilcoxon
+signed-rank for two groups, Friedman for more; one wait per unit and
+group) and \code{test} is \code{NULL}; a mixed design is an error.}
 }
 \value{
 A named list with:

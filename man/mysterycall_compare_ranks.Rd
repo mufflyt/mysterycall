@@ -4,7 +4,7 @@
 \alias{mysterycall_compare_ranks}
 \title{Rank-Based Comparison of a Numeric Outcome Across Groups}
 \usage{
-mysterycall_compare_ranks(data, outcome_var, group_var)
+mysterycall_compare_ranks(data, outcome_var, group_var, id_col = NULL)
 }
 \arguments{
 \item{data}{A data frame.}
@@ -12,6 +12,13 @@ mysterycall_compare_ranks(data, outcome_var, group_var)
 \item{outcome_var}{Character scalar. Numeric outcome column.}
 
 \item{group_var}{Character scalar. Grouping column (two or more levels).}
+
+\item{id_col}{Character scalar or \code{NULL} (default). Unit column (physician
+NPI, practice ID). With \code{NULL} the rank-sum / Kruskal-Wallis tests assume
+independent groups only. When given and units appear under more than
+one \code{group_var} level, a paired test is run instead: Wilcoxon
+signed-rank for two groups, Friedman for three or more. Each unit must
+have exactly one value per group (aggregate first), else an error.}
 }
 \value{
 A \code{mysterycall_rank_comparison} object: a list with \code{method},
