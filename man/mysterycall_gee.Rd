@@ -30,7 +30,9 @@ mysterycall_gee(
 (the GEE \code{id}). Rows are sorted by this internally, as \code{geeglm()} requires.}
 
 \item{positive_values}{Value(s) of \code{outcome} counted as the event. Default
-\code{TRUE} (also matches \code{1}, \code{"TRUE"}, \code{"Yes"} via \code{\%in\%}).}
+\code{TRUE} (also matches \code{1} and \code{"TRUE"} via \code{\%in\%}, but not \code{"Yes"}).
+For a character or factor outcome pass the event label(s), e.g.
+\code{"Yes"}. An error is raised when no row, or every row, matches.}
 
 \item{corstr}{Working correlation structure passed to
 \code{\link[geepack:geeglm]{geepack::geeglm()}}. Default \code{"exchangeable"}.}

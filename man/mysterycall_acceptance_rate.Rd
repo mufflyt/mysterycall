@@ -9,7 +9,8 @@ mysterycall_acceptance_rate(
   accepted_col = "contact_office",
   group_by = NULL,
   conf_level = 0.95,
-  min_cell = 5L
+  min_cell = 5L,
+  id_col = NULL
 )
 }
 \arguments{
@@ -27,8 +28,16 @@ dataset and no test is run.}
 \item{conf_level}{Confidence level for Wilson confidence intervals.
 Default \code{0.95}.}
 
-\item{min_cell}{Minimum expected cell count; cells below this threshold
-trigger Fisher's exact test instead of chi-square. Default \code{5}.}
+\item{min_cell}{Minimum expected cell count; when any expected count is
+below it, a 2-group table uses Fisher's exact test and a larger table a
+Monte Carlo chi-square p-value (\code{simulate.p.value = TRUE}, B = 10000).
+Default \code{5}.}
+
+\item{id_col}{Optional character scalar naming the unit column (physician
+NPI, practice ID). With \code{NULL} (default) the between-group test assumes
+independent groups only. When given and any unit appears under more
+than one \code{group_by} level, a paired test replaces it (McNemar for two groups, else a Cochran-Mantel-Haenszel test stratified by unit) and \code{test} is
+\code{NULL}; a mixed design (some units in one group only) is an error.}
 }
 \value{
 A named list with:
@@ -44,7 +53,8 @@ grouping variable (character). Remaining columns: \code{n_total}
 \item{\code{p_value}}{Numeric p-value extracted from \code{test}, or \code{NA_real_}
 when no test was run.}
 \item{\code{test_name}}{Character. One of \code{"Fisher's exact"},
-\code{"chi-square"}, \code{"chi-square (small cells)"}, or \code{"none"}.}
+\code{"chi-square"}, \code{"chi-square (Monte Carlo p, small expected cells)"},
+\code{"none"}, or the paired test's name when \code{id_col} routes to one.}
 \item{\code{interpretation}}{Character. One-sentence plain-language summary
 suitable for pasting into a Results section.}
 }

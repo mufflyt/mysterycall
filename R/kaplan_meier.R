@@ -23,8 +23,12 @@ NULL
 #'   \code{"insurance"}). Must have at least two levels. Required.
 #' @param max_days Numeric scalar. Maximum follow-up days for administrative
 #'   censoring. When \code{event_col = 0} and \code{time_col = NA}, time is
-#'   imputed as \code{max_days}. All times are clamped to
-#'   \code{[0, max_days]}. Default \code{90}.
+#'   imputed as \code{max_days}. A time beyond \code{max_days} is
+#'   administratively censored there (time set to \code{max_days}, event set
+#'   to 0) with a message giving the count. A negative time is an error:
+#'   it is a data-entry fault, not a short wait. A censored row (event 0)
+#'   with a time below \code{max_days} is censored at \code{max_days}, since a
+#'   refusal was followed for the whole window. Default \code{90}.
 #' @param conf_level Numeric scalar in \code{(0, 1)}. Confidence level for
 #'   survival confidence intervals. Default \code{0.95}.
 #' @param plot Logical. If \code{TRUE} (default) and \pkg{ggplot2} is
@@ -217,8 +221,27 @@ mysterycall_kaplan_meier <- function(
     df <- df[!bad_rows, ]
   }
 
-  # Clamp times to [0, max_days]
-  df$time <- pmax(0, pmin(df$time, max_days))
+  # Negative waits are data errors, never clamped to 0.
+  n_neg <- sum(df$time < 0)
+  if (n_neg > 0L)
+    stop(sprintf("%d row(s) have a negative '%s' (e.g. %g); fix them before fitting.",
+                 n_neg, time_col, df$time[df$time < 0][1L]), call. = FALSE)
+  # Beyond max_days is censored there, with the event dropped, and said so.
+  over <- df$time > max_days
+  if (any(over)) {
+    message(sprintf("%d row(s) with '%s' > %g were censored at %g (%d event(s) became censored).",
+                    sum(over), time_col, max_days, max_days, sum(df$event[over] == 1L)))
+    df$time[over] <- max_days
+    df$event[over] <- 0L
+  }
+  # A refusal (event 0) was followed for the whole window: censor it at
+  # max_days, not at whatever placeholder time (often 0) was recorded.
+  early_ref <- df$event == 0L & df$time < max_days
+  if (any(early_ref)) {
+    message(sprintf("%d censored row(s) with '%s' < %g were censored at %g instead.",
+                    sum(early_ref), time_col, max_days, max_days))
+    df$time[early_ref] <- max_days
+  }
 
   n_groups <- nlevels(df$group)
   if (n_groups < 2L) {

@@ -92,6 +92,16 @@
 #'   passed to [stats::p.adjust()]. Default `"BH"`.
 #' @param conf_level Numeric. Confidence level (drives the post-hoc alpha).
 #'   Default `0.95`.
+#' @param id_col Character scalar or `NULL` (default). Column identifying the
+#'   unit that can be called more than once (physician NPI, practice ID).
+#'   With `id_col = NULL` the chi-squared / Fisher tests assume independent
+#'   groups only: every row a different unit. When `id_col` is given and any
+#'   unit appears under more than one `col_var` level, `col_var` is treated as
+#'   the arm and a paired test is run instead: McNemar for a binary
+#'   `row_var` and two arms with one call per unit and arm, otherwise a
+#'   Cochran-Mantel-Haenszel test with the unit as stratum. A mixed design
+#'   (some units in one arm only) is an error. `paired` in the result is
+#'   `TRUE` and `cramers_v` / `posthoc` are `NA` / `NULL` in that case.
 #'
 #' @return A `mysterycall_categorical_test` object. `method` names the test
 #'   actually run, `method_requested` the `method` argument, and
@@ -120,7 +130,8 @@ mysterycall_test_categorical <- function(
     correct      = TRUE,
     posthoc      = FALSE,
     p_adjust     = "BH",
-    conf_level   = 0.95) {
+    conf_level   = 0.95,
+    id_col       = NULL) {
 
   method <- match.arg(method)
   checkmate::assert_data_frame(data, min.rows = 1)
@@ -135,6 +146,24 @@ mysterycall_test_categorical <- function(
   tab <- table(data[[row_var]], data[[col_var]])
   if (any(dim(tab) < 2L)) {
     stop("Both variables must have at least two observed levels.", call. = FALSE)
+  }
+  if (!is.null(id_col)) {
+    checkmate::assert_string(id_col)
+    checkmate::assert_names(names(data), must.include = id_col)
+    pt <- .mc_paired_test(data[[id_col]], data[[col_var]], data[[row_var]],
+                          "categorical", id_col, col_var)
+    if (!is.null(pt)) {
+      return(structure(list(
+        method = pt$method, statistic = pt$statistic, df = pt$df,
+        p_value = pt$p_value, cramers_v = NA_real_, effect_size = NA_character_,
+        n = sum(tab), min_expected = NA_real_, table = tab, posthoc = NULL,
+        settings = list(row_var = row_var, col_var = col_var,
+                        conf_level = conf_level, p_adjust = p_adjust,
+                        id_col = id_col),
+        method_requested = method, auto_switched = FALSE,
+        paired = TRUE, n_units = pt$n_units
+      ), class = "mysterycall_categorical_test"))
+    }
   }
   n <- sum(tab)
   is_2x2 <- all(dim(tab) == 2L)
@@ -204,7 +233,8 @@ mysterycall_test_categorical <- function(
       # Which test was asked for, and whether "auto" moved to an exact test,
       # so prose can name the test that produced the P value.
       method_requested = method,
-      auto_switched    = method == "auto" && use_exact
+      auto_switched    = method == "auto" && use_exact,
+      paired           = FALSE
     ),
     class = "mysterycall_categorical_test"
   )
@@ -409,6 +439,12 @@ mysterycall_prevalence_ci <- function(
 #' @param data A data frame.
 #' @param outcome_var Character scalar. Numeric outcome column.
 #' @param group_var Character scalar. Grouping column (two or more levels).
+#' @param id_col Character scalar or `NULL` (default). Unit column (physician
+#'   NPI, practice ID). With `NULL` the rank-sum / Kruskal-Wallis tests assume
+#'   independent groups only. When given and units appear under more than
+#'   one `group_var` level, a paired test is run instead: Wilcoxon
+#'   signed-rank for two groups, Friedman for three or more. Each unit must
+#'   have exactly one value per group (aggregate first), else an error.
 #'
 #' @return A `mysterycall_rank_comparison` object: a list with `method`,
 #'   `statistic`, `df`, `p_value`, `effect_size`, `effect_type`,
@@ -427,7 +463,7 @@ mysterycall_prevalence_ci <- function(
 #'   payer = rep(c("A", "B"), each = 20)
 #' )
 #' mysterycall_compare_ranks(df, "price", "payer")
-mysterycall_compare_ranks <- function(data, outcome_var, group_var) {
+mysterycall_compare_ranks <- function(data, outcome_var, group_var, id_col = NULL) {
   checkmate::assert_data_frame(data, min.rows = 1)
   checkmate::assert_string(outcome_var)
   checkmate::assert_string(group_var)
@@ -440,7 +476,21 @@ mysterycall_compare_ranks <- function(data, outcome_var, group_var) {
   if (k < 2L) stop("`group_var` must have at least two non-missing levels.", call. = FALSE)
   n <- length(y)
 
-  if (k == 2L) {
+  pt <- NULL
+  if (!is.null(id_col)) {
+    checkmate::assert_string(id_col)
+    checkmate::assert_names(names(data), must.include = id_col)
+    pt <- .mc_paired_test(df[[id_col]], g, y, "continuous", id_col, group_var)
+  }
+
+  if (!is.null(pt)) {
+    method <- pt$method
+    statistic <- pt$statistic
+    df_out <- pt$df
+    p_value <- pt$p_value
+    effect_size <- NA_real_
+    effect_type <- "none (paired)"
+  } else if (k == 2L) {
     wt <- suppressWarnings(stats::wilcox.test(y ~ g, exact = FALSE))
     method <- "Mann-Whitney U (Wilcoxon rank-sum)"
     statistic <- as.numeric(wt$statistic)
@@ -506,12 +556,18 @@ print.mysterycall_categorical_test <- function(x, ...) {
   if (!is.na(x$statistic)) {
     cat(sprintf("  statistic = %.3f, df = %g, %s\n",
                 x$statistic, x$df, .mc_fmt_p(x$p_value)))
+  } else if (isTRUE(x$paired)) {
+    cat(sprintf("  %s\n", .mc_fmt_p(x$p_value)))
   } else {
     cat(sprintf("  %s (min expected count = %.2f)\n",
                 .mc_fmt_p(x$p_value), x$min_expected))
   }
-  cat(sprintf("  Cramer's V = %.3f (%s); n = %d\n",
-              x$cramers_v, x$effect_size, x$n))
+  if (!is.na(x$cramers_v)) {
+    cat(sprintf("  Cramer's V = %.3f (%s); n = %d\n",
+                x$cramers_v, x$effect_size, x$n))
+  } else {
+    cat(sprintf("  n = %d\n", x$n))
+  }
   if (!is.null(x$posthoc)) {
     cat("  post-hoc pairwise proportions (", x$settings$p_adjust, "-adjusted):\n", sep = "")
     print(as.data.frame(x$posthoc), row.names = FALSE)

@@ -23,7 +23,9 @@
 #' @param cluster Character scalar naming the cluster / practice id column
 #'   (the GEE `id`). Rows are sorted by this internally, as `geeglm()` requires.
 #' @param positive_values Value(s) of `outcome` counted as the event. Default
-#'   `TRUE` (also matches `1`, `"TRUE"`, `"Yes"` via `%in%`).
+#'   `TRUE` (also matches `1` and `"TRUE"` via `%in%`, but not `"Yes"`).
+#'   For a character or factor outcome pass the event label(s), e.g.
+#'   `"Yes"`. An error is raised when no row, or every row, matches.
 #' @param corstr Working correlation structure passed to
 #'   [geepack::geeglm()]. Default `"exchangeable"`.
 #' @param reference Optional named character vector mapping a predictor name to
@@ -83,7 +85,18 @@ mysterycall_gee <- function(data, outcome, predictors, cluster,
   if (nrow(df) < 1L) stop("No complete cases across outcome/predictors/cluster.",
                           call. = FALSE)
 
-  df[[outcome]] <- as.integer(df[[outcome]] %in% positive_values)
+  raw_y <- df[[outcome]]
+  df[[outcome]] <- as.integer(raw_y %in% positive_values)
+  n_pos <- sum(df[[outcome]])
+  if (n_pos == 0L || n_pos == nrow(df)) {
+    stop(sprintf(paste0(
+      "`positive_values` (%s) matched %s of the %d '%s' values. Values found: %s. ",
+      "Pass the event label(s) explicitly, e.g. positive_values = \"Yes\"."),
+      paste(format(positive_values), collapse = ", "),
+      if (n_pos == 0L) "none" else "all", nrow(df), outcome,
+      paste(utils::head(sort(unique(as.character(raw_y))), 10L), collapse = ", ")),
+      call. = FALSE)
+  }
 
   # Optional reference releveling.
   if (!is.null(reference)) {

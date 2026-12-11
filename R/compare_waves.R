@@ -15,6 +15,13 @@
 #' @param ref_wave Scalar or NULL. The reference wave against which other
 #'   waves are compared. When NULL, the first wave (sorted
 #'   alphabetically/numerically) is used.
+#' @param id_col Character scalar or NULL (default). Unit column (physician
+#'   NPI, practice ID). With NULL, `p_vs_ref` comes from a two-proportion
+#'   test or Wilcoxon rank-sum test, which assume independent waves only (no
+#'   physician called in both). When given and units are re-called in both
+#'   waves of a comparison, a paired test is used instead (McNemar for a
+#'   proportion, Wilcoxon signed-rank for a continuous outcome); a mixed
+#'   design (some units in one wave only) is an error.
 #'
 #' @return A data frame. For proportion outcomes: columns `wave`,
 #'   (`group`,) `n`, `n_accepted`, `rate`, `lower_ci`, `upper_ci`,
@@ -41,7 +48,8 @@ mysterycall_compare_waves <- function(
     outcome_col,
     group_col = NULL,
     type      = c("auto", "proportion", "continuous"),
-    ref_wave  = NULL
+    ref_wave  = NULL,
+    id_col    = NULL
 ) {
   # ---- input validation -------------------------------------------------------
   stopifnot("`data` must be a data frame" = is.data.frame(data))
@@ -67,6 +75,8 @@ mysterycall_compare_waves <- function(
   }
 
   type <- match.arg(type)
+  if (!is.null(id_col) && !id_col %in% names(data))
+    stop(sprintf("id_col '%s' not found in `data`.", id_col), call. = FALSE)
 
   waves <- sort(unique(data[[wave_col]]))
   if (length(waves) < 2)
@@ -179,7 +189,16 @@ mysterycall_compare_waves <- function(
       }
 
       # p-value vs reference wave (NA for the ref wave itself)
-      if (wv != ref_wave && length(ref_y) > 0) {
+      pt <- NULL
+      if (wv != ref_wave && !is.null(id_col)) {
+        pair <- data_g[data_g[[wave_col]] %in% c(ref_wave, wv), , drop = FALSE]
+        pt <- .mc_paired_test(
+          pair[[id_col]], pair[[wave_col]], pair[[outcome_col]],
+          if (type == "proportion") "categorical" else "continuous",
+          id_col, wave_col)
+        if (!is.null(pt)) row$p_vs_ref <- pt$p_value
+      }
+      if (is.null(pt) && wv != ref_wave && length(ref_y) > 0) {
         wv_y <- as.numeric(sub[[outcome_col]])
         wv_y <- wv_y[!is.na(wv_y)]
 

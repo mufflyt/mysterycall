@@ -172,8 +172,8 @@ mysterycall_caller_reliability <- function(
     se    <- sqrt((po * (1 - po)) / (n * (1 - pe)^2))
     list(
       kappa = kappa,
-      lower = kappa - z_crit * se,
-      upper = kappa + z_crit * se
+      lower = max(-1, kappa - z_crit * se),
+      upper = min(1, kappa + z_crit * se)
     )
   }
 
@@ -204,12 +204,13 @@ mysterycall_caller_reliability <- function(
   # ---- percent agreement -------------------------------------------------------
   .pct_stats <- function(r1, r2, z_crit) {
     n  <- length(r1)
-    po <- sum(r1 == r2) / n
-    se <- sqrt(po * (1 - po) / n)
+    agree <- sum(r1 == r2)
+    # Wilson, not Wald: Wald collapses to zero width at 100% and can pass 100.
+    ci <- .mc_wilson_ci(agree, n, 1 - alpha)
     list(
-      pct   = po * 100,
-      lower = (po - z_crit * se) * 100,
-      upper = (po + z_crit * se) * 100
+      pct   = agree / n * 100,
+      lower = ci[1] * 100,
+      upper = ci[2] * 100
     )
   }
 

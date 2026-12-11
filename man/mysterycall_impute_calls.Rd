@@ -58,6 +58,8 @@ term and columns: \code{term}, \code{estimate_logodds} (pooled log-OR),
 \item{\code{pct_missing}}{Numeric. Percentage of rows with missing outcome.}
 \item{\code{individual_fits}}{List of \code{m} \code{mysterycall_logistic_model}
 objects, one per imputed dataset.}
+\item{\code{n_singular_fits}}{Integer. Number of imputed datasets whose GLMM
+fit was singular or did not converge (also reported as a warning).}
 \item{\code{sentence}}{Character. Publication-ready summary sentence, e.g.
 \code{"Results were robust to multiple imputation (m=20): OR 0.61, 95\% CI 0.40-0.93, p=0.021, FMI=0.08."} Uses the first non-intercept term.}
 }
@@ -93,6 +95,19 @@ effects, as \code{mice::pool()} uses for a GLM) and
 If fewer than 1\% of \code{outcome_col} values are missing, a \code{\link[base:warning]{base::warning()}}
 is emitted noting that imputation may be unnecessary. The function still
 proceeds so you can confirm robustness.
+
+If only \code{outcome_col} is missing among the model columns, a warning says
+the result is equivalent to complete-case analysis: imputing the outcome
+from the analysis predictors alone adds no information.
+}
+
+\section{Clustering is ignored in the imputation model}{
+
+\code{\link[mice:mice]{mice::mice()}} is run with its default single-level methods, so the
+physician clustering is not used when imputing (only when analysing). This
+can bias the random-intercept variance toward zero. For a clustered
+imputation model use a two-level method such as \code{mice} method \code{"2l.bin"}
+with a \code{predictorMatrix} that marks the cluster column as \code{-2}.
 }
 
 \section{mice in Suggests}{
