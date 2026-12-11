@@ -1172,6 +1172,24 @@ survives clustering of physicians within practices.
 - [`mysterycall_clustering_sensitivity()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_clustering_sensitivity.md)
   : Does an interaction survive clustering of units within practices?
 
+## Exposure Studies
+
+Exposure timing audits, leave-one-platform-out sensitivity, paired
+cumulative access contrasts, and guards against filtering imputed
+columns.
+
+- [`mysterycall_check_exposure_timing()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_check_exposure_timing.md)
+  : Check that exposure preceded the call in an exposure study
+- [`mysterycall_platform_sensitivity()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_platform_sensitivity.md)
+  : Leave-one-cluster-out and cluster-bootstrap sensitivity of one model
+  term
+- [`mysterycall_access_contrast()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_access_contrast.md)
+  : Paired contrast in cumulative appointment access by a horizon
+- [`mysterycall_mark_imputed()`](https://mufflyt.github.io/mysterycall/reference/impute-filter-guard.md)
+  [`mysterycall_check_impute_then_filter()`](https://mufflyt.github.io/mysterycall/reference/impute-filter-guard.md)
+  [`mysterycall_complete_case()`](https://mufflyt.github.io/mysterycall/reference/impute-filter-guard.md)
+  : Guard against filtering on a column that was already imputed
+
 ## Analysis Gates
 
 Gates that stop an analysis instead of reporting on it afterwards: a

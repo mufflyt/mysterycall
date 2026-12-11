@@ -76,7 +76,7 @@ mysterycall_consistency_rule(
 #> $predicate
 #> function (d) 
 #> !is.na(d$wait_days) & d$offered == FALSE
-#> <environment: 0x5f5fa9b67d48>
+#> <environment: 0x5da5d014d9f8>
 #> 
 #> $priority
 #> [1] "HIGH"
