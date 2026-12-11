@@ -5,8 +5,10 @@ test_that("format_pct is unchanged without n and d", {
 
 test_that("format_pct prints counts with the percentage", {
   expect_identical(mysterycall_format_pct(n = 59, d = 324, digits = 0), "59/324 (18%)")
-  expect_identical(mysterycall_format_pct(n = c(0, 1), d = c(298, 0), digits = 1),
-                   c("0/298 (0.0%)", "1/0 (NA)"))
+  expect_identical(mysterycall_format_pct(n = c(0, 0), d = c(298, 0), digits = 1),
+                   c("0/298 (0.0%)", "0/0 (NA)"))
+  # n > d (including 1/0) cannot be a proportion and is refused.
+  expect_error(mysterycall_format_pct(n = 1, d = 0), "exceeds")
 })
 
 d <- data.frame(arm = rep(c("Medicaid", "BCBS"), c(330, 300)),

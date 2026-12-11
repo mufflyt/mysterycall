@@ -36,8 +36,8 @@ test_that("single-response indicators pass without the multi-response label", {
 })
 
 test_that("format_pct refuses a numerator above its denominator", {
-  expect_error(mysterycall_format_pct(n = 5, d = 4), "cannot pass 100%")
-  expect_error(mysterycall_format_pct(n = c(1, 9), d = c(2, 3)), "1 element")
+  expect_error(mysterycall_format_pct(n = 5, d = 4), "exceeds `d`")
+  expect_error(mysterycall_format_pct(n = c(1, 9), d = c(2, 3)), "exceeds `d`")
   expect_identical(mysterycall_format_pct(n = 4, d = 4, digits = 0), "4/4 (100%)")
   expect_identical(mysterycall_format_pct(n = 0, d = 0), "0/0 (NA)")
 })

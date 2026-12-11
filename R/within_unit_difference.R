@@ -7,7 +7,9 @@
 #'
 #' Each `by` stratum is summarised over its unit-level pairs. The `"overall"`
 #' row first collapses each unit to the mean of its stratum differences, so a
-#' unit contributing three strata still counts once.
+#' unit contributing three strata still counts once. A unit whose `by` value
+#' is `NA` is left out of the stratum rows, with a warning giving the count,
+#' but still counts in `"overall"`.
 #'
 #' @param data A data frame, one row per call.
 #' @param outcome Character. Numeric outcome column (for example business days).
@@ -40,15 +42,21 @@ mysterycall_within_unit_difference <- function(data, outcome, arm_col, unit_col,
 
   d <- data[data[[arm_col]] %in% arms & !is.na(data[[outcome]]), , drop = FALSE]
   strat <- if (is.null(by)) rep("all", nrow(d)) else as.character(d[[by]])
-  cell <- interaction(d[[unit_col]], strat, d[[arm_col]], drop = TRUE, sep = "\r")
-  m <- tapply(d[[outcome]], cell, mean)
-  key <- do.call(rbind, strsplit(names(m), "\r", fixed = TRUE))
-  cells <- data.frame(unit = key[, 1], stratum = key[, 2], arm = key[, 3],
-                      value = as.numeric(m), stringsAsFactors = FALSE)
+  key <- data.frame(unit = as.character(d[[unit_col]]), stratum = strat,
+                    arm = as.character(d[[arm_col]]), stringsAsFactors = FALSE)
+  # Integer cell ids from NA-keeping factors: no separator to collide with ids.
+  cell <- as.integer(interaction(lapply(key, factor, exclude = NULL), drop = TRUE))
+  first <- !duplicated(cell)
+  cells <- key[first, , drop = FALSE]
+  cells$value <- as.numeric(tapply(d[[outcome]], cell, mean)[as.character(cell[first])])
   tr <- cells[cells$arm == arms[1], ]; rf <- cells[cells$arm == arms[2], ]
   pairs <- merge(tr[, c("unit", "stratum", "value")], rf[, c("unit", "stratum", "value")],
                  by = c("unit", "stratum"), suffixes = c("_treatment", "_reference"))
   pairs$diff <- pairs$value_treatment - pairs$value_reference
+  n_na <- length(unique(pairs$unit[is.na(pairs$stratum)]))
+  if (n_na)
+    warning(n_na, " unit(s) with NA in `", by, "` are left out of the stratum rows ",
+            "but kept in the overall row.", call. = FALSE)
 
   summarise <- function(label, x, t, r) {
     n <- length(x)
@@ -68,7 +76,7 @@ mysterycall_within_unit_difference <- function(data, outcome, arm_col, unit_col,
       stringsAsFactors = FALSE)
   }
   rows <- lapply(sort(unique(pairs$stratum)), function(s) {
-    k <- pairs$stratum == s
+    k <- pairs$stratum %in% s
     summarise(s, pairs$diff[k], pairs$value_treatment[k], pairs$value_reference[k])
   })
   per_unit <- function(v) as.numeric(tapply(v, pairs$unit, mean))

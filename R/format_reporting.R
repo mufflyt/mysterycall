@@ -80,7 +80,9 @@ mysterycall_format_ci <- function(lower,
 #'
 #' @param test Character or `NULL`. When given (for example the `method` of a
 #'   [mysterycall_test_categorical()] result), it is appended so the prose names
-#'   the test: `"p = 0.070, Fisher's exact test"`. Default `NULL` adds nothing.
+#'   the test: `"p = 0.070, Fisher's exact test"`. Default `NULL` (or a
+#'   zero-length vector) adds nothing. Otherwise `test` must have length 1 or
+#'   the length of `p`.
 #'
 #' @return A character vector the length of `p`.
 #'
@@ -103,6 +105,11 @@ mysterycall_format_p <- function(p,
                                  test      = NULL) {
   checkmate::assert_numeric(p)
   if (!is.null(test)) checkmate::assert_character(test)
+  if (!length(test)) test <- NULL
+  if (!is.null(test) && !length(test) %in% c(1L, length(p)))
+    stop("`test` must have length 1 or the length of `p` (", length(p), "), not ",
+         length(test), ".", call. = FALSE)
+  if (!length(p)) return(character(0))
   checkmate::assert_count(digits)
   checkmate::assert_number(threshold, lower = 0, upper = 1)
   if (!is.null(name)) checkmate::assert_string(name)
