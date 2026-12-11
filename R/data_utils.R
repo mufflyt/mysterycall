@@ -54,15 +54,37 @@ mysterycall_check_duplicates <- function(data, id_col, max_calls = 2L) {
 
 #' Draw a balanced stratified sample from a data frame
 #'
-#' Samples exactly `n_per_group` rows from each level of `group_col`. Groups
-#' with fewer than `n_per_group` rows are returned in full.
+#' Samples exactly `n_per_group` rows from each stratum, where a stratum is a
+#' level of `group_col` or, when several columns are given, a combination of
+#' their levels that occurs in the data. Rows are drawn uniformly at random
+#' within each stratum: no row is preferred for having more non-missing
+#' values.
+#'
+#' **Shortfall.** A stratum with fewer than `n_per_group` rows is returned in
+#' full and is not topped up from other strata, so each stratum's share is
+#' never inflated by a neighbour's rows. The strata that fell short are listed
+#' in the `"shortfall"` attribute (a data frame of the strata columns plus
+#' `available` and `requested`; zero rows when none fell short).
+#'
+#' **Deduplication.** With `dedup_col` (for example an NPI or cluster id), one
+#' row per id is kept before sampling, chosen at random, so an id cannot be
+#' drawn twice or count twice towards a stratum. Rows whose `dedup_col` is
+#' `NA` are each treated as distinct.
+#'
+#' Rows with `NA` in any stratum column belong to no stratum and are dropped,
+#' with a warning.
 #'
 #' @param data A data frame.
-#' @param group_col Character scalar naming the stratification column.
-#' @param n_per_group Integer. Target sample size per group.
-#' @param seed Optional integer random seed for reproducibility.
+#' @param group_col Character vector naming one or more stratification
+#'   columns.
+#' @param n_per_group Integer. Target sample size per stratum.
+#' @param seed Optional integer random seed for reproducibility. The caller's
+#'   random number stream is restored afterwards.
+#' @param dedup_col Optional column name; keep one random row per value before
+#'   sampling.
 #'
-#' @return A data frame with rows in original row-number order.
+#' @return A data frame with rows in original row-number order, with
+#'   attribute `"shortfall"`.
 #'
 #' @family data management
 #' @export
@@ -75,21 +97,64 @@ mysterycall_check_duplicates <- function(data, id_col, max_calls = 2L) {
 #' out <- mysterycall_stratified_sample(df, group_col = "specialty",
 #'                                      n_per_group = 30L, seed = 42L)
 #' table(out$specialty)
-mysterycall_stratified_sample <- function(data, group_col, n_per_group, seed = NULL) {
+#'
+#' df$region <- rep(c("West", "East"), 120)
+#' df$npi    <- rep(1:200, length.out = 240)
+#' out2 <- mysterycall_stratified_sample(df, c("specialty", "region"), 40L,
+#'                                       seed = 1L, dedup_col = "npi")
+#' attr(out2, "shortfall")
+mysterycall_stratified_sample <- function(data, group_col, n_per_group, seed = NULL,
+                                          dedup_col = NULL) {
   if (!is.data.frame(data))              stop("`data` must be a data frame.", call. = FALSE)
-  if (!group_col %in% names(data))       stop("`group_col` not found in data.", call. = FALSE)
+  if (!is.character(group_col) || !length(group_col) || anyNA(group_col) ||
+      !all(group_col %in% names(data))) {
+    stop("`group_col` not found in data.", call. = FALSE)
+  }
   if (!is.numeric(n_per_group) || length(n_per_group) != 1L || is.na(n_per_group) || n_per_group < 1L) {
     stop("`n_per_group` must be a single positive integer.", call. = FALSE)
+  }
+  if (!is.null(dedup_col)) {
+    checkmate::assert_string(dedup_col)
+    checkmate::assert_choice(dedup_col, names(data))
   }
 
   if (!is.null(seed)) withr::local_seed(seed)
 
-  groups <- split(seq_len(nrow(data)), data[[group_col]])
+  rows_in <- seq_len(nrow(data))
+  if (!is.null(dedup_col)) {
+    perm <- rows_in[sample.int(length(rows_in))]
+    keep <- perm[!duplicated(data[[dedup_col]][perm], incomparables = NA)]
+    rows_in <- sort(keep)
+  }
+  no_stratum <- rows_in[!stats::complete.cases(data[rows_in, group_col, drop = FALSE])]
+  if (length(no_stratum)) {
+    warning(sprintf("%d row(s) with NA in %s belong to no stratum and were dropped.",
+                    length(no_stratum), paste(group_col, collapse = ", ")), call. = FALSE)
+  }
+
+  rows_in <- setdiff(rows_in, no_stratum)
+  # Numeric mixed-radix key: pasting labels would merge strata such as
+  # ("a.b", "c") and ("a", "b.c"). Strata are ordered by the first column's
+  # levels, then the second's, so a single group_col draws as it always has.
+  key <- 0
+  for (col in group_col) {
+    f <- factor(data[[col]][rows_in])
+    key <- key * nlevels(f) + (as.integer(f) - 1)
+  }
+  groups <- split(rows_in, key)
   idx <- unlist(lapply(groups, function(rows) {
     if (length(rows) <= n_per_group) rows else sample(rows, as.integer(n_per_group))
   }), use.names = FALSE)
 
-  data[sort(idx), , drop = FALSE]
+  short <- groups[lengths(groups) < n_per_group]
+  shortfall <- data[vapply(short, `[`, integer(1), 1L), group_col, drop = FALSE]
+  shortfall$available <- unname(lengths(short))
+  shortfall$requested <- rep(as.integer(n_per_group), length(short))
+  rownames(shortfall) <- NULL
+
+  out <- data[sort(idx), , drop = FALSE]
+  attr(out, "shortfall") <- shortfall
+  out
 }
 
 

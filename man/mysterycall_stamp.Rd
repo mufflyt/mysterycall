@@ -4,7 +4,13 @@
 \alias{mysterycall_stamp}
 \title{Stamp a reported value with the analysis run that produced it}
 \usage{
-mysterycall_stamp(value, model_formula, data_date, calendar = NULL)
+mysterycall_stamp(
+  value,
+  model_formula,
+  data_date,
+  calendar = NULL,
+  data = NULL
+)
 }
 \arguments{
 \item{value}{Any R object to be reported.}
@@ -14,10 +20,17 @@ mysterycall_stamp(value, model_formula, data_date, calendar = NULL)
 \item{data_date}{Date (or string) of the data snapshot.}
 
 \item{calendar}{Character name of the business-day calendar, or \code{NULL}.}
+
+\item{data}{Optional analysis data frame. When supplied, its
+\code{\link[=mysterycall_data_fingerprint]{mysterycall_data_fingerprint()}} is recorded as \code{data_fingerprint}, so
+\code{\link[=mysterycall_check_stamps]{mysterycall_check_stamps()}} can tell two runs on the same snapshot date
+but different rows apart. The \code{hash} itself does not change, so stamps
+made before this argument existed still compare equal.}
 }
 \value{
 \code{value}, unchanged, with attribute \code{"mysterycall_stamp"}: a list of
-\code{model_formula}, \code{data_date}, \code{calendar} and \code{hash} (12 hex characters).
+\code{model_formula}, \code{data_date}, \code{calendar}, \code{hash} (12 hex characters) and,
+when \code{data} is given, \code{data_fingerprint} (64 hex characters).
 }
 \description{
 Attaches a short hash of the model formula, the data snapshot date and the
