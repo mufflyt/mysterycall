@@ -42,7 +42,7 @@
   `dedup_col`, samples uniformly within each stratum, records strata that fell
   short in a `"shortfall"` attribute, and warns when rows with `NA` strata are
   dropped. A single `group_col` draws exactly as before.
-- `digest` and `withr` move from Suggests to Imports.
+- `digest` moves from Suggests to Imports.
 
 ## Behaviour changes
 
