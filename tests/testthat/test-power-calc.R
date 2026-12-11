@@ -42,7 +42,8 @@ test_that("back-calculated power matches the manual pnorm formula", {
   pooled_var     <- p1 * (1 - p1) + p2 * (1 - p2)
   delta_sq       <- (p1 - p2)^2
   z_a2           <- stats::qnorm(1 - alpha / 2)
-  expected_power <- stats::pnorm(sqrt(n_val * delta_sq / pooled_var) - z_a2)
+  vif            <- 1 + (4 - 1) * 0.05  # default icc and m: power at n / DE
+  expected_power <- stats::pnorm(sqrt(n_val / vif * delta_sq / pooled_var) - z_a2)
   expect_equal(res$power, expected_power, tolerance = 1e-10)
 })
 

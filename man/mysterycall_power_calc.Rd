@@ -11,7 +11,8 @@ mysterycall_power_calc(
   icc = 0.05,
   m = 4,
   alpha = 0.05,
-  power = 0.8
+  power = 0.8,
+  design = c("between", "within")
 )
 }
 \arguments{
@@ -24,8 +25,8 @@ comparison group (e.g. Medicaid). Must be in (0, 1) and differ from
 \code{n} must then be provided. Either \code{p2} or \code{n} must be
 non-\code{NULL}.}
 
-\item{n}{Integer or \code{NULL}. Known simple (unclustered) sample size per
-group. If \code{NULL}, \eqn{n} is solved from \code{p1}, \code{p2},
+\item{n}{Integer or \code{NULL}. Actual sample size per group (before the
+design effect); power is computed at \code{n / DE}. If \code{NULL}, \eqn{n} is solved from \code{p1}, \code{p2},
 \code{alpha}, and \code{power}. Either \code{p2} or \code{n} must be
 non-\code{NULL}.}
 
@@ -41,22 +42,26 @@ Default \code{0.05}.}
 \item{power}{Numeric. Desired statistical power (1 - beta) when solving for
 \code{n}. Must be in (0, 1). Default \code{0.80}. Ignored when \code{n}
 is supplied; achieved power is returned in that case.}
+
+\item{design}{\code{"between"} (default) or \code{"within"}; see Details.}
 }
 \value{
 A named list with elements:
 \describe{
 \item{\code{n_simple}}{Unadjusted sample size per group from the
-two-proportion \eqn{z}-test (integer).}
-\item{\code{n_adjusted}}{Clustering-adjusted sample size per group,
-\eqn{\lceil n_{\text{simple}} \times \text{VIF} \rceil} (integer).}
-\item{\code{vif}}{Variance inflation factor \eqn{1 + (m - 1)\,\rho}.}
+two-proportion \eqn{z}-test, or \code{floor(n / DE)} when \code{n} is
+supplied (integer).}
+\item{\code{n_adjusted}}{Design-adjusted sample size per group,
+\eqn{\lceil n_{\text{simple}} \times \text{DE} \rceil}, or \code{n}
+when supplied (integer).}
+\item{\code{vif}}{Design effect DE (see Details).}
+\item{\code{design}}{The design used.}
 \item{\code{p1}}{Input baseline acceptance probability.}
 \item{\code{p2}}{Input comparison acceptance probability (or \code{NULL}).}
 \item{\code{alpha}}{Input significance level.}
-\item{\code{power}}{Achieved power at the returned \code{n_simple}. When
-solving for \code{n}, this reflects the power at the ceiling-rounded
-\code{n_simple} and will be \eqn{\geq} the requested power. When
-\code{n} is supplied directly, this is the back-calculated power.}
+\item{\code{power}}{Achieved power. When solving for \code{n}, the power
+at the ceiling-rounded \code{n_simple} (\eqn{\geq} the requested
+power). When \code{n} is supplied, the power at \code{n / DE}.}
 \item{\code{icc}}{Input intraclass correlation.}
 \item{\code{m}}{Input average cluster size.}
 \item{\code{message}}{A character string suitable for a manuscript methods
@@ -78,18 +83,24 @@ the standard unpooled two-proportion \eqn{z}-test:
 \deqn{n_{\text{simple}} = \frac{(z_{\alpha/2} + z_{\beta})^2
   [p_1(1-p_1) + p_2(1-p_2)]}{(p_1 - p_2)^2}}
 
-The clustering adjustment uses the variance inflation factor:
+The clustering adjustment is a design effect (DE) chosen by \code{design}:
 
-\deqn{\text{VIF} = 1 + (m - 1)\,\rho}
+\describe{
+\item{\code{"between"}}{Each physician is called under one insurance and
+receives \eqn{m} calls with intraclass correlation \eqn{\rho}:
+\eqn{\text{DE} = 1 + (m - 1)\,\rho} (the cluster-randomised variance
+inflation factor, Donner & Klar 2000).}
+\item{\code{"within"}}{Each physician is called under both insurances
+(paired). The paired contrast has variance
+\eqn{\text{Var}(d) = 2\sigma^2(1 - \rho)}, so \eqn{\text{DE} = 1 - \rho}:
+clustering reduces the required \eqn{n}. \code{m} is ignored.}
+}
 
-where \eqn{m} is the average cluster size (calls per physician) and
-\eqn{\rho} is the intraclass correlation (ICC). The adjusted sample size is:
+The adjusted sample size is
+\eqn{n_{\text{adjusted}} = \lceil n_{\text{simple}} \times \text{DE} \rceil}.
 
-\deqn{n_{\text{adjusted}} = \lceil n_{\text{simple}} \times \text{VIF} \rceil}
-
-When \code{n} is supplied instead of leaving it \code{NULL}, the function
-back-calculates the achieved power at that \code{n} (treated as
-\eqn{n_{\text{simple}}}, before clustering).
+When \code{n} is supplied, it is the actual sample size per group, and
+power is computed at the effective size \eqn{n / \text{DE}}.
 }
 \examples{
 # Solve for n: Medicaid acceptance (p2 = 0.50) vs commercial (p1 = 0.70)

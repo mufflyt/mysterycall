@@ -5,20 +5,24 @@ NULL
 
 #' Extract the intraclass correlation coefficient from a fitted model
 #'
-#' Computes the ICC for the physician random intercept using the latent-variable
-#' method (Nakagawa & Schielzeth 2010). The ICC quantifies what proportion of
+#' Computes the ICC for the physician random intercept on the log-link latent
+#' scale using the observation-level variances of Nakagawa, Johnson &
+#' Schielzeth (2017). The ICC quantifies what proportion of
 #' the total outcome variance is attributable to between-physician clustering,
 #' which justifies the use of a GLMM over a simple GLM.
 #'
 #' For **Poisson** models:
-#' \deqn{\text{ICC} = \frac{\sigma^2_u}{\sigma^2_u + \pi^2/3}}
+#' \deqn{\text{ICC} = \frac{\sigma^2_u}{\sigma^2_u + \log(1 + 1/\lambda)}}
 #'
 #' For **negative binomial** models:
-#' \deqn{\text{ICC} = \frac{\sigma^2_u}{\sigma^2_u + \psi_1(1/\theta) + \pi^2/3}}
+#' \deqn{\text{ICC} = \frac{\sigma^2_u}{\sigma^2_u + \log(1 + 1/\lambda + 1/\theta)}}
 #'
 #' where \eqn{\sigma^2_u} is the physician random-intercept variance,
-#' \eqn{\pi^2/3} is the logistic-distribution variance (latent-variable
-#' approximation), and \eqn{\psi_1} is the trigamma function.
+#' \eqn{\lambda} is the mean count (the mean of the model's fitted values on
+#' the response scale) and \eqn{\theta} is the NB dispersion. These are the
+#' lognormal approximations of the log-link observation-level variance; the
+#' trigamma forms in Nakagawa et al. (2017) give similar values. As
+#' \eqn{\theta \to \infty} the NB ICC tends to the Poisson ICC.
 #'
 #' @param model_result A `mysterycall_poisson_model` or `mysterycall_nb_model`
 #'   object returned by [mysterycall_poisson_model()] or [mysterycall_nb_model()].
@@ -45,9 +49,10 @@ NULL
 #' }
 #'
 #' @references
-#' Nakagawa S, Schielzeth H (2010). A general and simple method for obtaining
-#' R^2 from generalized linear mixed-effects models. *Methods in Ecology and
-#' Evolution* 4(2):133-142. \doi{10.1111/j.2041-210x.2012.00261.x}
+#' Nakagawa S, Johnson PCD, Schielzeth H (2017). The coefficient of
+#' determination R2 and intra-class correlation coefficient from generalized
+#' linear mixed-effects models revisited and expanded. *Journal of the Royal
+#' Society Interface* 14(134):20170213. \doi{10.1098/rsif.2017.0213}
 #'
 #' @family outcomes
 #' @seealso [mysterycall_poisson_model()], [mysterycall_nb_model()],
@@ -92,7 +97,8 @@ mysterycall_icc <- function(model_result,
 
   sigma2_u <- .extract_sigma2_u(model_result, is_nb)
 
-  icc_val <- .compute_icc(sigma2_u, is_nb, model_result$theta)
+  icc_val <- .compute_icc(sigma2_u, is_nb, model_result$theta,
+                          .mysterycall_model_lambda(model_result$model))
   method  <- if (is_nb) "latent_variable_nb" else "latent_variable_poisson"
 
   ci <- c(NA_real_, NA_real_)
@@ -151,30 +157,48 @@ mysterycall_icc <- function(model_result,
   })
 }
 
-# Latent-scale (link-scale) distribution variance for a GLMM, following the
-# Nakagawa & Schielzeth (2010) latent-variable method. This is the canonical
-# level-1 variance used throughout mysterycall for ICC-type quantities:
-#   * Poisson / binomial : pi^2 / 3  (logistic-distribution variance)
-#   * negative binomial  : trigamma(1 / theta) + pi^2 / 3
-# `is_nb = FALSE` (or an NB model with an unusable theta) returns pi^2 / 3.
-# Keeping this in one place ensures mysterycall_icc(),
-# mysterycall_random_effect_variance(), and mysterycall_adjusted_power() all
-# decompose ICC on the same scale rather than contradicting each other.
-.mysterycall_latent_dist_var <- function(is_nb, theta = NULL) {
-  pi2_3 <- pi^2 / 3
-  if (isTRUE(is_nb) && !is.null(theta) && !is.na(theta) && theta > 0) {
-    psigamma(1 / theta, deriv = 1L) + pi2_3
-  } else {
-    pi2_3
+# Observation-level (distribution-specific) variance on the link scale, after
+# Nakagawa, Johnson & Schielzeth (2017, J R Soc Interface 14:20170213), used as
+# the level-1 variance of every latent-scale ICC in mysterycall:
+#   * "binomial" (logit link) : pi^2 / 3
+#   * "poisson"  (log link)   : log(1 + 1 / lambda)            (lognormal approx.)
+#   * "nbinom"   (log link)   : log(1 + 1 / lambda + 1 / theta) (lognormal approx.)
+# lambda is the mean count on the response scale. The trigamma alternatives
+# (trigamma(lambda) for Poisson, trigamma(1 / (1 / lambda + 1 / theta)) for NB)
+# are also given in Nakagawa et al. (2017); the lognormal form is used here
+# because it is exact for the lognormal-Poisson mixture and behaves well for
+# small lambda. As theta -> Inf the NB value tends to the Poisson value.
+# An NB call with an unusable theta (NULL, NA, <= 0 or Inf) uses the Poisson
+# value. Keeping this in one place keeps mysterycall_icc(),
+# mysterycall_random_effect_variance() and mysterycall_adjusted_power() on the
+# same scale.
+.mysterycall_latent_dist_var <- function(family = c("binomial", "poisson", "nbinom"),
+                                         lambda = NULL, theta = NULL) {
+  family <- match.arg(family)
+  if (family == "binomial") return(pi^2 / 3)
+  if (is.null(lambda) || length(lambda) != 1L || !is.finite(lambda) || lambda <= 0) {
+    stop("`lambda` (mean count) must be a single positive finite number for a ",
+         "log-link ICC.", call. = FALSE)
   }
+  inv_theta <- if (family == "nbinom" && !is.null(theta) && length(theta) == 1L &&
+                   !is.na(theta) && theta > 0) 1 / theta else 0
+  log1p(1 / lambda + inv_theta)
 }
 
-.compute_icc <- function(sigma2_u, is_nb, theta) {
+# Mean count used as lambda: the mean of the model's fitted values on the
+# response scale (the model-implied mean of the observed calls), as suggested
+# by Nakagawa et al. (2017) for models with covariates.
+.mysterycall_model_lambda <- function(model) {
+  mean(stats::fitted(model), na.rm = TRUE)
+}
+
+.compute_icc <- function(sigma2_u, is_nb, theta, lambda) {
   usable_theta <- !is.null(theta) && !is.na(theta) && theta > 0
   if (is_nb && !usable_theta) {
     message("theta is NA/NULL; falling back to Poisson latent-variable ICC formula.")
   }
-  sigma2_u / (sigma2_u + .mysterycall_latent_dist_var(is_nb, theta))
+  fam <- if (is_nb) "nbinom" else "poisson"
+  sigma2_u / (sigma2_u + .mysterycall_latent_dist_var(fam, lambda, theta))
 }
 
 .bootstrap_icc <- function(model_result, is_nb, n_boot, conf_level) {
@@ -194,14 +218,16 @@ mysterycall_icc <- function(model_result,
         ))
         s2u  <- as.numeric(glmmTMB::VarCorr(refit)$cond[[1L]])
         theta_b <- glmmTMB::sigma(refit)
-        boot_iccs[i] <- .compute_icc(s2u, TRUE, theta_b)
+        boot_iccs[i] <- .compute_icc(s2u, TRUE, theta_b,
+                                      .mysterycall_model_lambda(refit))
       } else {
         sim <- stats::simulate(model_result$model, nsim = 1L)[[1L]]
         refit <- suppressWarnings(suppressMessages(
           lme4::refit(model_result$model, sim)
         ))
         s2u <- as.numeric(lme4::VarCorr(refit)[[1L]])
-        boot_iccs[i] <- .compute_icc(s2u, FALSE, NULL)
+        boot_iccs[i] <- .compute_icc(s2u, FALSE, NULL,
+                                      .mysterycall_model_lambda(refit))
       }
     }, error = function(e) {
       boot_iccs[i] <<- NA_real_
@@ -267,8 +293,9 @@ mysterycall_icc_sentence <- function(icc_result) {
   }
   pct <- round(icc_result$icc * 100, 1)
   ci_clause <- if (!is.na(icc_result$ci[1])) {
-    sprintf(" (95%% bootstrap CI %.3f to %.3f)",
-            icc_result$ci[1], icc_result$ci[2])
+    cl <- if (is.null(icc_result$conf_level)) 0.95 else icc_result$conf_level
+    sprintf(" (%s%% bootstrap CI %.3f to %.3f)",
+            format(round(cl * 100, 1)), icc_result$ci[1], icc_result$ci[2])
   } else {
     ""
   }
@@ -285,12 +312,14 @@ mysterycall_icc_sentence <- function(icc_result) {
 
 # -- mysterycall_icc_report ----------------------------------------------------
 
-#' Inter-caller reliability report for STROBE item 22
+#' Caller-effect ICC report
 #'
-#' Computes a comprehensive inter-rater reliability report focused on the
-#' **callers** in a mystery-caller study (not model random effects). Satisfies
-#' STROBE reporting item 22 by providing ICC, Cohen's kappa, confidence
-#' intervals, and a manuscript-ready sentence.
+#' Measures how much of the variation in a binary call outcome is attributable
+#' to **which caller** placed the call (a caller effect, or caller bias). This
+#' is not inter-rater reliability: the callers do not rate the same calls, so
+#' the ICC is not an agreement statistic. A **higher** value means **more** of
+#' the outcome variance is explained by callers, which is undesirable in a
+#' mystery-caller study; a value near 0 means callers obtained similar results.
 #'
 #' The ICC is derived from a one-way random-effects ANOVA where caller is the
 #' grouping factor:
@@ -303,13 +332,8 @@ mysterycall_icc_sentence <- function(icc_result) {
 #' \deqn{\text{ICC} = \frac{MS_B - MS_W}{MS_B + (n_0 - 1)\,MS_W}}
 #'
 #' where \eqn{n_0 = (N - \sum n_i^2 / N) / (k - 1)} is the effective group
-#' size for unbalanced designs (Shrout & Fleiss, 1979).
-#'
-#' For a binary outcome, the intraclass kappa equals the ICC in the one-way
-#' random-effects model (Fleiss, 1971), so both statistics are reported from
-#' the same ANOVA decomposition. Confidence intervals use the exact
-#' F-distribution method (Shrout & Fleiss, 1979). Kappa is interpreted using
-#' Landis & Koch (1977) thresholds.
+#' size for unbalanced designs (Shrout & Fleiss, 1979). Confidence intervals
+#' use the exact F-distribution method (Shrout & Fleiss, 1979).
 #'
 #' @param data        data.frame with at least `caller_col` and `outcome_col`.
 #' @param caller_col  Character. Column identifying which caller made each
@@ -325,19 +349,18 @@ mysterycall_icc_sentence <- function(icc_result) {
 #'
 #' @return A list of class `mysterycall_icc_report` containing:
 #' \describe{
-#'   \item{`icc`}{Numeric. ICC point estimate (one-way random effects, single
-#'     measures), clamped to \eqn{[0, 1]}.}
-#'   \item{`kappa`}{Numeric. Cohen's kappa (numerically equal to ICC for
-#'     binary outcomes in the one-way random-effects model; Fleiss 1971).
-#'     Landis & Koch (1977) thresholds are used for the interpretation label.}
+#'   \item{`icc`}{Numeric. Caller-effect ICC point estimate (one-way random
+#'     effects, single measures), clamped to \eqn{[0, 1]}. Higher values mean
+#'     more outcome variation attributable to callers.}
 #'   \item{`ci`}{Numeric vector of length 2. Exact F-distribution CI for ICC.
 #'     `c(NA, NA)` when within-caller variance is zero.}
 #'   \item{`n_callers`}{Integer. Number of distinct callers.}
 #'   \item{`n_calls`}{Integer. Total calls analysed (complete cases only).}
 #'   \item{`n_per_caller`}{Named integer vector. Call counts per caller.}
 #'   \item{`sentence`}{Character. Manuscript-ready one-sentence summary, e.g.
-#'     `"Inter-caller reliability was ICC=0.82 (95% CI: 0.71 to 0.91), indicating
-#'     excellent agreement (kappa=0.82)."`}
+#'     `"The caller-effect ICC was 0.04 (95% CI: 0.00 to 0.21): 4.0% of the
+#'     variation in the outcome was attributable to which caller placed the
+#'     call."`}
 #'   \item{`table`}{data.frame. Per-caller call count, offers, and acceptance
 #'     rate (`caller`, `n_calls`, `n_offered`, `accept_rate`).}
 #'   \item{`group_results`}{Named list of `mysterycall_icc_report` objects (one
@@ -346,12 +369,6 @@ mysterycall_icc_sentence <- function(icc_result) {
 #' }
 #'
 #' @references
-#' Fleiss JL (1971). Measuring nominal scale agreement among many raters.
-#' *Psychological Bulletin* 76(5):378-382. \doi{10.1037/h0031619}
-#'
-#' Landis JR, Koch GG (1977). The measurement of observer agreement for
-#' categorical data. *Biometrics* 33(1):159-174. \doi{10.2307/2529310}
-#'
 #' Shrout PE, Fleiss JL (1979). Intraclass correlations: uses in assessing
 #' rater reliability. *Psychological Bulletin* 86(2):420-428.
 #' \doi{10.1037/0033-2909.86.2.420}
@@ -443,7 +460,7 @@ mysterycall_icc_report <- function(data,
 
   if (k < 2L)
     stop(sprintf(
-      "At least 2 distinct callers are required for inter-caller reliability; found %d.",
+      "At least 2 distinct callers are required for a caller-effect ICC; found %d.",
       k
     ), call. = FALSE)
   if (N <= k)
@@ -475,10 +492,6 @@ mysterycall_icc_report <- function(data,
     icc_val <- max(0, min(1, icc_raw))
   }
 
-  # For a binary outcome in a one-way random-effects model, the intraclass
-  # kappa equals the ICC (Fleiss, 1971).
-  kappa_val <- icc_val
-
   # ---- CI via exact F-distribution (Shrout & Fleiss, 1979) ------------------
   ci <- c(NA_real_, NA_real_)
   if (MS_W > 0) {
@@ -493,13 +506,6 @@ mysterycall_icc_report <- function(data,
     ci    <- c(max(0, icc_L), min(1, icc_U))
   }
 
-  # ---- Landis & Koch (1977) kappa interpretation ----------------------------
-  kappa_label <- if      (kappa_val < 0.20) "poor"
-                 else if (kappa_val < 0.40) "fair"
-                 else if (kappa_val < 0.60) "moderate"
-                 else if (kappa_val < 0.80) "good"
-                 else                        "excellent"
-
   # ---- Manuscript sentence ---------------------------------------------------
   ci_str   <- if (!is.na(ci[1])) {
     sprintf("%.2f to %.2f", ci[1], ci[2])
@@ -507,12 +513,12 @@ mysterycall_icc_report <- function(data,
     "NA-NA"
   }
   sentence <- sprintf(
-    "Inter-caller reliability was ICC=%.2f (%d%% CI: %s), indicating %s agreement (kappa=%.2f).",
+    paste0("The caller-effect ICC was %.2f (%s%% CI: %s): %.1f%% of the variation ",
+           "in the outcome was attributable to which caller placed the call."),
     icc_val,
-    as.integer(round(conf_level * 100)),
+    format(round(conf_level * 100, 1)),
     ci_str,
-    kappa_label,
-    kappa_val
+    icc_val * 100
   )
 
   # ---- Per-caller summary table ----------------------------------------------
@@ -556,7 +562,6 @@ mysterycall_icc_report <- function(data,
   structure(
     list(
       icc           = icc_val,
-      kappa         = kappa_val,
       ci            = ci,
       n_callers     = as.integer(k),
       n_calls       = as.integer(N),
@@ -579,8 +584,8 @@ mysterycall_icc_report <- function(data,
 #' @family outcomes
 #' @export
 print.mysterycall_icc_report <- function(x, ...) {
-  cat("Inter-Rater Reliability Report (STROBE Item 22)\n")
-  cat("================================================\n")
+  cat("Caller-Effect ICC Report\n")
+  cat("========================\n")
   cat(x$sentence, "\n\n")
   cat(sprintf("  Callers : %d\n", x$n_callers))
   cat(sprintf("  Calls   : %d\n\n", x$n_calls))

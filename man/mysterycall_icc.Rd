@@ -36,21 +36,25 @@ log scale.}
 }
 }
 \description{
-Computes the ICC for the physician random intercept using the latent-variable
-method (Nakagawa & Schielzeth 2010). The ICC quantifies what proportion of
+Computes the ICC for the physician random intercept on the log-link latent
+scale using the observation-level variances of Nakagawa, Johnson &
+Schielzeth (2017). The ICC quantifies what proportion of
 the total outcome variance is attributable to between-physician clustering,
 which justifies the use of a GLMM over a simple GLM.
 }
 \details{
 For \strong{Poisson} models:
-\deqn{\text{ICC} = \frac{\sigma^2_u}{\sigma^2_u + \pi^2/3}}
+\deqn{\text{ICC} = \frac{\sigma^2_u}{\sigma^2_u + \log(1 + 1/\lambda)}}
 
 For \strong{negative binomial} models:
-\deqn{\text{ICC} = \frac{\sigma^2_u}{\sigma^2_u + \psi_1(1/\theta) + \pi^2/3}}
+\deqn{\text{ICC} = \frac{\sigma^2_u}{\sigma^2_u + \log(1 + 1/\lambda + 1/\theta)}}
 
 where \eqn{\sigma^2_u} is the physician random-intercept variance,
-\eqn{\pi^2/3} is the logistic-distribution variance (latent-variable
-approximation), and \eqn{\psi_1} is the trigamma function.
+\eqn{\lambda} is the mean count (the mean of the model's fitted values on
+the response scale) and \eqn{\theta} is the NB dispersion. These are the
+lognormal approximations of the log-link observation-level variance; the
+trigamma forms in Nakagawa et al. (2017) give similar values. As
+\eqn{\theta \to \infty} the NB ICC tends to the Poisson ICC.
 }
 \examples{
 \dontshow{if (requireNamespace("lme4", quietly = TRUE)) withAutoprint(\{ # examplesIf}
@@ -67,9 +71,10 @@ print(icc)
 \dontshow{\}) # examplesIf}
 }
 \references{
-Nakagawa S, Schielzeth H (2010). A general and simple method for obtaining
-R^2 from generalized linear mixed-effects models. \emph{Methods in Ecology and
-Evolution} 4(2):133-142. \doi{10.1111/j.2041-210x.2012.00261.x}
+Nakagawa S, Johnson PCD, Schielzeth H (2017). The coefficient of
+determination R2 and intra-class correlation coefficient from generalized
+linear mixed-effects models revisited and expanded. \emph{Journal of the Royal
+Society Interface} 14(134):20170213. \doi{10.1098/rsif.2017.0213}
 }
 \seealso{
 \code{\link[=mysterycall_poisson_model]{mysterycall_poisson_model()}}, \code{\link[=mysterycall_nb_model]{mysterycall_nb_model()}},

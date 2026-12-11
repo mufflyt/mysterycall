@@ -11,7 +11,9 @@ mysterycall_poisson_power(
   power = 0.8,
   both_arms = TRUE,
   icc = 0,
-  calls_per_cluster = 2L
+  calls_per_cluster = 2L,
+  theta = Inf,
+  design = NULL
 )
 }
 \arguments{
@@ -26,16 +28,22 @@ insurance group (e.g. BCBS). Must be positive.}
 \item{power}{Numeric. Desired statistical power (1 - beta). Default \code{0.80}.}
 
 \item{both_arms}{Logical. When \code{TRUE}, each provider is called with \strong{both}
-insurance types (paired design), halving the total providers needed.
-Default \code{TRUE}.}
+insurance types (paired design, \code{design = "within"}). Default \code{TRUE}.}
 
-\item{icc}{Numeric in [0, 1). Intra-cluster correlation if providers are
-clustered (e.g. same practice). Applied as a design-effect inflation:
-\code{n * (1 + (m - 1) * icc)} where \code{m} is \code{calls_per_cluster}. Default \code{0}
-(no clustering adjustment).}
+\item{icc}{Numeric in [0, 1). For \code{design = "between"}, the intraclass
+correlation of providers within a cluster (e.g. same practice). For
+\code{design = "within"}, the within-physician correlation between the two
+insurance arms. Default \code{0}.}
 
 \item{calls_per_cluster}{Integer. Average calls per cluster, used only when
-\code{icc > 0}. Default \code{2L}.}
+\code{design = "between"} and \code{icc > 0}. Default \code{2L}.}
+
+\item{theta}{Numeric. Negative binomial dispersion (\code{size}). Default \code{Inf}
+(Poisson), which warns because wait times are usually overdispersed.}
+
+\item{design}{\code{"between"} or \code{"within"}. Default \code{NULL} takes \code{"within"}
+when \code{both_arms = TRUE} and \code{"between"} otherwise; a value that
+contradicts \code{both_arms} is an error.}
 }
 \value{
 A named list with elements:
@@ -47,25 +55,39 @@ A named list with elements:
 \item{\code{irr}, \code{lambda_ref}, \code{lambda_trt}}{Input parameters plus derived
 treatment-arm mean.}
 \item{\code{alpha}, \code{power}}{Input parameters.}
-\item{\code{design_effect}}{Inflation factor when \code{icc > 0}.}
+\item{\code{design_effect}}{Design effect applied (see Details).}
+\item{\code{theta}, \code{design}}{Input dispersion and resolved design.}
 }
 }
 \description{
 Computes the number of providers per insurance arm needed to detect a
 specified Incidence Rate Ratio (IRR) in a mystery caller study with a
-Poisson count outcome (e.g. business days until appointment). Each provider
-is called once per insurance arm.
+count outcome (e.g. business days until appointment).
 }
 \details{
-The sample-size formula is derived from the score test for comparing two
-independent Poisson rates \eqn{\lambda_0} (reference arm, e.g. BCBS) and
-\eqn{\lambda_1 = \text{IRR} \times \lambda_0} (treatment arm, e.g. Medicaid):
+The per-arm variance of a log mean count is \eqn{v_j = 1/\lambda_j +
+1/\theta} for a negative binomial outcome with dispersion \eqn{\theta}
+(Poisson when \eqn{\theta = \infty}). With \eqn{\lambda_0} the reference
+arm (e.g. BCBS) and \eqn{\lambda_1 = \text{IRR} \times \lambda_0}:
 
-\deqn{n = \frac{(z_{\alpha/2} + z_\beta)^2 \left(\frac{1}{\lambda_0} + \frac{1}{\lambda_1}\right)}{(\log \text{IRR})^2}}
+\deqn{n = \frac{(z_{\alpha/2} + z_\beta)^2 (v_0 + v_1)\,\text{DE}}{(\log \text{IRR})^2}}
 
-This gives providers per arm. Total providers = \code{n * 2}. When each provider
-is called with both insurance types (\code{both_arms = TRUE}), only \code{n} providers
-are needed in total.
+The design effect DE depends on \code{design}:
+\describe{
+\item{\code{"between"}}{Each provider is called under one insurance (unpaired)
+and providers cluster in groups of \code{calls_per_cluster} with intraclass
+correlation \code{icc}: \eqn{\text{DE} = 1 + (m - 1)\,\rho}, the
+cluster-randomised inflation.}
+\item{\code{"within"}}{Each provider is called under both insurances (paired).
+\code{icc} is then the within-physician correlation \eqn{\rho} between a
+provider's two log outcomes, and the paired contrast has variance
+\eqn{v_0 + v_1 - 2\rho\sqrt{v_0 v_1}} (for equal variances
+\eqn{2\sigma^2(1 - \rho)}), so
+\eqn{\text{DE} = (v_0 + v_1 - 2\rho\sqrt{v_0 v_1}) / (v_0 + v_1) \le 1}:
+clustering reduces the variance of the contrast.}
+}
+
+In the paired design \code{n_per_arm} is also the number of providers.
 }
 \examples{
 # Detect IRR = 1.40 (Medicaid 40\% longer waits) vs BCBS mean of 14 days

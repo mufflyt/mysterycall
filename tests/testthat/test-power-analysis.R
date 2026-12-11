@@ -53,7 +53,7 @@ test_that("poisson_power: returns named list with required elements", {
   res <- suppressMessages(mysterycall_poisson_power(irr = 1.40, lambda_ref = 14))
   expect_named(res, c("n_per_arm", "n_total", "n_total_calls",
                        "irr", "lambda_ref", "lambda_trt",
-                       "alpha", "power", "design_effect"),
+                       "alpha", "power", "design_effect", "theta", "design"),
                ignore.order = TRUE)
 })
 

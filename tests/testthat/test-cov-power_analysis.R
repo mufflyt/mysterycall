@@ -93,7 +93,8 @@ test_that("mysterycall_poisson_power: happy path", {
   result <- suppressMessages(mysterycall_poisson_power(irr = 1.40, lambda_ref = 14))
   expect_type(result, "list")
   expect_named(result, c("n_per_arm", "n_total", "n_total_calls", "irr",
-                         "lambda_ref", "lambda_trt", "alpha", "power", "design_effect"))
+                         "lambda_ref", "lambda_trt", "alpha", "power", "design_effect",
+                         "theta", "design"))
   expect_type(result$n_per_arm, "integer")
   expect_type(result$n_total, "integer")
   expect_type(result$n_total_calls, "integer")
@@ -125,10 +126,11 @@ test_that("mysterycall_poisson_power: higher power requires larger n", {
 
 test_that("mysterycall_poisson_power: icc inflation effect", {
   result_no_cluster <- suppressMessages(
-    mysterycall_poisson_power(irr = 1.40, lambda_ref = 14, icc = 0)
+    mysterycall_poisson_power(irr = 1.40, lambda_ref = 14, icc = 0, both_arms = FALSE)
   )
   result_cluster <- suppressMessages(
-    mysterycall_poisson_power(irr = 1.40, lambda_ref = 14, icc = 0.10, calls_per_cluster = 4L)
+    mysterycall_poisson_power(irr = 1.40, lambda_ref = 14, icc = 0.10,
+                              calls_per_cluster = 4L, both_arms = FALSE)
   )
   expect_true(result_cluster$n_per_arm > result_no_cluster$n_per_arm)
   expect_equal(result_cluster$design_effect, 1 + (4 - 1) * 0.10)
@@ -230,7 +232,7 @@ test_that("mysterycall_equation_figure: requires ggplot2", {
 test_that("mysterycall_power_calc: happy path with p1 and p2", {
   result <- suppressMessages(mysterycall_power_calc(p1 = 0.70, p2 = 0.50))
   expect_type(result, "list")
-  expect_named(result, c("n_simple", "n_adjusted", "vif", "p1", "p2", "alpha",
+  expect_named(result, c("n_simple", "n_adjusted", "vif", "design", "p1", "p2", "alpha",
                          "power", "icc", "m", "message"))
   expect_type(result$n_simple, "integer")
   expect_type(result$n_adjusted, "integer")
@@ -261,7 +263,8 @@ test_that("mysterycall_power_calc: back-calculate power with supplied n", {
   n_val <- 100
   result <- suppressMessages(mysterycall_power_calc(p1 = 0.70, p2 = 0.50, n = n_val))
   expect_type(result, "list")
-  expect_equal(result$n_simple, as.integer(ceiling(n_val)))
+  expect_equal(result$n_adjusted, as.integer(ceiling(n_val)))
+  expect_equal(result$n_simple, floor(n_val / result$vif))
   expect_type(result$power, "double")
   expect_true(result$power > 0 && result$power < 1)
 })

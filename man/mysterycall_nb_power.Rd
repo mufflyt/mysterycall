@@ -46,13 +46,15 @@ Use at least \code{500} for stable estimates; \code{2000} for publication.}
 \value{
 A list of class \code{mysterycall_nb_power} with elements:
 \describe{
-\item{\code{power}}{Numeric. Estimated power (proportion of simulations with p < alpha).}
-\item{\code{n_physicians}}{Integer. Physicians per group.}
-\item{\code{total_n}}{Integer. Total observations (2 x n_physicians x calls_per_physician).}
+\item{\code{power}}{Numeric. Estimated power (proportion of successful fits with p < alpha).}
+\item{\code{n_physicians}}{Integer. Physicians, each called under both insurances.}
+\item{\code{total_n}}{Integer. Total calls (n_physicians x calls_per_physician).}
 \item{\code{irr}}{Numeric. Target IRR.}
 \item{\code{theta}}{Numeric. Dispersion parameter used.}
 \item{\code{alpha}}{Numeric. Type I error rate used.}
 \item{\code{n_sim}}{Integer. Number of simulations run.}
+\item{\code{n_failed}}{Integer. Simulations whose glmmTMB fit failed or gave
+no p-value. They are excluded; a warning is issued above 5\%.}
 \item{\code{ci}}{Numeric vector length 2. 95\% Wilson CI around the power estimate.}
 }
 }

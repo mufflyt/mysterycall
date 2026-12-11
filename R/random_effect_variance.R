@@ -95,8 +95,10 @@ mysterycall_random_effect_variance <- function(model,
   # estimated residual variance (sc^2). For a non-Gaussian GLMM sc is a fixed 1
   # (or NA) and using it would give sigma_u^2 / (sigma_u^2 + 1), contradicting
   # mysterycall_icc(). Instead use the canonical latent-scale distribution
-  # variance (Nakagawa & Schielzeth): pi^2/3 for Poisson/binomial,
-  # trigamma(1/theta) + pi^2/3 for negative binomial.
+  # observation-level variance (Nakagawa, Johnson & Schielzeth 2017): pi^2/3
+  # for binomial (logit), log(1 + 1/lambda) for Poisson and
+  # log(1 + 1/lambda + 1/theta) for negative binomial (log link), with lambda
+  # the mean fitted count.
   sc  <- attr(vc, "sc")
   fam <- tryCatch(tolower(stats::family(model)$family), error = function(e) NA_character_)
 
@@ -106,10 +108,13 @@ mysterycall_random_effect_variance <- function(model,
     residual_variance <- sc2_or_na
   } else if (!is.na(fam) && grepl("nbinom|negbin|negative", fam)) {
     theta <- tryCatch(glmmTMB::sigma(model), error = function(e) NA_real_)
-    residual_variance <- .mysterycall_latent_dist_var(is_nb = TRUE, theta = theta)
-  } else if (!is.na(fam) &&
-             grepl("poisson|binomial|genpois|truncated", fam)) {
-    residual_variance <- .mysterycall_latent_dist_var(is_nb = FALSE)
+    residual_variance <- .mysterycall_latent_dist_var(
+      "nbinom", .mysterycall_model_lambda(model), theta)
+  } else if (!is.na(fam) && grepl("poisson|genpois|truncated", fam)) {
+    residual_variance <- .mysterycall_latent_dist_var(
+      "poisson", .mysterycall_model_lambda(model))
+  } else if (!is.na(fam) && grepl("binomial", fam)) {
+    residual_variance <- .mysterycall_latent_dist_var("binomial")
   } else {
     # Unknown family: fall back to the residual scale if lme4 provides one.
     residual_variance <- sc2_or_na

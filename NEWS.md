@@ -117,6 +117,29 @@ New functions:
 
 ## Behaviour changes
 
+- Log-link ICCs use the Nakagawa, Johnson & Schielzeth (2017) observation-level
+  variance: `log(1 + 1/lambda)` (Poisson) and `log(1 + 1/lambda + 1/theta)`
+  (negative binomial), with `lambda` the mean fitted count, instead of the
+  logit `pi^2/3` (plus `trigamma(1/theta)`). ICCs from `mysterycall_icc()`,
+  `mysterycall_random_effect_variance()` and the `state_icc` mapping in
+  `mysterycall_adjusted_power()` change; the NB ICC now tends to the Poisson
+  ICC as theta grows. Binomial models keep `pi^2/3`.
+- `mysterycall_icc_report()` reports a caller-effect ICC (share of outcome
+  variance attributable to callers; higher is worse). The `kappa` element and
+  the Landis-Koch "agreement" labels are removed. `mysterycall_icc_sentence()`
+  uses the stored `conf_level` instead of a hardcoded 95%.
+- `mysterycall_poisson_power()` gains `theta = Inf` (per-arm variance
+  `1/lambda + 1/theta`; warns that Poisson ignores overdispersion) and
+  `design`. In the paired design (`both_arms = TRUE`, `design = "within"`),
+  `icc` is the within-physician correlation and reduces n; the
+  `1 + (m - 1) * icc` inflation now applies only to `design = "between"`.
+- `mysterycall_power_calc()` gains `design = c("between", "within")`
+  (`within` uses design effect `1 - icc`), and power mode now evaluates power
+  at `n / design effect` (it ignored the ICC before).
+- `mysterycall_nb_power()` and `mysterycall_adjusted_power()` return
+  `n_failed`, compute power over successful fits only, and warn when more than
+  5% of fits fail. The NB power print no longer says "Physicians/group".
+
 - `mysterycall_classify_ruca()` classifies secondary codes by their primary
   code (`floor()`), so 3.1 is now Urban (was Suburban) and 6.1 is Suburban
   (was Rural), matching codes 3 and 6. 99 ("not coded") and any primary code

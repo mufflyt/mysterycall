@@ -2,7 +2,7 @@
 % Please edit documentation in R/icc.R
 \name{mysterycall_icc_report}
 \alias{mysterycall_icc_report}
-\title{Inter-caller reliability report for STROBE item 22}
+\title{Caller-effect ICC report}
 \usage{
 mysterycall_icc_report(
   data,
@@ -32,18 +32,16 @@ Default \code{0.95}.}
 \value{
 A list of class \code{mysterycall_icc_report} containing:
 \describe{
-\item{\code{icc}}{Numeric. ICC point estimate (one-way random effects, single
-measures), clamped to \eqn{[0, 1]}.}
-\item{\code{kappa}}{Numeric. Cohen's kappa (numerically equal to ICC for
-binary outcomes in the one-way random-effects model; Fleiss 1971).
-Landis & Koch (1977) thresholds are used for the interpretation label.}
+\item{\code{icc}}{Numeric. Caller-effect ICC point estimate (one-way random
+effects, single measures), clamped to \eqn{[0, 1]}. Higher values mean
+more outcome variation attributable to callers.}
 \item{\code{ci}}{Numeric vector of length 2. Exact F-distribution CI for ICC.
 \code{c(NA, NA)} when within-caller variance is zero.}
 \item{\code{n_callers}}{Integer. Number of distinct callers.}
 \item{\code{n_calls}}{Integer. Total calls analysed (complete cases only).}
 \item{\code{n_per_caller}}{Named integer vector. Call counts per caller.}
 \item{\code{sentence}}{Character. Manuscript-ready one-sentence summary, e.g.
-\code{"Inter-caller reliability was ICC=0.82 (95\% CI: 0.71 to 0.91), indicating excellent agreement (kappa=0.82)."}}
+\code{"The caller-effect ICC was 0.04 (95\% CI: 0.00 to 0.21): 4.0\% of the variation in the outcome was attributable to which caller placed the call."}}
 \item{\code{table}}{data.frame. Per-caller call count, offers, and acceptance
 rate (\code{caller}, \code{n_calls}, \code{n_offered}, \code{accept_rate}).}
 \item{\code{group_results}}{Named list of \code{mysterycall_icc_report} objects (one
@@ -52,10 +50,12 @@ per level of \code{group_col}), or \code{NULL} when \code{group_col} is \code{NU
 }
 }
 \description{
-Computes a comprehensive inter-rater reliability report focused on the
-\strong{callers} in a mystery-caller study (not model random effects). Satisfies
-STROBE reporting item 22 by providing ICC, Cohen's kappa, confidence
-intervals, and a manuscript-ready sentence.
+Measures how much of the variation in a binary call outcome is attributable
+to \strong{which caller} placed the call (a caller effect, or caller bias). This
+is not inter-rater reliability: the callers do not rate the same calls, so
+the ICC is not an agreement statistic. A \strong{higher} value means \strong{more} of
+the outcome variance is explained by callers, which is undesirable in a
+mystery-caller study; a value near 0 means callers obtained similar results.
 }
 \details{
 The ICC is derived from a one-way random-effects ANOVA where caller is the
@@ -69,13 +69,8 @@ which simplifies to
 \deqn{\text{ICC} = \frac{MS_B - MS_W}{MS_B + (n_0 - 1)\,MS_W}}
 
 where \eqn{n_0 = (N - \sum n_i^2 / N) / (k - 1)} is the effective group
-size for unbalanced designs (Shrout & Fleiss, 1979).
-
-For a binary outcome, the intraclass kappa equals the ICC in the one-way
-random-effects model (Fleiss, 1971), so both statistics are reported from
-the same ANOVA decomposition. Confidence intervals use the exact
-F-distribution method (Shrout & Fleiss, 1979). Kappa is interpreted using
-Landis & Koch (1977) thresholds.
+size for unbalanced designs (Shrout & Fleiss, 1979). Confidence intervals
+use the exact F-distribution method (Shrout & Fleiss, 1979).
 }
 \examples{
 set.seed(42)
@@ -101,12 +96,6 @@ cat(rpt2$sentence, "\n")
 lapply(rpt2$group_results, function(x) x$sentence)
 }
 \references{
-Fleiss JL (1971). Measuring nominal scale agreement among many raters.
-\emph{Psychological Bulletin} 76(5):378-382. \doi{10.1037/h0031619}
-
-Landis JR, Koch GG (1977). The measurement of observer agreement for
-categorical data. \emph{Biometrics} 33(1):159-174. \doi{10.2307/2529310}
-
 Shrout PE, Fleiss JL (1979). Intraclass correlations: uses in assessing
 rater reliability. \emph{Psychological Bulletin} 86(2):420-428.
 \doi{10.1037/0033-2909.86.2.420}

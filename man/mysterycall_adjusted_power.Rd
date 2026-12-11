@@ -51,7 +51,8 @@ term). Default \code{7}.}
 A one-row \code{\link[tibble:tibble]{tibble::tibble()}}: \code{n_total}, \code{n_rural}, \code{n_urban},
 \code{power} (rural-effect rejection rate), \code{mean_log_effect}, \code{mean_se},
 \code{median_se}, \code{convergence_rate}, \code{state_icc}, \code{sigma_state}, \code{n_states},
-\code{n_subspecs}, \code{n_extra_covars}, \code{n_sim}. Pair with \code{\link[=mysterycall_find_mde]{mysterycall_find_mde()}}
+\code{n_subspecs}, \code{n_extra_covars}, \code{n_sim}, \code{n_failed} (fits that failed;
+power is over successful fits and a warning is issued above 5\%). Pair with \code{\link[=mysterycall_find_mde]{mysterycall_find_mde()}}
 to solve for a detectable effect, or call across an \code{n_total} grid for a
 power curve.
 }
@@ -66,8 +67,10 @@ negative-binomial GLMM for the wait outcome with a rural (exposure) fixed
 effect, a subspecialty fixed effect, a configurable number of nuisance
 adjustment covariates, and a \strong{state-level random intercept whose SD is
 derived from a target ICC} via
-\code{sigma = sqrt(ICC/(1 - ICC) * (trigamma(1/phi) + pi^2/3))} -- the same
-latent-scale decomposition \code{\link[=mysterycall_icc]{mysterycall_icc()}} uses. It
+\code{sigma = sqrt(ICC/(1 - ICC) * log(1 + 1/lambda + 1/phi))} -- the same
+log-link latent-scale decomposition \code{\link[=mysterycall_icc]{mysterycall_icc()}} uses (Nakagawa,
+Johnson & Schielzeth 2017), with \code{lambda} the design-weighted mean wait
+\code{(1 - rural_frac) * wait_urban + rural_frac * wait_rural}. It
 reports the power to detect the rural effect along with the mean estimated
 effect, its standard error, and the model convergence rate.
 }

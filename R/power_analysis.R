@@ -70,18 +70,31 @@ mysterycall_cochran_n <- function(N, margin_of_error = 0.05) {
 #'
 #' Computes the number of providers per insurance arm needed to detect a
 #' specified Incidence Rate Ratio (IRR) in a mystery caller study with a
-#' Poisson count outcome (e.g. business days until appointment). Each provider
-#' is called once per insurance arm.
+#' count outcome (e.g. business days until appointment).
 #'
-#' The sample-size formula is derived from the score test for comparing two
-#' independent Poisson rates \eqn{\lambda_0} (reference arm, e.g. BCBS) and
-#' \eqn{\lambda_1 = \text{IRR} \times \lambda_0} (treatment arm, e.g. Medicaid):
+#' The per-arm variance of a log mean count is \eqn{v_j = 1/\lambda_j +
+#' 1/\theta} for a negative binomial outcome with dispersion \eqn{\theta}
+#' (Poisson when \eqn{\theta = \infty}). With \eqn{\lambda_0} the reference
+#' arm (e.g. BCBS) and \eqn{\lambda_1 = \text{IRR} \times \lambda_0}:
 #'
-#' \deqn{n = \frac{(z_{\alpha/2} + z_\beta)^2 \left(\frac{1}{\lambda_0} + \frac{1}{\lambda_1}\right)}{(\log \text{IRR})^2}}
+#' \deqn{n = \frac{(z_{\alpha/2} + z_\beta)^2 (v_0 + v_1)\,\text{DE}}{(\log \text{IRR})^2}}
 #'
-#' This gives providers per arm. Total providers = `n * 2`. When each provider
-#' is called with both insurance types (`both_arms = TRUE`), only `n` providers
-#' are needed in total.
+#' The design effect DE depends on `design`:
+#' \describe{
+#'   \item{`"between"`}{Each provider is called under one insurance (unpaired)
+#'     and providers cluster in groups of `calls_per_cluster` with intraclass
+#'     correlation `icc`: \eqn{\text{DE} = 1 + (m - 1)\,\rho}, the
+#'     cluster-randomised inflation.}
+#'   \item{`"within"`}{Each provider is called under both insurances (paired).
+#'     `icc` is then the within-physician correlation \eqn{\rho} between a
+#'     provider's two log outcomes, and the paired contrast has variance
+#'     \eqn{v_0 + v_1 - 2\rho\sqrt{v_0 v_1}} (for equal variances
+#'     \eqn{2\sigma^2(1 - \rho)}), so
+#'     \eqn{\text{DE} = (v_0 + v_1 - 2\rho\sqrt{v_0 v_1}) / (v_0 + v_1) \le 1}:
+#'     clustering reduces the variance of the contrast.}
+#' }
+#'
+#' In the paired design `n_per_arm` is also the number of providers.
 #'
 #' @param irr Numeric. The minimum detectable incidence rate ratio. Must be
 #'   positive and not equal to 1.
@@ -90,14 +103,18 @@ mysterycall_cochran_n <- function(N, margin_of_error = 0.05) {
 #' @param alpha Numeric. Two-sided type I error rate. Default `0.05`.
 #' @param power Numeric. Desired statistical power (1 - beta). Default `0.80`.
 #' @param both_arms Logical. When `TRUE`, each provider is called with **both**
-#'   insurance types (paired design), halving the total providers needed.
-#'   Default `TRUE`.
-#' @param icc Numeric in [0, 1). Intra-cluster correlation if providers are
-#'   clustered (e.g. same practice). Applied as a design-effect inflation:
-#'   `n * (1 + (m - 1) * icc)` where `m` is `calls_per_cluster`. Default `0`
-#'   (no clustering adjustment).
+#'   insurance types (paired design, `design = "within"`). Default `TRUE`.
+#' @param icc Numeric in [0, 1). For `design = "between"`, the intraclass
+#'   correlation of providers within a cluster (e.g. same practice). For
+#'   `design = "within"`, the within-physician correlation between the two
+#'   insurance arms. Default `0`.
 #' @param calls_per_cluster Integer. Average calls per cluster, used only when
-#'   `icc > 0`. Default `2L`.
+#'   `design = "between"` and `icc > 0`. Default `2L`.
+#' @param theta Numeric. Negative binomial dispersion (`size`). Default `Inf`
+#'   (Poisson), which warns because wait times are usually overdispersed.
+#' @param design `"between"` or `"within"`. Default `NULL` takes `"within"`
+#'   when `both_arms = TRUE` and `"between"` otherwise; a value that
+#'   contradicts `both_arms` is an error.
 #'
 #' @return A named list with elements:
 #' \describe{
@@ -108,7 +125,8 @@ mysterycall_cochran_n <- function(N, margin_of_error = 0.05) {
 #'   \item{`irr`, `lambda_ref`, `lambda_trt`}{Input parameters plus derived
 #'     treatment-arm mean.}
 #'   \item{`alpha`, `power`}{Input parameters.}
-#'   \item{`design_effect`}{Inflation factor when `icc > 0`.}
+#'   \item{`design_effect`}{Design effect applied (see Details).}
+#'   \item{`theta`, `design`}{Input dispersion and resolved design.}
 #' }
 #'
 #' @family power analysis
@@ -130,7 +148,9 @@ mysterycall_poisson_power <- function(irr,
                                        power             = 0.80,
                                        both_arms         = TRUE,
                                        icc               = 0,
-                                       calls_per_cluster = 2L) {
+                                       calls_per_cluster = 2L,
+                                       theta             = Inf,
+                                       design            = NULL) {
 
   if (!is.numeric(irr) || length(irr) != 1L || irr <= 0 || irr == 1) {
     stop("`irr` must be a single positive number not equal to 1.", call. = FALSE)
@@ -148,21 +168,45 @@ mysterycall_poisson_power <- function(irr,
     stop("`icc` must be a single number in [0, 1).", call. = FALSE)
   }
 
+  if (!is.numeric(theta) || length(theta) != 1L || is.na(theta) || theta <= 0) {
+    stop("`theta` must be a single positive number (Inf for Poisson).", call. = FALSE)
+  }
+  if (!isTRUE(both_arms) && !isFALSE(both_arms)) {
+    stop("`both_arms` must be TRUE or FALSE.", call. = FALSE)
+  }
+  implied <- if (both_arms) "within" else "between"
+  design  <- if (is.null(design)) implied else match.arg(design, c("between", "within"))
+  if (design != implied) {
+    stop(sprintf(
+      "`design = \"%s\"` contradicts `both_arms = %s`; a paired design is \"within\".",
+      design, both_arms
+    ), call. = FALSE)
+  }
+  if (is.infinite(theta)) {
+    warning(
+      "theta = Inf assumes Poisson variance; wait times are usually overdispersed, ",
+      "so supply a negative binomial theta.", call. = FALSE
+    )
+  }
+
   lambda_trt <- irr * lambda_ref
 
   z_alpha <- stats::qnorm(1 - alpha / 2)
   z_beta  <- stats::qnorm(power)
 
-  # Score-test formula for two Poisson rates
-  n_per_arm_raw <- ((z_alpha + z_beta)^2 * (1 / lambda_ref + 1 / lambda_trt)) /
-                    (log(irr))^2
+  # Wald variance of log(mean) per arm: 1/lambda + 1/theta (NB; Poisson at Inf)
+  v_ref <- 1 / lambda_ref + 1 / theta
+  v_trt <- 1 / lambda_trt + 1 / theta
 
-  # Design effect for clustering
-  design_effect <- 1
-  if (icc > 0) {
-    design_effect <- 1 + (calls_per_cluster - 1) * icc
-    n_per_arm_raw <- n_per_arm_raw * design_effect
+  design_effect <- if (design == "between") {
+    1 + (calls_per_cluster - 1) * icc
+  } else {
+    # paired contrast: Var(d) = v_ref + v_trt - 2 rho sqrt(v_ref v_trt)
+    (v_ref + v_trt - 2 * icc * sqrt(v_ref * v_trt)) / (v_ref + v_trt)
   }
+
+  n_per_arm_raw <- ((z_alpha + z_beta)^2 * (v_ref + v_trt) * design_effect) /
+                    (log(irr))^2
 
   n_per_arm <- ceiling(n_per_arm_raw)
 
@@ -190,7 +234,9 @@ mysterycall_poisson_power <- function(irr,
     lambda_trt     = lambda_trt,
     alpha          = alpha,
     power          = power,
-    design_effect  = design_effect
+    design_effect  = design_effect,
+    theta          = theta,
+    design         = design
   )
 }
 
@@ -210,6 +256,8 @@ mysterycall_poisson_power <- function(irr,
 #' @param power Numeric. Desired statistical power. Default `0.80`.
 #' @param both_arms Logical. If `TRUE` (default), each arm receives `n`
 #'   patients; the total study size is `2n`.
+#' @param theta Numeric. Negative binomial dispersion passed to
+#'   [mysterycall_poisson_power()]. Default `Inf` (Poisson, with a warning).
 #'
 #' @return A `ggplot` object. The x-axis is IRR, the y-axis is
 #'   required sample size per arm, and a vertical dashed line marks
@@ -224,7 +272,8 @@ mysterycall_equation_figure <- function(lambda0   = 14,
                                          irr_seq   = seq(1.10, 2.0, by = 0.05),
                                          alpha     = 0.05,
                                          power     = 0.80,
-                                         both_arms = TRUE) {
+                                         both_arms = TRUE,
+                                         theta     = Inf) {
   if (!requireNamespace("ggplot2", quietly = TRUE)) {
     stop(
       "This function requires the ggplot2 package.\n",
@@ -236,11 +285,18 @@ mysterycall_equation_figure <- function(lambda0   = 14,
     stop("`irr_seq` must be a numeric vector with at least 2 values.", call. = FALSE)
   }
   irr_seq <- irr_seq[irr_seq > 0 & irr_seq != 1]
+  if (is.numeric(theta) && length(theta) == 1L && is.infinite(theta)) {
+    warning(
+      "theta = Inf assumes Poisson variance; wait times are usually overdispersed, ",
+      "so supply a negative binomial theta.", call. = FALSE
+    )
+  }
 
   ns <- vapply(irr_seq, function(irr) {
     tryCatch(
-      mysterycall_poisson_power(irr, lambda0, alpha = alpha,
-                                power = power, both_arms = both_arms)$n_per_arm,
+      suppressWarnings(mysterycall_poisson_power(
+        irr, lambda0, alpha = alpha, power = power,
+        both_arms = both_arms, theta = theta))$n_per_arm,
       error = function(e) NA_real_
     )
   }, numeric(1L))
@@ -279,18 +335,24 @@ mysterycall_equation_figure <- function(lambda0   = 14,
 #' \deqn{n_{\text{simple}} = \frac{(z_{\alpha/2} + z_{\beta})^2
 #'   [p_1(1-p_1) + p_2(1-p_2)]}{(p_1 - p_2)^2}}
 #'
-#' The clustering adjustment uses the variance inflation factor:
+#' The clustering adjustment is a design effect (DE) chosen by \code{design}:
 #'
-#' \deqn{\text{VIF} = 1 + (m - 1)\,\rho}
+#' \describe{
+#'   \item{\code{"between"}}{Each physician is called under one insurance and
+#'     receives \eqn{m} calls with intraclass correlation \eqn{\rho}:
+#'     \eqn{\text{DE} = 1 + (m - 1)\,\rho} (the cluster-randomised variance
+#'     inflation factor, Donner & Klar 2000).}
+#'   \item{\code{"within"}}{Each physician is called under both insurances
+#'     (paired). The paired contrast has variance
+#'     \eqn{\text{Var}(d) = 2\sigma^2(1 - \rho)}, so \eqn{\text{DE} = 1 - \rho}:
+#'     clustering reduces the required \eqn{n}. \code{m} is ignored.}
+#' }
 #'
-#' where \eqn{m} is the average cluster size (calls per physician) and
-#' \eqn{\rho} is the intraclass correlation (ICC). The adjusted sample size is:
+#' The adjusted sample size is
+#' \eqn{n_{\text{adjusted}} = \lceil n_{\text{simple}} \times \text{DE} \rceil}.
 #'
-#' \deqn{n_{\text{adjusted}} = \lceil n_{\text{simple}} \times \text{VIF} \rceil}
-#'
-#' When \code{n} is supplied instead of leaving it \code{NULL}, the function
-#' back-calculates the achieved power at that \code{n} (treated as
-#' \eqn{n_{\text{simple}}}, before clustering).
+#' When \code{n} is supplied, it is the actual sample size per group, and
+#' power is computed at the effective size \eqn{n / \text{DE}}.
 #'
 #' @param p1 Numeric. Baseline acceptance probability for the reference group
 #'   (e.g. commercial insurance). Must be in (0, 1). Default \code{0.70}.
@@ -299,8 +361,8 @@ mysterycall_equation_figure <- function(lambda0   = 14,
 #'   \code{p1}. If \code{NULL}, power is back-calculated from \code{n};
 #'   \code{n} must then be provided. Either \code{p2} or \code{n} must be
 #'   non-\code{NULL}.
-#' @param n Integer or \code{NULL}. Known simple (unclustered) sample size per
-#'   group. If \code{NULL}, \eqn{n} is solved from \code{p1}, \code{p2},
+#' @param n Integer or \code{NULL}. Actual sample size per group (before the
+#'   design effect); power is computed at \code{n / DE}. If \code{NULL}, \eqn{n} is solved from \code{p1}, \code{p2},
 #'   \code{alpha}, and \code{power}. Either \code{p2} or \code{n} must be
 #'   non-\code{NULL}.
 #' @param icc Numeric. Intraclass correlation coefficient capturing
@@ -309,6 +371,7 @@ mysterycall_equation_figure <- function(lambda0   = 14,
 #'   (cluster size). Must be \eqn{\geq 1}. Default \code{4}.
 #' @param alpha Numeric. Two-sided significance level. Must be in (0, 1).
 #'   Default \code{0.05}.
+#' @param design \code{"between"} (default) or \code{"within"}; see Details.
 #' @param power Numeric. Desired statistical power (1 - beta) when solving for
 #'   \code{n}. Must be in (0, 1). Default \code{0.80}. Ignored when \code{n}
 #'   is supplied; achieved power is returned in that case.
@@ -316,17 +379,19 @@ mysterycall_equation_figure <- function(lambda0   = 14,
 #' @return A named list with elements:
 #' \describe{
 #'   \item{\code{n_simple}}{Unadjusted sample size per group from the
-#'     two-proportion \eqn{z}-test (integer).}
-#'   \item{\code{n_adjusted}}{Clustering-adjusted sample size per group,
-#'     \eqn{\lceil n_{\text{simple}} \times \text{VIF} \rceil} (integer).}
-#'   \item{\code{vif}}{Variance inflation factor \eqn{1 + (m - 1)\,\rho}.}
+#'     two-proportion \eqn{z}-test, or \code{floor(n / DE)} when \code{n} is
+#'     supplied (integer).}
+#'   \item{\code{n_adjusted}}{Design-adjusted sample size per group,
+#'     \eqn{\lceil n_{\text{simple}} \times \text{DE} \rceil}, or \code{n}
+#'     when supplied (integer).}
+#'   \item{\code{vif}}{Design effect DE (see Details).}
+#'   \item{\code{design}}{The design used.}
 #'   \item{\code{p1}}{Input baseline acceptance probability.}
 #'   \item{\code{p2}}{Input comparison acceptance probability (or \code{NULL}).}
 #'   \item{\code{alpha}}{Input significance level.}
-#'   \item{\code{power}}{Achieved power at the returned \code{n_simple}. When
-#'     solving for \code{n}, this reflects the power at the ceiling-rounded
-#'     \code{n_simple} and will be \eqn{\geq} the requested power. When
-#'     \code{n} is supplied directly, this is the back-calculated power.}
+#'   \item{\code{power}}{Achieved power. When solving for \code{n}, the power
+#'     at the ceiling-rounded \code{n_simple} (\eqn{\geq} the requested
+#'     power). When \code{n} is supplied, the power at \code{n / DE}.}
 #'   \item{\code{icc}}{Input intraclass correlation.}
 #'   \item{\code{m}}{Input average cluster size.}
 #'   \item{\code{message}}{A character string suitable for a manuscript methods
@@ -358,7 +423,9 @@ mysterycall_power_calc <- function(p1    = 0.70,
                                    icc   = 0.05,
                                    m     = 4,
                                    alpha = 0.05,
-                                   power = 0.80) {
+                                   power = 0.80,
+                                   design = c("between", "within")) {
+  design <- match.arg(design)
 
   # ---- input validation -------------------------------------------------------
   if (!is.numeric(p1) || length(p1) != 1L || p1 <= 0 || p1 >= 1) {
@@ -400,7 +467,8 @@ mysterycall_power_calc <- function(p1    = 0.70,
   }
 
   # ---- core computation -------------------------------------------------------
-  vif        <- 1 + (m - 1) * icc
+  # within: Var(paired diff) = 2 sigma^2 (1 - rho)
+  vif        <- if (design == "between") 1 + (m - 1) * icc else 1 - icc
   z_a2       <- stats::qnorm(1 - alpha / 2)
   pooled_var <- p1 * (1 - p1) + p2 * (1 - p2)
   delta_sq   <- (p1 - p2)^2
@@ -415,11 +483,11 @@ mysterycall_power_calc <- function(p1    = 0.70,
       sqrt(n_simple * delta_sq / pooled_var) - z_a2
     )
   } else {
-    # Mode 2: back-calculate power for the provided n (treated as n_simple) --
-    n_simple <- as.integer(ceiling(n))
-    n_adj    <- ceiling(n_simple * vif)
+    # Mode 2: power for the actual n, at the effective size n / DE ----------
+    n_adj    <- as.integer(ceiling(n))
+    n_simple <- floor(n_adj / vif)
     achieved_power <- stats::pnorm(
-      sqrt(n_simple * delta_sq / pooled_var) - z_a2
+      sqrt((n_adj / vif) * delta_sq / pooled_var) - z_a2
     )
   }
 
@@ -428,18 +496,21 @@ mysterycall_power_calc <- function(p1    = 0.70,
     paste0(
       "Assuming an acceptance probability of %.0f%% in the reference group and ",
       "%.0f%% in the comparison group, with an intraclass correlation of %.3f ",
-      "and an average of %.1f calls per physician (VIF = %.3f), ",
+      "and %s (design effect = %.3f), ",
       "%d participants per group are required before clustering adjustment and ",
       "%d per group after adjustment, yielding %.1f%% power at a ",
       "two-sided alpha of %.3f (Donner & Klar 2000)."
     ),
-    p1 * 100, p2 * 100, icc, m, vif,
+    p1 * 100, p2 * 100, icc,
+    if (design == "between") sprintf("an average of %.1f calls per physician", m)
+    else "a paired within-physician design",
+    vif,
     as.integer(n_simple), as.integer(n_adj),
     achieved_power * 100, alpha
   )
 
   message(sprintf(
-    "mysterycall_power_calc: n_simple=%d, n_adjusted=%d, VIF=%.3f, power=%.1f%%",
+    "mysterycall_power_calc: n_simple=%d, n_adjusted=%d, DE=%.3f, power=%.1f%%",
     as.integer(n_simple), as.integer(n_adj), vif, achieved_power * 100
   ))
 
@@ -447,6 +518,7 @@ mysterycall_power_calc <- function(p1    = 0.70,
     n_simple   = as.integer(n_simple),
     n_adjusted = as.integer(n_adj),
     vif        = vif,
+    design     = design,
     p1         = p1,
     p2         = p2,
     alpha      = alpha,
