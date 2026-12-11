@@ -15,6 +15,7 @@ mysterycall_flag_exclusion_discrepancy(
   output_dir = NULL,
   filename = "discrepancy_rows.csv",
   arm_col = NULL,
+  offered_col = NULL,
   medicaid_label = "Medicaid",
   medicaid_reason_pattern = "medicaid"
 )
@@ -47,6 +48,10 @@ Default \code{"discrepancy_rows.csv"}.}
 \item{arm_col}{Character scalar or \code{NULL}. Insurance-arm column; enables
 check 3. Default \code{NULL}.}
 
+\item{offered_col}{Optional character scalar. Column recording whether an
+appointment was offered (yes/no). When given, rule 2 flags offered
+appointments with no wait time. Default \code{NULL} (rule 2 off).}
+
 \item{medicaid_label}{Value of \code{arm_col} that marks the Medicaid arm.}
 
 \item{medicaid_reason_pattern}{Regular expression (case-insensitive) that
@@ -66,8 +71,9 @@ denominator if left in:
 \enumerate{
 \item an exclusion reason (anything other than \code{contact_value}) on a call
 that has a wait time, i.e. an appointment was obtained;
-\item \code{contact_value} ("Able to contact") on a call with no wait time, i.e.
-no appointment and no reason for its absence;
+\item an appointment recorded as offered (in \code{offered_col}) with no wait
+time; checked only when \code{offered_col} is given, because a reached office
+that offers no appointment is a valid outcome, not a contradiction;
 \item a Medicaid-specific reason (matching \code{medicaid_reason_pattern}) on a
 call in a non-Medicaid arm, when \code{arm_col} is given.
 }
