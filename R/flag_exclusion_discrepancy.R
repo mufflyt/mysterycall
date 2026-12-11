@@ -5,8 +5,9 @@
 #' denominator if left in:
 #' 1. an exclusion reason (anything other than `contact_value`) on a call
 #'    that has a wait time, i.e. an appointment was obtained;
-#' 2. `contact_value` ("Able to contact") on a call with no wait time, i.e.
-#'    no appointment and no reason for its absence;
+#' 2. an appointment recorded as offered (in `offered_col`) with no wait
+#'    time; checked only when `offered_col` is given, because a reached office
+#'    that offers no appointment is a valid outcome, not a contradiction;
 #' 3. a Medicaid-specific reason (matching `medicaid_reason_pattern`) on a
 #'    call in a non-Medicaid arm, when `arm_col` is given.
 #'
@@ -28,6 +29,9 @@
 #'   Default `"discrepancy_rows.csv"`.
 #' @param arm_col Character scalar or `NULL`. Insurance-arm column; enables
 #'   check 3. Default `NULL`.
+#' @param offered_col Optional character scalar. Column recording whether an
+#'   appointment was offered (yes/no). When given, rule 2 flags offered
+#'   appointments with no wait time. Default `NULL` (rule 2 off).
 #' @param medicaid_label Value of `arm_col` that marks the Medicaid arm.
 #' @param medicaid_reason_pattern Regular expression (case-insensitive) that
 #'   identifies a Medicaid-specific exclusion reason. Default `"medicaid"`.
@@ -79,6 +83,7 @@ mysterycall_flag_exclusion_discrepancy <- function(
     output_dir     = NULL,
     filename       = "discrepancy_rows.csv",
     arm_col        = NULL,
+    offered_col    = NULL,
     medicaid_label = "Medicaid",
     medicaid_reason_pattern = "medicaid") {
 
@@ -90,10 +95,12 @@ mysterycall_flag_exclusion_discrepancy <- function(
   checkmate::assert_number(min_days)
   checkmate::assert_string(arm_col, null.ok = TRUE)
   if (!is.null(arm_col)) checkmate::assert_names(names(data), must.include = arm_col)
+  checkmate::assert_string(offered_col, null.ok = TRUE)
+  if (!is.null(offered_col)) checkmate::assert_names(names(data), must.include = offered_col)
 
   found <- .mc_exclusion_contradictions(data, days_col, exclusion_col, contact_value,
                                         min_days, arm_col, medicaid_label,
-                                        medicaid_reason_pattern)
+                                        medicaid_reason_pattern, offered_col)
   result <- tibble::as_tibble(data[found$row, , drop = FALSE])
   result$rule <- found$rule
 

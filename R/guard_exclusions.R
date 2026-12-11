@@ -5,13 +5,20 @@
                                          contact_value = "Able to contact",
                                          min_days = 0, arm_col = NULL,
                                          medicaid_label = "Medicaid",
-                                         medicaid_reason_pattern = "medicaid") {
+                                         medicaid_reason_pattern = "medicaid",
+                                         offered_col = NULL) {
   reason <- trimws(as.character(data[[exclusion_col]]))
   has_reason <- !is.na(reason) & nzchar(reason)
   wait <- suppressWarnings(as.numeric(data[[days_col]]))
   has_appt <- !is.na(wait) & wait >= min_days
   r1 <- which(has_appt & has_reason & reason != contact_value)
-  r2 <- which(has_reason & reason == contact_value & is.na(wait))
+  # Reached but not offered an appointment is a valid outcome, not a
+  # contradiction; only an appointment recorded as offered with no wait is.
+  r2 <- integer(0)
+  if (!is.null(offered_col) && offered_col %in% names(data)) {
+    off <- tolower(trimws(as.character(data[[offered_col]])))
+    r2 <- which(off %in% c("yes", "true", "1", "y") & is.na(wait))
+  }
   r3 <- integer(0)
   if (!is.null(arm_col) && arm_col %in% names(data)) {
     arm <- as.character(data[[arm_col]])
@@ -20,7 +27,7 @@
   }
   rbind(
     data.frame(row = r1, rule = rep("exclusion reason but appointment obtained", length(r1))),
-    data.frame(row = r2, rule = rep("contact recorded but no appointment and no reason", length(r2))),
+    data.frame(row = r2, rule = rep("appointment offered but no wait recorded", length(r2))),
     data.frame(row = r3, rule = rep("Medicaid reason on a non-Medicaid call", length(r3))),
     stringsAsFactors = FALSE)
 }

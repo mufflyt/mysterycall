@@ -204,10 +204,10 @@ test_that("optional columns skipped gracefully when set to NULL", {
 # ---------------------------------------------------------------------------
 # 15. fill_cols that exist in data are forward-filled
 # ---------------------------------------------------------------------------
-test_that("fill_cols propagates last non-NA value forward", {
-  # academic_affiliation has NA in row 2; fill should carry 'University' down.
-  # After cleaning: column renamed to 'Academic affiliation' and value recoded
-  # to 'Academic Practice'.
+test_that("fill_cols never copies a value from a different physician", {
+  # academic_affiliation is NA for the second physician. Filling it from the
+  # first physician's row would invent an attribute, so it must stay NA.
+  # Filling within one physician is covered in test-adversarial-guards-07.
   raw <- data.frame(
     phone    = c("303-111-0001", "303-111-0002"),
     academic_affiliation = c("University", NA_character_),
@@ -227,7 +227,7 @@ test_that("fill_cols propagates last non-NA value forward", {
       fill_cols      = "academic_affiliation"
     )
   )
-  # Row 2 should have been forward-filled to "University", then recoded
   acad <- as.character(result[["Academic affiliation"]])
-  expect_equal(acad[2L], "Academic Practice")
+  expect_equal(acad[1L], "Academic Practice")
+  expect_true(is.na(acad[2L]))
 })
