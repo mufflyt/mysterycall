@@ -40,12 +40,13 @@ test_that("icc element is numeric and bounded in [0, 1]", {
   expect_lte(rpt$icc, 1)
 })
 
-# ── 3. kappa is numeric ────────────────────────────────────────────────────────
+# ── 3. no kappa copy: the ICC is a caller effect, not agreement ──────────────
 
-test_that("kappa element is numeric", {
+test_that("report has no kappa and no agreement labels", {
   rpt <- mysterycall_icc_report(make_icc_df())
-  expect_true(is.numeric(rpt$kappa))
-  expect_length(rpt$kappa, 1L)
+  expect_null(rpt$kappa)
+  expect_no_match(rpt$sentence, "kappa|agreement|reliability")
+  expect_match(rpt$sentence, "caller-effect ICC", fixed = TRUE)
 })
 
 # ── 4. n_callers matches number of unique callers ─────────────────────────────
@@ -143,9 +144,9 @@ test_that("warning issued when outcome contains values outside {0, 1}", {
   )
 })
 
-# ── 12. With 2 callers kappa is finite ───────────────────────────────────────
+# ── 12. With 2 callers the ICC is finite ───────────────────────────────────────
 
-test_that("kappa is finite with exactly 2 callers", {
+test_that("ICC is finite with exactly 2 callers", {
   set.seed(99L)
   df <- data.frame(
     caller_id = rep(c("P", "Q"), each = 30L),
@@ -153,7 +154,7 @@ test_that("kappa is finite with exactly 2 callers", {
     stringsAsFactors = FALSE
   )
   rpt <- mysterycall_icc_report(df)
-  expect_true(is.finite(rpt$kappa))
+  expect_true(is.finite(rpt$icc))
 })
 
 # ── 13. Works with group_col provided ────────────────────────────────────────

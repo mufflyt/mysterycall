@@ -21,11 +21,11 @@ test_that("ICC -> sigma mapping is correct", {
     wait_urban = 20, wait_rural = 20, phi = 1.7,
     state_icc = 0.10, n_sim = 3, seed = 2
   )
-  # Inverts the same latent-scale decomposition as mysterycall_icc(): for the NB
-  # model the level-1 variance is trigamma(1/phi) + pi^2/3, not 1/phi.
+  # Inverts the same log-link decomposition as mysterycall_icc() (Nakagawa et
+  # al. 2017): level-1 variance log(1 + 1/lambda + 1/phi), lambda = mean wait.
   expect_equal(
     res$sigma_state,
-    sqrt(0.10 / 0.90 * (psigamma(1 / 1.7, deriv = 1L) + pi^2 / 3)),
+    sqrt(0.10 / 0.90 * log(1 + 1 / 20 + 1 / 1.7)),
     tolerance = 1e-9
   )
 })

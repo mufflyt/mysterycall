@@ -9,7 +9,8 @@ mysterycall_equation_figure(
   irr_seq = seq(1.1, 2, by = 0.05),
   alpha = 0.05,
   power = 0.8,
-  both_arms = TRUE
+  both_arms = TRUE,
+  theta = Inf
 )
 }
 \arguments{
@@ -25,6 +26,9 @@ mysterycall_equation_figure(
 
 \item{both_arms}{Logical. If \code{TRUE} (default), each arm receives \code{n}
 patients; the total study size is \verb{2n}.}
+
+\item{theta}{Numeric. Negative binomial dispersion passed to
+\code{\link[=mysterycall_poisson_power]{mysterycall_poisson_power()}}. Default \code{Inf} (Poisson, with a warning).}
 }
 \value{
 A \code{ggplot} object. The x-axis is IRR, the y-axis is

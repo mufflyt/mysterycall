@@ -25,13 +25,15 @@
 #'
 #' @return A list of class `mysterycall_nb_power` with elements:
 #' \describe{
-#'   \item{`power`}{Numeric. Estimated power (proportion of simulations with p < alpha).}
-#'   \item{`n_physicians`}{Integer. Physicians per group.}
-#'   \item{`total_n`}{Integer. Total observations (2 x n_physicians x calls_per_physician).}
+#'   \item{`power`}{Numeric. Estimated power (proportion of successful fits with p < alpha).}
+#'   \item{`n_physicians`}{Integer. Physicians, each called under both insurances.}
+#'   \item{`total_n`}{Integer. Total calls (n_physicians x calls_per_physician).}
 #'   \item{`irr`}{Numeric. Target IRR.}
 #'   \item{`theta`}{Numeric. Dispersion parameter used.}
 #'   \item{`alpha`}{Numeric. Type I error rate used.}
 #'   \item{`n_sim`}{Integer. Number of simulations run.}
+#'   \item{`n_failed`}{Integer. Simulations whose glmmTMB fit failed or gave
+#'     no p-value. They are excluded; a warning is issued above 5%.}
 #'   \item{`ci`}{Numeric vector length 2. 95% Wilson CI around the power estimate.}
 #' }
 #'
@@ -87,6 +89,7 @@ mysterycall_nb_power <- function(n_physicians,
   log_baseline  <- log(baseline_mean)
   log_irr       <- log(irr)
   sig_count     <- 0L
+  n_ok          <- 0L
   n_total_calls <- n_physicians * calls_per_physician
 
   # PAIRED design: the same physicians are called under BOTH insurances. Each
@@ -129,19 +132,30 @@ mysterycall_nb_power <- function(n_physicians,
         coefs["instrt", "Pr(>|z|)"]
       }, error = function(e) NA_real_)
 
-      if (!is.na(p_val) && p_val < alpha) {
-        sig_count <- sig_count + 1L
+      if (!is.na(p_val)) {
+        n_ok <- n_ok + 1L
+        if (p_val < alpha) sig_count <- sig_count + 1L
       }
     }
   }
 
-  power_est <- sig_count / n_sim
+  # Failed fits are excluded, not counted as non-significant (which biases
+  # power down); power is over successful fits only.
+  n_failed <- n_sim - n_ok
+  if (n_failed > 0.05 * n_sim) {
+    warning(sprintf(
+      "%d of %d glmmTMB fits failed (%.1f%%); power is computed over the %d successful fits.",
+      n_failed, n_sim, 100 * n_failed / n_sim, n_ok
+    ), call. = FALSE)
+  }
+  power_est <- if (n_ok > 0L) sig_count / n_ok else NA_real_
 
   z95    <- stats::qnorm(0.975)
-  denom  <- n_sim + z95^2
+  denom  <- n_ok + z95^2
   centre <- (sig_count + z95^2 / 2) / denom
-  half   <- z95 * sqrt(sig_count * (n_sim - sig_count) / n_sim + z95^2 / 4) / denom
-  ci     <- pmax(0, pmin(1, c(centre - half, centre + half)))
+  half   <- z95 * sqrt(sig_count * (n_ok - sig_count) / max(n_ok, 1L) + z95^2 / 4) / denom
+  ci     <- if (n_ok > 0L) pmax(0, pmin(1, c(centre - half, centre + half)))
+            else c(NA_real_, NA_real_)
 
   structure(
     list(
@@ -152,6 +166,7 @@ mysterycall_nb_power <- function(n_physicians,
       theta        = theta,
       alpha        = alpha,
       n_sim        = n_sim,
+      n_failed     = n_failed,
       ci           = ci
     ),
     class = "mysterycall_nb_power"
@@ -167,12 +182,13 @@ mysterycall_nb_power <- function(n_physicians,
 #' @export
 print.mysterycall_nb_power <- function(x, ...) {
   cat(sprintf(
-    "NB Power Analysis\n  Physicians/group: %d  Total N: %d  Target IRR: %.2f  theta: %.2f\n",
+    "NB Power Analysis (paired, within-physician)\n  Physicians: %d  Total calls: %d  Target IRR: %.2f  theta: %.2f\n",
     x$n_physicians, x$total_n, x$irr, x$theta
   ))
   cat(sprintf(
-    "  Estimated power: %.1f%%  (95%% CI: %.1f%% to %.1f%%)  [%d simulations, alpha=%.3f]\n",
-    x$power * 100, x$ci[1] * 100, x$ci[2] * 100, x$n_sim, x$alpha
+    "  Estimated power: %.1f%%  (95%% CI: %.1f%% to %.1f%%)  [%d simulations, %d failed, alpha=%.3f]\n",
+    x$power * 100, x$ci[1] * 100, x$ci[2] * 100, x$n_sim,
+    if (is.null(x$n_failed)) 0L else x$n_failed, x$alpha
   ))
   invisible(x)
 }

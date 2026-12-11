@@ -158,7 +158,7 @@ test_that("mysterycall_icc_report: happy path returns mysterycall_icc_report obj
   result <- suppressMessages(mysterycall_icc_report(df))
   expect_s3_class(result, "mysterycall_icc_report")
   expect_true("icc" %in% names(result))
-  expect_true("kappa" %in% names(result))
+  expect_false("kappa" %in% names(result))
   expect_true("ci" %in% names(result))
   expect_true("n_callers" %in% names(result))
   expect_true("sentence" %in% names(result))
@@ -218,6 +218,5 @@ test_that("print.mysterycall_icc_report: outputs STROBE header and summary", {
     stringsAsFactors = FALSE
   )
   result <- suppressMessages(mysterycall_icc_report(df))
-  expect_output(suppressMessages(print(result)), "Inter-Rater")
-  expect_output(suppressMessages(print(result)), "STROBE")
+  expect_output(suppressMessages(print(result)), "Caller-Effect ICC")
 })

@@ -233,14 +233,20 @@ $$
 $$
 
 where $m$ is the average calls per cluster (office) and $\rho$ is the
-intra-class correlation (ICC).
+intra-class correlation (ICC). This inflation applies to an unpaired
+(`both_arms = FALSE`, `design = "between"`) design. In the paired design
+(`both_arms = TRUE`) `icc` is the within-physician correlation, and it
+shrinks the variance of the paired contrast (`design = "within"`).
 
 ```{r icc, echo=TRUE, eval=TRUE, purl=FALSE}
 # No clustering vs. ICC = 0.10 (moderate) with 3 calls per office on average
-pw_no_icc  <- mysterycall_poisson_power(irr = 1.40, lambda_ref = 14)
+pw_no_icc  <- mysterycall_poisson_power(irr = 1.40, lambda_ref = 14,
+                                         both_arms = FALSE)
 pw_icc_010 <- mysterycall_poisson_power(irr = 1.40, lambda_ref = 14,
+                                         both_arms = FALSE,
                                          icc = 0.10, calls_per_cluster = 3)
 pw_icc_020 <- mysterycall_poisson_power(irr = 1.40, lambda_ref = 14,
+                                         both_arms = FALSE,
                                          icc = 0.20, calls_per_cluster = 3)
 
 icc_tbl <- data.frame(

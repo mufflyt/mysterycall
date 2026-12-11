@@ -10,8 +10,10 @@
 #' effect, a subspecialty fixed effect, a configurable number of nuisance
 #' adjustment covariates, and a **state-level random intercept whose SD is
 #' derived from a target ICC** via
-#' `sigma = sqrt(ICC/(1 - ICC) * (trigamma(1/phi) + pi^2/3))` -- the same
-#' latent-scale decomposition [mysterycall_icc()] uses. It
+#' `sigma = sqrt(ICC/(1 - ICC) * log(1 + 1/lambda + 1/phi))` -- the same
+#' log-link latent-scale decomposition [mysterycall_icc()] uses (Nakagawa,
+#' Johnson & Schielzeth 2017), with `lambda` the design-weighted mean wait
+#' `(1 - rural_frac) * wait_urban + rural_frac * wait_rural`. It
 #' reports the power to detect the rural effect along with the mean estimated
 #' effect, its standard error, and the model convergence rate.
 #'
@@ -37,7 +39,8 @@
 #' @return A one-row [tibble::tibble()]: `n_total`, `n_rural`, `n_urban`,
 #'   `power` (rural-effect rejection rate), `mean_log_effect`, `mean_se`,
 #'   `median_se`, `convergence_rate`, `state_icc`, `sigma_state`, `n_states`,
-#'   `n_subspecs`, `n_extra_covars`, `n_sim`. Pair with [mysterycall_find_mde()]
+#'   `n_subspecs`, `n_extra_covars`, `n_sim`, `n_failed` (fits that failed;
+#'   power is over successful fits and a warning is issued above 5%). Pair with [mysterycall_find_mde()]
 #'   to solve for a detectable effect, or call across an `n_total` grid for a
 #'   power curve.
 #'
@@ -81,8 +84,11 @@ mysterycall_adjusted_power <- function(n_total, rural_frac,
   # ICC -> state random-intercept SD on the log scale. Invert the *same*
   # latent-scale decomposition mysterycall_icc() uses, so a run requested at
   # state_icc simulates data whose measured ICC matches: for the NB model the
-  # level-1 (residual) variance is trigamma(1 / phi) + pi^2 / 3, not 1 / phi.
-  resid_var   <- .mysterycall_latent_dist_var(is_nb = TRUE, theta = phi)
+  # level-1 variance is log(1 + 1/lambda + 1/phi) on the log-link scale.
+  # shortcut: lambda ignores covariate and random-effect inflation of the mean;
+  # use the simulated mean if a closer ICC match is ever needed.
+  lambda_bar  <- (1 - rural_frac) * wait_urban + rural_frac * wait_rural
+  resid_var   <- .mysterycall_latent_dist_var("nbinom", lambda_bar, phi)
   sigma_state <- sqrt(state_icc / (1 - state_icc) * resid_var)
 
   # Fixed design across replicates: power reflects outcome variability, not
@@ -136,6 +142,14 @@ mysterycall_adjusted_power <- function(n_total, rural_frac,
   }
 
   flat <- do.call(rbind, lapply(seq_len(n_sim), function(i) one_rep()))
+  # Power over successful fits only, with failures reported, not silently dropped.
+  n_failed <- sum(is.na(flat[, "p"]))
+  if (n_failed > 0.05 * n_sim) {
+    warning(sprintf(
+      "%d of %d glmmTMB fits failed (%.1f%%); power is computed over the %d successful fits.",
+      n_failed, n_sim, 100 * n_failed / n_sim, n_sim - n_failed
+    ), call. = FALSE)
+  }
 
   tibble::tibble(
     n_total          = n_total,
@@ -151,6 +165,7 @@ mysterycall_adjusted_power <- function(n_total, rural_frac,
     n_states         = n_states,
     n_subspecs       = n_subspecs,
     n_extra_covars   = n_extra_covars,
-    n_sim            = n_sim
+    n_sim            = n_sim,
+    n_failed         = as.integer(n_failed)
   )
 }

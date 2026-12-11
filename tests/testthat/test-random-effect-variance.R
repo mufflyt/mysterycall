@@ -88,12 +88,13 @@ test_that("random_effect_variance Poisson glmer: latent-scale ICC matches myster
   )
   m_pois <- glmer(count ~ x + (1 | grp), data = df, family = poisson)
   res <- suppressMessages(mysterycall_random_effect_variance(m_pois))
-  # Canonical Nakagawa latent-scale residual variance for Poisson is pi^2/3,
-  # so ICC = sigma_u^2 / (sigma_u^2 + pi^2/3) -- a real number in [0, 1],
-  # NOT NA and NOT the old sc^2 = 1 convention.
-  expect_equal(res$residual_variance, pi^2 / 3)
+  # Log-link observation-level variance (Nakagawa et al. 2017):
+  # log(1 + 1/lambda) with lambda the mean fitted count. NOT NA and NOT the
+  # old sc^2 = 1 or logit pi^2/3 conventions.
+  lv <- log(1 + 1 / mean(fitted(m_pois)))
+  expect_equal(res$residual_variance, lv)
   expect_equal(res$icc,
-               res$random_variance / (res$random_variance + pi^2 / 3))
+               res$random_variance / (res$random_variance + lv))
   expect_true(res$icc >= 0 && res$icc <= 1)
 })
 
