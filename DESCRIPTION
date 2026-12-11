@@ -48,7 +48,8 @@ Imports:
     stringr,
     tibble,
     tools,
-    utils
+    utils,
+    withr
 LazyData: true
 LazyDataCompression: xz
 Suggests:
@@ -110,8 +111,7 @@ Suggests:
     yaml,
     zoo,
     MASS,
-    broom,
-    withr
+    broom
 VignetteBuilder: knitr
 Remotes:
     mufflyt/mufflyaccess,

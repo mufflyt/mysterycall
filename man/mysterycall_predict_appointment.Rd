@@ -44,6 +44,10 @@ The input \code{newdata} data frame with three columns appended:
 \item{\code{ci_upper}}{Upper confidence bound on the probability scale.
 \code{NA} when \code{ci = FALSE}.}
 }
+The result has one row per \code{newdata} row, in the same order. Rows with a
+missing (or unseen) covariate value get \code{NA} in \code{prob} and/or the interval,
+and a warning is raised whenever an interval cannot be computed. The
+attribute \code{"ci_basis"} states what the interval reflects.
 }
 \description{
 Generates predicted probabilities of appointment acceptance (and optional
@@ -64,6 +68,10 @@ predictions represent the average practice. With \code{re.form = NULL}, the
 function uses estimated random intercepts for practices seen during
 training; new practice names require \code{allow_new_levels = TRUE} (which
 sets the random intercept to zero, equivalent to an average practice).
+The interval is still the fixed-effect delta-method interval: the
+estimated random effects are treated as known, so it is narrower than a
+full prediction interval. A message says so and \code{attr(, "ci_basis")}
+records it.
 }
 \examples{
 \donttest{

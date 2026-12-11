@@ -55,9 +55,10 @@ test_that("mysterycall_classify_ruca() handles decimal RUCA codes", {
   codes <- c(1.5, 3.0, 3.1, 6.0, 6.1, 10.6)
   result <- mysterycall_classify_ruca(codes)
 
-  expect_equal(result[1:2], c("Urban", "Urban"))
-  expect_equal(result[3:4], c("Suburban", "Suburban"))
-  expect_equal(result[5:6], c("Rural", "Rural"))
+  # Secondary codes classify by their primary code (floor).
+  expect_equal(result[1:3], c("Urban", "Urban", "Urban"))
+  expect_equal(result[4:5], c("Suburban", "Suburban"))
+  expect_equal(result[6], "Rural")
 })
 
 test_that("mysterycall_classify_ruca() respects custom thresholds", {
@@ -177,8 +178,9 @@ test_that("mysterycall_classify_ruca() handles boundary at exact thresholds", {
   codes <- c(3, 3.0001, 6, 6.0001)
   result <- mysterycall_classify_ruca(codes, urban_max = 3, suburban_max = 6)
 
+  # 3.0001 and 6.0001 are secondary codes of 3 and 6.
   expect_equal(result[1], "Urban")
-  expect_equal(result[2], "Suburban")
+  expect_equal(result[2], "Urban")
   expect_equal(result[3], "Suburban")
-  expect_equal(result[4], "Rural")
+  expect_equal(result[4], "Suburban")
 })

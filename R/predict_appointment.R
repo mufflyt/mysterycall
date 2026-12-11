@@ -29,6 +29,10 @@
 #'   \item{`ci_upper`}{Upper confidence bound on the probability scale.
 #'     `NA` when `ci = FALSE`.}
 #' }
+#' The result has one row per `newdata` row, in the same order. Rows with a
+#' missing (or unseen) covariate value get `NA` in `prob` and/or the interval,
+#' and a warning is raised whenever an interval cannot be computed. The
+#' attribute `"ci_basis"` states what the interval reflects.
 #'
 #' @details
 #' **Delta method CIs:** Standard errors are computed by propagating the
@@ -43,6 +47,10 @@
 #' function uses estimated random intercepts for practices seen during
 #' training; new practice names require `allow_new_levels = TRUE` (which
 #' sets the random intercept to zero, equivalent to an average practice).
+#' The interval is still the fixed-effect delta-method interval: the
+#' estimated random effects are treated as known, so it is narrower than a
+#' full prediction interval. A message says so and `attr(, "ci_basis")`
+#' records it.
 #'
 #' @examples
 #' \donttest{
@@ -122,16 +130,25 @@ mysterycall_predict_appointment <- function(
         }
       }
 
-      X <- stats::model.matrix(fixed_terms, nd_aligned)
-      V <- as.matrix(stats::vcov(model))
+      # na.pass keeps one row per newdata row, so SEs stay aligned with eta;
+      # rows with a missing covariate get an NA SE instead of being dropped.
+      mf <- stats::model.frame(fixed_terms, nd_aligned, na.action = stats::na.pass)
+      X  <- stats::model.matrix(fixed_terms, mf)
+      V  <- as.matrix(stats::vcov(model))
       # Align columns (model.matrix may drop aliased columns)
       keep <- intersect(colnames(X), colnames(V))
       X    <- X[, keep, drop = FALSE]
       V    <- V[keep, keep, drop = FALSE]
-      se   <- sqrt(pmax(0, diag(X %*% V %*% t(X))))
-      if (length(se) == 1L && nrow(newdata) > 1L) se <- rep(se, nrow(newdata))
-      se
-    }, error = function(e) rep(NA_real_, nrow(newdata)))
+      sqrt(pmax(0, rowSums((X %*% V) * X)))
+    }, error = function(e) {
+      warning("Could not compute confidence intervals (", conditionMessage(e),
+              "); `ci_lower` and `ci_upper` are NA.", call. = FALSE)
+      rep(NA_real_, nrow(newdata))
+    })
+    if (length(se_eta) != nrow(newdata)) {
+      stop("Internal error: standard errors are not aligned with `newdata` rows.",
+           call. = FALSE)
+    }
   } else {
     se_eta <- rep(NA_real_, nrow(newdata))
   }
@@ -141,9 +158,28 @@ mysterycall_predict_appointment <- function(
   ci_lower <- if (isTRUE(ci)) stats::plogis(eta - z * se_eta) else rep(NA_real_, nrow(newdata))
   ci_upper <- if (isTRUE(ci)) stats::plogis(eta + z * se_eta) else rep(NA_real_, nrow(newdata))
 
+  if (isTRUE(ci)) {
+    n_na_ci <- sum(is.na(ci_lower) & !is.na(prob))
+    if (n_na_ci > 0L && !all(is.na(se_eta))) {
+      warning(n_na_ci, " row(s) of `newdata` have a prediction but no confidence ",
+              "interval (missing or unseen covariate values).", call. = FALSE)
+    }
+  }
+
+  ci_basis <- if (!isTRUE(ci)) {
+    "none (ci = FALSE)"
+  } else if (identical(re.form, NA) || (length(re.form) == 1L && is.na(re.form))) {
+    "fixed effects only: population-level prediction; interval ignores random-effect variance"
+  } else {
+    message("`prob` includes the estimated random effects, but the interval ",
+            "reflects fixed-effect uncertainty only (see attr(, \"ci_basis\")).")
+    "fixed-effect uncertainty only: `prob` includes estimated random effects, which the interval treats as known"
+  }
+
   out          <- newdata
   out$prob     <- round(prob,     4L)
   out$ci_lower <- round(ci_lower, 4L)
   out$ci_upper <- round(ci_upper, 4L)
+  attr(out, "ci_basis") <- ci_basis
   out
 }
