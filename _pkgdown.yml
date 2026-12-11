@@ -696,6 +696,16 @@ reference:
       - mysterycall_within_unit_difference
       - mysterycall_clustering_sensitivity
 
+  - title: "Exposure Studies"
+    desc: >
+      Exposure timing audits, leave-one-platform-out sensitivity, paired
+      cumulative access contrasts, and guards against filtering imputed columns.
+    contents:
+      - mysterycall_check_exposure_timing
+      - mysterycall_platform_sensitivity
+      - mysterycall_access_contrast
+      - impute-filter-guard
+
   - title: "Analysis Gates"
     desc: >
       Gates that stop an analysis instead of reporting on it afterwards: a frozen
