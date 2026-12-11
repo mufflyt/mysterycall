@@ -265,7 +265,10 @@ test_that("auto_model: wide normal data with good Shapiro makes lmm_defensible T
   # lmm_defensible depends on runtime Shapiro p; only assert when p actually > 0.05
   p <- result$selection$lmm_shapiro_p
   range_ok <- diff(range(make_normal_df(seed = 42L)$wait)) >= 30L
-  if (!is.na(p) && p >= 0.05 && range_ok) {
+  # a singular or non-converged LMM is never defensible
+  cv <- result$selection$lmm$convergence
+  fit_ok <- isTRUE(cv$converged) && !isTRUE(cv$singular)
+  if (!is.na(p) && p >= 0.05 && range_ok && fit_ok) {
     expect_true(result$selection$lmm_defensible)
   } else {
     expect_false(isTRUE(result$selection$lmm_defensible))

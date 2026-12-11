@@ -31,14 +31,21 @@
 #' @param truncate_zero If `TRUE` (default) model the wait with a **zero-
 #'   truncated** count distribution fit on waits `> 0` (the hurdle already
 #'   carries the not-obtained cases); if `FALSE` keep same-day (0-day) waits and
-#'   fit an untruncated count model.
+#'   fit an untruncated count model. With `truncate_zero = TRUE` the
+#'   exponentiated count coefficient is the ratio of the untruncated mean
+#'   parameters, not the ratio of expected positive waits; the two differ
+#'   (for example 1.523 against 1.500 in a synthetic check).
 #' @param conf_level Confidence level for the reported intervals. Default `0.95`.
 #'
 #' @return An object of class `"mysterycall_hurdle_wait"`: a list with `hurdle`
 #'   (a tibble of odds ratios for the obtainment part) and `count` (a tibble of
 #'   incidence-rate ratios for the wait part), each with `term`, `estimate`,
 #'   `conf_low`, `conf_high`, `p_value`, plus `n_hurdle`, `n_count`, and the
-#'   fitted `hurdle_model` / `count_model`. [as.data.frame()] returns the two
+#'   fitted `hurdle_model` / `count_model`, and `convergence`: a list with
+#'   `hurdle` and `count`, each a list of `ok` (logical) and `reason`
+#'   (character). A part that did not converge, or whose standard errors signal
+#'   separation, raises a warning and is flagged when printed; its estimates
+#'   should not be reported. [as.data.frame()] returns the two
 #'   tables stacked with a `part` column. Requires the \pkg{glmmTMB} package.
 #'
 #' @examples
@@ -108,13 +115,25 @@ mysterycall_hurdle_wait <- function(data, obtained_col, wait_col, predictors,
     stats::as.formula(sprintf("%s ~ %s", wait_col, rhs)),
     family = fam, data = sub))
 
+  # glmmTMB not throwing is not convergence: check both parts and say so.
+  convergence <- list(hurdle = .mc_fit_ok(hurdle_fit),
+                      count = .mc_fit_ok(count_fit))
+  for (part in names(convergence)) {
+    if (!convergence[[part]]$ok) {
+      warning(sprintf(
+        "mysterycall_hurdle_wait(): the %s part did not converge or is unreliable (%s); its estimates, intervals and p-values should not be reported.",
+        part, convergence[[part]]$reason), call. = FALSE)
+    }
+  }
+
   structure(
     list(
       hurdle = .mc_hurdle_tidy(hurdle_fit, conf_level),
       count = .mc_hurdle_tidy(count_fit, conf_level),
       n_hurdle = nrow(hd), n_count = nrow(sub),
       count_family = count_family, truncated = truncate_zero,
-      hurdle_model = hurdle_fit, count_model = count_fit),
+      hurdle_model = hurdle_fit, count_model = count_fit,
+      convergence = convergence),
     class = "mysterycall_hurdle_wait"
   )
 }
@@ -143,9 +162,17 @@ print.mysterycall_hurdle_wait <- function(x, ...) {
   cat(sprintf("<mysterycall hurdle wait model: hurdle n=%d, count n=%d (%s%s)>\n",
               x$n_hurdle, x$n_count, if (x$truncated) "zero-truncated " else "",
               x$count_family))
+  flag <- function(part) {
+    cv <- x$convergence[[part]]
+    if (isFALSE(cv$ok)) {
+      cat(sprintf("  NOT CONVERGED / UNRELIABLE: %s\n", cv$reason))
+    }
+  }
   cat("\nHurdle part -- appointment obtained (odds ratios):\n")
+  flag("hurdle")
   print(x$hurdle, ...)
   cat("\nCount part -- wait days | obtained (incidence rate ratios):\n")
+  flag("count")
   print(x$count, ...)
   invisible(x)
 }

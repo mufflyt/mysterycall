@@ -40,8 +40,15 @@
 #' @return An object of class `"mysterycall_marginal_power"`: a list with `table`
 #'   (a tibble: `n_subject`, `n_calls`, `pow_cond_interaction`,
 #'   `pow_marg_unweighted`, `pow_marg_popweighted`, mean marginal estimates,
-#'   `convergence_rate`, `family_summary`, `n_sim`) and `truth`
+#'   `n_valid`, the same three powers with the suffix
+#'   `_failures_as_nonrejections`, `convergence_rate`, `n_failed`,
+#'   `family_summary`, `n_sim`) and `truth`
 #'   (the true population-marginal condition effect in outcome units).
+#'   A replicate counts as converged only when its fit converged and all three
+#'   tests were computed; the three power columns share that one denominator,
+#'   `n_valid`. `n_failed` counts the rest, and a warning is issued above 5%.
+#'   The `_failures_as_nonrejections` columns count every failed replicate as
+#'   a non-rejection, over `n_sim`.
 #'   [as.data.frame()] returns the table. Requires the \pkg{glmmTMB} and
 #'   \pkg{marginaleffects} packages.
 #'
@@ -187,13 +194,16 @@ mysterycall_marginal_power <- function(n_subject, cell_means, sigma_subject, phi
       fit, variables = "condition", wts = "popwt", type = "response",
       re.form = NA))), error = function(e) NULL)
 
+  unw_p <- if (is.null(me_unw)) NA_real_ else me_unw$p.value[1]
+  pop_p <- if (is.null(me_pop)) NA_real_ else me_pop$p.value[1]
   list(
-    cond_p = cond_p,
-    unw_p = if (is.null(me_unw)) NA_real_ else me_unw$p.value[1],
-    pop_p = if (is.null(me_pop)) NA_real_ else me_pop$p.value[1],
+    cond_p = cond_p, unw_p = unw_p, pop_p = pop_p,
     unw_est = if (is.null(me_unw)) NA_real_ else me_unw$estimate[1],
     pop_est = if (is.null(me_pop)) NA_real_ else me_pop$estimate[1],
-    converged = TRUE, family = fam_used
+    # usable only if the fit converged AND all three tests were computed, so
+    # the three power columns share one denominator
+    converged = .mc_fit_ok(fit)$ok && !anyNA(c(cond_p, unw_p, pop_p)),
+    family = fam_used
   )
 }
 
@@ -206,10 +216,18 @@ mysterycall_marginal_power <- function(n_subject, cell_means, sigma_subject, phi
     .mc_marginal_one(dat, fix, int_term, sigma_subject, phi, family,
                      disp_threshold)
   })
-  pw <- function(k) mean(vapply(reps, function(r) r[[k]], numeric(1)) < alpha,
-                         na.rm = TRUE)
-  mn <- function(k) mean(vapply(reps, function(r) r[[k]], numeric(1)),
-                         na.rm = TRUE)
+  ok <- vapply(reps, function(r) r$converged, logical(1))
+  n_failed <- n_sim - sum(ok)
+  if (n_failed > 0.05 * n_sim) {
+    warning(sprintf(
+      "%d of %d fits failed or did not converge at n_subject = %d (%.1f%%); power is computed over the %d usable fits.",
+      n_failed, n_sim, n_subject, 100 * n_failed / n_sim, sum(ok)
+    ), call. = FALSE)
+  }
+  # failed fits are excluded from numerator and denominator of every column
+  rej <- function(k) sum(vapply(reps[ok], function(r) r[[k]], numeric(1)) < alpha)
+  pw <- function(k) rej(k) / sum(ok)
+  mn <- function(k) mean(vapply(reps[ok], function(r) r[[k]], numeric(1)))
   fams <- vapply(reps, function(r) r$family, character(1))
   data.frame(
     n_subject = n_subject,
@@ -219,7 +237,13 @@ mysterycall_marginal_power <- function(n_subject, cell_means, sigma_subject, phi
     pow_marg_popweighted = pw("pop_p"),
     mean_marg_unw_est = mn("unw_est"),
     mean_marg_pop_est = mn("pop_est"),
-    convergence_rate = mean(vapply(reps, function(r) r$converged, logical(1))),
+    n_valid = sum(ok),
+    # failed fits counted as non-rejections, denominator n_sim
+    pow_cond_interaction_failures_as_nonrejections = rej("cond_p") / n_sim,
+    pow_marg_unweighted_failures_as_nonrejections = rej("unw_p") / n_sim,
+    pow_marg_popweighted_failures_as_nonrejections = rej("pop_p") / n_sim,
+    convergence_rate = mean(ok),
+    n_failed = n_failed,
     family_summary = paste(sprintf("%s: %d", names(table(fams)),
                                    as.integer(table(fams))), collapse = "; "),
     n_sim = n_sim,
@@ -238,6 +262,20 @@ print.mysterycall_marginal_power <- function(x, ...) {
                      "true marginal effect %.2f>\n"),
               nrow(x$table), x$n_sim, x$truth))
   print(x$table, ...)
+  t <- x$table
+  if (!is.null(t$n_valid)) {
+    # the table can be too wide to show every column: state both powers with
+    # their denominators in full (interaction / unweighted / pop-weighted)
+    cat(sprintf(
+      "n_subject %d: %.1f%% / %.1f%% / %.1f%% of %d usable fits; counting the %d failed as non-rejections: %.1f%% / %.1f%% / %.1f%% of %d simulated\n",
+      as.integer(t$n_subject), 100 * t$pow_cond_interaction,
+      100 * t$pow_marg_unweighted, 100 * t$pow_marg_popweighted,
+      as.integer(t$n_valid), as.integer(t$n_failed),
+      100 * t$pow_cond_interaction_failures_as_nonrejections,
+      100 * t$pow_marg_unweighted_failures_as_nonrejections,
+      100 * t$pow_marg_popweighted_failures_as_nonrejections,
+      as.integer(t$n_sim)), sep = "")
+  }
   invisible(x)
 }
 

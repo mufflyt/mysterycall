@@ -7,7 +7,7 @@
     Code
       cat("names:        ", paste(names(res), collapse = ", "), "\n")
     Output
-      names:         hurdle, count, n_hurdle, n_count, count_family, truncated, hurdle_model, count_model 
+      names:         hurdle, count, n_hurdle, n_count, count_family, truncated, hurdle_model, count_model, convergence 
     Code
       cat("hurdle cols:  ", paste(names(res$hurdle), collapse = ", "), "\n")
     Output

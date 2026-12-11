@@ -127,7 +127,8 @@ the reader cannot tell whether a short wait reflects good access or heavy
 attrition upstream. Report the pair, always, and report the denominator of each.
 
 `mysterycall_hurdle_wait()` fits both stages together and keeps the denominators
-distinct; `mysterycall_twopart_power()` does power for the same structure, which
+distinct (its `$convergence` element says, per stage, whether the fit converged,
+and a stage that did not is flagged when printed); `mysterycall_twopart_power()` does power for the same structure, which
 matters because the two stages have very different effective sample sizes.
 
 ## Diagnosing the trap in an existing study

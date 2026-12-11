@@ -36,7 +36,10 @@ or \code{"poisson"}.}
 \item{truncate_zero}{If \code{TRUE} (default) model the wait with a \strong{zero-
 truncated} count distribution fit on waits \verb{> 0} (the hurdle already
 carries the not-obtained cases); if \code{FALSE} keep same-day (0-day) waits and
-fit an untruncated count model.}
+fit an untruncated count model. With \code{truncate_zero = TRUE} the
+exponentiated count coefficient is the ratio of the untruncated mean
+parameters, not the ratio of expected positive waits; the two differ
+(for example 1.523 against 1.500 in a synthetic check).}
 
 \item{conf_level}{Confidence level for the reported intervals. Default \code{0.95}.}
 }
@@ -45,7 +48,11 @@ An object of class \code{"mysterycall_hurdle_wait"}: a list with \code{hurdle}
 (a tibble of odds ratios for the obtainment part) and \code{count} (a tibble of
 incidence-rate ratios for the wait part), each with \code{term}, \code{estimate},
 \code{conf_low}, \code{conf_high}, \code{p_value}, plus \code{n_hurdle}, \code{n_count}, and the
-fitted \code{hurdle_model} / \code{count_model}. \code{\link[=as.data.frame]{as.data.frame()}} returns the two
+fitted \code{hurdle_model} / \code{count_model}, and \code{convergence}: a list with
+\code{hurdle} and \code{count}, each a list of \code{ok} (logical) and \code{reason}
+(character). A part that did not converge, or whose standard errors signal
+separation, raises a warning and is flagged when printed; its estimates
+should not be reported. \code{\link[=as.data.frame]{as.data.frame()}} returns the two
 tables stacked with a \code{part} column. Requires the \pkg{glmmTMB} package.
 }
 \description{

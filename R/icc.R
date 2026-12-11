@@ -44,6 +44,8 @@ NULL
 #'   \item{`ci`}{Numeric vector length 2. Bootstrap percentile CI, or
 #'     `c(NA, NA)` when `n_boot = 0`.}
 #'   \item{`n_boot`}{Integer. Number of bootstrap replicates used.}
+#'   \item{`n_boot_failed`}{Integer. Bootstrap refits dropped because they
+#'     errored or did not converge.}
 #'   \item{`interpretation`}{Character. One-sentence plain-language summary.}
 #'   \item{`model_class`}{Character. Class of `model_result`.}
 #' }
@@ -95,6 +97,13 @@ mysterycall_icc <- function(model_result,
   n_boot <- as.integer(n_boot)
   is_nb  <- inherits(model_result, "mysterycall_nb_model")
 
+  if (isFALSE(model_result$convergence$converged) ||
+      (inherits(model_result$model, "glmmTMB") &&
+       !.mc_fit_ok(model_result$model)$ok)) {
+    warning("mysterycall_icc(): the supplied model did not converge; the ICC and its interval come from a non-converged fit and should not be reported.",
+            call. = FALSE)
+  }
+
   sigma2_u <- .extract_sigma2_u(model_result, is_nb)
 
   icc_val <- .compute_icc(sigma2_u, is_nb, model_result$theta,
@@ -102,9 +111,12 @@ mysterycall_icc <- function(model_result,
   method  <- if (is_nb) "latent_variable_nb" else "latent_variable_poisson"
 
   ci <- c(NA_real_, NA_real_)
+  n_boot_failed <- 0L
   if (n_boot > 0L) {
     if (!is.null(seed)) withr::local_seed(seed)
     ci <- .bootstrap_icc(model_result, is_nb, n_boot, conf_level)
+    n_boot_failed <- attr(ci, "n_failed")
+    attr(ci, "n_failed") <- NULL
   }
 
   pct  <- round(icc_val * 100, 1)
@@ -120,6 +132,7 @@ mysterycall_icc <- function(model_result,
       method      = method,
       ci          = ci,
       n_boot      = n_boot,
+      n_boot_failed = n_boot_failed,
       conf_level  = conf_level,
       interpretation = interp,
       model_class = class(model_result)[1L]
@@ -216,6 +229,8 @@ mysterycall_icc <- function(model_result,
             family = glmmTMB::nbinom2(link = "log")
           )
         ))
+        # a refit that did not converge is dropped, like one that errored
+        if (!.mc_fit_ok(refit)$ok) stop("bootstrap refit did not converge")
         s2u  <- as.numeric(glmmTMB::VarCorr(refit)$cond[[1L]])
         theta_b <- glmmTMB::sigma(refit)
         boot_iccs[i] <- .compute_icc(s2u, TRUE, theta_b,
@@ -234,13 +249,15 @@ mysterycall_icc <- function(model_result,
     })
   }
   boot_iccs <- boot_iccs[!is.na(boot_iccs)]
+  n_failed  <- n_boot - length(boot_iccs)
   if (length(boot_iccs) < 10L) {
     warning("Fewer than 10 successful bootstrap replicates; CI may be unreliable.",
             call. = FALSE)
-    return(c(NA_real_, NA_real_))
+    return(structure(c(NA_real_, NA_real_), n_failed = n_failed))
   }
   alpha <- 1 - conf_level
-  stats::quantile(boot_iccs, probs = c(alpha / 2, 1 - alpha / 2))
+  structure(stats::quantile(boot_iccs, probs = c(alpha / 2, 1 - alpha / 2)),
+            n_failed = n_failed)
 }
 
 

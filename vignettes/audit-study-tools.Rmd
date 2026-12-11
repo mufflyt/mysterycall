@@ -186,6 +186,12 @@ mysterycall_adjusted_power(
 )
 ```
 
+`power` is over the `n_valid` simulated fits that converged;
+`power_failures_as_nonrejections` is over all `n_sim`, counting each of the
+`n_failed` fits that errored or did not converge as a non-rejection. A fit
+counts as converged only if the optimizer reported success, the Hessian is
+positive definite and the standard errors are finite and not separation-sized.
+
 ```{r adjpow-skip, echo = FALSE, eval = !has_glmmTMB}
 cat("glmmTMB not installed; skipping the adjusted-power example.")
 ```

@@ -31,6 +31,8 @@ log scale.}
 \item{\code{ci}}{Numeric vector length 2. Bootstrap percentile CI, or
 \code{c(NA, NA)} when \code{n_boot = 0}.}
 \item{\code{n_boot}}{Integer. Number of bootstrap replicates used.}
+\item{\code{n_boot_failed}}{Integer. Bootstrap refits dropped because they
+errored or did not converge.}
 \item{\code{interpretation}}{Character. One-sentence plain-language summary.}
 \item{\code{model_class}}{Character. Class of \code{model_result}.}
 }

@@ -36,6 +36,10 @@ NULL
 mysterycall_model_metrics <- function(model) {
   if (inherits(model, c("mysterycall_poisson_model", "mysterycall_nb_model"))) {
     fit <- model$model
+    if (isFALSE(model$convergence$converged)) {
+      warning("mysterycall_model_metrics(): the supplied model did not converge; MAE and RMSE come from a non-converged fit.",
+              call. = FALSE)
+    }
   } else if (inherits(model, c("glmerMod", "glmmTMB", "glm", "lm"))) {
     fit <- model
   } else {

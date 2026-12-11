@@ -29,8 +29,26 @@
 #' @param seed Optional integer seed for reproducibility.
 #'
 #' @return An object of class `"mysterycall_twopart_power"`: a list with `table`
-#'   (a tibble: `n_total`, `n_ref`, `n_trt`, `pow_offer`, `pow_wait`,
-#'   `mean_offered`, `convergence_rate`, `n_sim`) and the call inputs.
+#'   (a tibble: `n_total`, `n_ref`, `n_trt`, `pow_offer`, `pow_wait`, `n_valid`,
+#'   `pow_offer_failures_as_nonrejections`,
+#'   `pow_wait_failures_as_nonrejections`, `mean_offered`, `convergence_rate`,
+#'   `n_failed`, `n_sim`) and the call inputs. A replicate is usable only when
+#'   both fits converged and both tests were computed; `pow_offer` and
+#'   `pow_wait` are over the `n_valid` usable replicates, the
+#'   `_failures_as_nonrejections` columns count every failed replicate as a
+#'   non-rejection over `n_sim`, and a warning is issued when failures exceed
+#'   5%.
+#'
+#' @section When many replicates fail:
+#' The wait part is fitted with [MASS::glm.nb()]. When the simulated waits are
+#' close to Poisson (large `phi`), `glm.nb()` often cannot estimate the
+#' dispersion and its theta iteration stops at the limit; such a replicate is
+#' counted as failed. This can be common: in a synthetic check with
+#' `n_total = 60`, `phi = 50` and 60 replicates, 26 failed, giving wait power
+#' 0.824 over the 34 usable replicates and 0.467 counting the 26 failures as
+#' non-rejections. At `phi = 1.7` none failed. When `n_failed` is not small,
+#' read the `_failures_as_nonrejections` columns alongside the conditional
+#' ones: the usable replicates are then a selected subset.
 #'   [as.data.frame()] returns the table.
 #'
 #' @examples
@@ -95,35 +113,56 @@ mysterycall_twopart_power <- function(n_total, offer_ref, offer_trt,
     dat <- data.frame(offered = offered, wait = wait, group = group)
 
     # offer part: logistic on the full sample
+    of <- tryCatch(suppressWarnings(stats::glm(
+      offered ~ group, family = stats::binomial(), data = dat)),
+      error = function(e) NULL)
     op <- tryCatch({
-      f <- suppressWarnings(stats::glm(offered ~ group,
-                                       family = stats::binomial(), data = dat))
-      cf <- summary(f)$coefficients
+      cf <- summary(of)$coefficients
       if ("group" %in% rownames(cf)) cf["group", "Pr(>|z|)"] else NA_real_
     }, error = function(e) NA_real_)
 
     # wait part: NB on the offered subset
     sub <- dat[has & !is.na(dat$wait), , drop = FALSE]
     wp_ok <- length(unique(sub$group)) == 2L && nrow(sub) >= 6L
-    wp <- if (wp_ok) tryCatch({
-      f <- suppressWarnings(MASS::glm.nb(wait ~ group, data = sub))
-      cf <- summary(f)$coefficients
+    wf <- if (wp_ok) tryCatch(
+      suppressWarnings(MASS::glm.nb(wait ~ group, data = sub)),
+      error = function(e) NULL) else NULL
+    wp <- tryCatch({
+      cf <- summary(wf)$coefficients
       if ("group" %in% rownames(cf)) cf["group", "Pr(>|z|)"] else NA_real_
-    }, error = function(e) NA_real_) else NA_real_
+    }, error = function(e) NA_real_)
 
-    c(op = op, wp = wp, n_off = sum(offered), conv = as.numeric(!is.na(op) && !is.na(wp)))
+    # usable only if both fits converged AND both tests were computed, so the
+    # two power columns share one denominator
+    conv <- !is.null(of) && !is.null(wf) && !is.na(op) && !is.na(wp) &&
+      .mc_fit_ok(of)$ok && .mc_fit_ok(wf)$ok
+    c(op = op, wp = wp, n_off = sum(offered), conv = as.numeric(conv))
   }
 
   flat <- do.call(rbind, lapply(seq_len(n_sim), function(i) one_rep()))
-  pow <- function(p) mean(p < alpha, na.rm = TRUE)
+  ok <- flat[, "conv"] == 1
+  n_valid <- sum(ok)
+  n_failed <- n_sim - n_valid
+  if (n_failed > 0.05 * n_sim) {
+    warning(sprintf(
+      "%d of %d replicates failed or did not converge at n_total = %d (%.1f%%); power is computed over the %d usable replicates.",
+      n_failed, n_sim, n_total, 100 * n_failed / n_sim, n_valid
+    ), call. = FALSE)
+  }
+  rej <- function(k) sum(flat[ok, k] < alpha)
   data.frame(
     n_total = n_total,
     n_ref = n_total - n_trt,
     n_trt = n_trt,
-    pow_offer = pow(flat[, "op"]),
-    pow_wait = pow(flat[, "wp"]),
+    pow_offer = rej("op") / n_valid,
+    pow_wait = rej("wp") / n_valid,
+    n_valid = n_valid,
+    # failed replicates counted as non-rejections, denominator n_sim
+    pow_offer_failures_as_nonrejections = rej("op") / n_sim,
+    pow_wait_failures_as_nonrejections = rej("wp") / n_sim,
     mean_offered = mean(flat[, "n_off"]),
-    convergence_rate = mean(flat[, "conv"]),
+    convergence_rate = n_valid / n_sim,
+    n_failed = n_failed,
     n_sim = n_sim,
     stringsAsFactors = FALSE
   )
@@ -139,6 +178,17 @@ print.mysterycall_twopart_power <- function(x, ...) {
   cat(sprintf("<mysterycall two-part power: %d sample size(s), %d sims, alpha %.3f>\n",
               nrow(x$table), x$n_sim, x$alpha))
   print(x$table, ...)
+  t <- x$table
+  if (!is.null(t$n_valid)) {
+    # the table can be too wide to show every column: state both powers with
+    # their denominators in full
+    cat(sprintf(
+      "n_total %d: offer %.1f%%, wait %.1f%% of %d usable replicates; counting the %d failed as non-rejections: offer %.1f%%, wait %.1f%% of %d simulated\n",
+      as.integer(t$n_total), 100 * t$pow_offer, 100 * t$pow_wait,
+      as.integer(t$n_valid), as.integer(t$n_failed),
+      100 * t$pow_offer_failures_as_nonrejections,
+      100 * t$pow_wait_failures_as_nonrejections, as.integer(t$n_sim)), sep = "")
+  }
   invisible(x)
 }
 
