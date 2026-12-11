@@ -179,16 +179,23 @@ print.mysterycall_provenance <- function(x, ...) {
 #' @param model_formula A formula or character string.
 #' @param data_date Date (or string) of the data snapshot.
 #' @param calendar Character name of the business-day calendar, or `NULL`.
+#' @param data Optional analysis data frame. When supplied, its
+#'   [mysterycall_data_fingerprint()] is recorded as `data_fingerprint`, so
+#'   [mysterycall_check_stamps()] can tell two runs on the same snapshot date
+#'   but different rows apart. The `hash` itself does not change, so stamps
+#'   made before this argument existed still compare equal.
 #'
 #' @return `value`, unchanged, with attribute `"mysterycall_stamp"`: a list of
-#'   `model_formula`, `data_date`, `calendar` and `hash` (12 hex characters).
+#'   `model_formula`, `data_date`, `calendar`, `hash` (12 hex characters) and,
+#'   when `data` is given, `data_fingerprint` (64 hex characters).
 #' @examples
 #' irr <- mysterycall_stamp(1.30, days ~ insurance * scenario + (1 | npi),
 #'                          "2026-08-01", "us_federal")
 #' attr(irr, "mysterycall_stamp")$hash
 #' @family provenance
 #' @export
-mysterycall_stamp <- function(value, model_formula, data_date, calendar = NULL) {
+mysterycall_stamp <- function(value, model_formula, data_date, calendar = NULL,
+                              data = NULL) {
   f   <- if (inherits(model_formula, "formula")) paste(deparse(model_formula), collapse = " ")
          else as.character(model_formula)
   checkmate::assert_string(f)
@@ -198,6 +205,7 @@ mysterycall_stamp <- function(value, model_formula, data_date, calendar = NULL) 
   writeLines(key, tmp, useBytes = TRUE)
   stamp <- list(model_formula = f, data_date = as.character(data_date),
                 calendar = calendar, hash = substr(unname(tools::md5sum(tmp)), 1, 12))
+  if (!is.null(data)) stamp$data_fingerprint <- mysterycall_data_fingerprint(data)
   attr(value, "mysterycall_stamp") <- stamp
   value
 }
@@ -206,7 +214,10 @@ mysterycall_stamp <- function(value, model_formula, data_date, calendar = NULL) 
 #'
 #' @param ... Stamped values, or a single named list of them.
 #' @return Invisibly, the shared hash. Errors when any value is unstamped or
-#'   when the stamps differ, naming the values and what differs.
+#'   when the stamps differ, naming the values and what differs. Stamps that
+#'   carry a `data_fingerprint` (see the `data` argument of
+#'   [mysterycall_stamp()]) must also agree on it; stamps without one are not
+#'   compared on data.
 #' @examples
 #' a <- mysterycall_stamp(1.30, "days ~ insurance", "2026-08-01")
 #' b <- mysterycall_stamp("18%", "days ~ insurance", "2026-08-01")
@@ -229,6 +240,14 @@ mysterycall_check_stamps <- function(...) {
                    character(1))
     stop("Values come from different analysis runs:\n",
          paste0("  ", nm, ": ", h, "  (", desc, ")", collapse = "\n"), call. = FALSE)
+  }
+  fp <- vapply(st, function(s) if (is.null(s$data_fingerprint)) NA_character_
+               else s$data_fingerprint, character(1))
+  if (length(unique(stats::na.omit(fp))) > 1L) {
+    has <- !is.na(fp)
+    stop("Values come from the same run settings but different data:\n",
+         paste0("  ", nm[has], ": ", substr(fp[has], 1, 12), collapse = "\n"),
+         call. = FALSE)
   }
   invisible(h[[1]])
 }

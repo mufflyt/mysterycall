@@ -36,6 +36,7 @@ Imports:
     scales,
     checkmate,
     datasets,
+    digest,
     dplyr,
     graphics,
     grDevices,
@@ -48,7 +49,8 @@ Imports:
     stringr,
     tibble,
     tools,
-    utils
+    utils,
+    withr
 LazyData: true
 LazyDataCompression: xz
 Suggests:
@@ -65,7 +67,6 @@ Suggests:
     DBI,
     DHARMa,
     duckdb,
-    digest,
     effects,
     fastLink,
     emmeans,
@@ -110,14 +111,13 @@ Suggests:
     yaml,
     zoo,
     MASS,
-    broom,
-    withr
+    broom
 VignetteBuilder: knitr
 Remotes:
     mufflyt/mufflyaccess,
     mufflyt/mysterynpi
 Config/testthat/edition: 3
 Config/testthat/parallel: true
-Config/roxygen2/version: 8.1.1
+Config/roxygen2/version: 8.1.2
 Config/Needs/website: pkgdown
 Config/Needs/coverage: covr

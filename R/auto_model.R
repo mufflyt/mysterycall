@@ -40,6 +40,10 @@
 #' @param lmm_normality_threshold Numeric. Shapiro-Wilk p-value threshold
 #'   above which LMM residuals are considered approximately normal.
 #'   Default `0.05`.
+#' @param leakage_check Logical. When `TRUE` (default) and the outcome is
+#'   binary, run [mysterycall_leakage_scan()] on the predictors and warn (never
+#'   error) about any that may encode the outcome. Set `FALSE` to silence it
+#'   once the flagged predictors have been checked.
 #' @param ... Additional arguments forwarded to all model-fitting functions.
 #'
 #' @return The selected count model - either a `mysterycall_poisson_model`
@@ -84,6 +88,7 @@ mysterycall_auto_model <- function(data,
                                     conf_level              = 0.95,
                                     include_lmm             = TRUE,
                                     lmm_normality_threshold = 0.05,
+                                    leakage_check           = TRUE,
                                     ...) {
   if (!requireNamespace("lme4", quietly = TRUE)) {
     stop("Package 'lme4' is required. Install with: install.packages('lme4')",
@@ -108,6 +113,9 @@ mysterycall_auto_model <- function(data,
       outcome, n_long, if (n_long == 1L) "" else "s", max(y_check, na.rm = TRUE)
     ), call. = FALSE)
   }
+
+  checkmate::assert_flag(leakage_check)
+  if (leakage_check) .mc_warn_leakage(data, outcome, predictors, "mysterycall_auto_model")
 
   # ---- Step 1: Poisson GLMM ---------------------------------------------------
   message("Step 1/", if (include_lmm) "3" else "2",
