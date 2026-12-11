@@ -15,7 +15,7 @@ which justifies the use of a GLMM over a simple GLM."><meta property="og:image" 
 
     <a class="navbar-brand me-2" href="../index.html">mysterycall</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.7.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.7.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -114,7 +114,7 @@ which justifies the use of a GLMM over a simple GLM."><meta property="og:image" 
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>Extract the intraclass correlation coefficient from a fitted model</h1>
-      <small class="dont-index">Source: <a href="https://github.com/mufflyt/mysterycall/blob/v1.7.0/R/icc.R" class="external-link"><code>R/icc.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/mufflyt/mysterycall/blob/v1.7.1/R/icc.R" class="external-link"><code>R/icc.R</code></a></small>
       <div class="d-none name"><code>mysterycall_icc.Rd</code></div>
     </div>
 
@@ -175,6 +175,10 @@ log scale.</p></dd>
 
 <dt><code>n_boot</code></dt>
 <dd><p>Integer. Number of bootstrap replicates used.</p></dd>
+
+<dt><code>n_boot_failed</code></dt>
+<dd><p>Integer. Bootstrap refits dropped because they
+errored or did not converge.</p></dd>
 
 <dt><code>interpretation</code></dt>
 <dd><p>Character. One-sentence plain-language summary.</p></dd>

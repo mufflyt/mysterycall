@@ -34,7 +34,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">mysterycall</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.7.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.7.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -146,7 +146,7 @@
       <img src="../logo.png" class="logo" alt=""><h1>The Two-Part Model and the Denominator Trap</h1>
             
       
-      <small class="dont-index">Source: <a href="https://github.com/mufflyt/mysterycall/blob/v1.7.0/vignettes/two-part-denominators.Rmd" class="external-link"><code>vignettes/two-part-denominators.Rmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/mufflyt/mysterycall/blob/v1.7.1/vignettes/two-part-denominators.Rmd" class="external-link"><code>vignettes/two-part-denominators.Rmd</code></a></small>
       <div class="d-none name"><code>two-part-denominators.Rmd</code></div>
     </div>
 
@@ -261,10 +261,11 @@ interpretable, because the reader cannot tell whether a short wait
 reflects good access or heavy attrition upstream. Report the pair,
 always, and report the denominator of each.</p>
 <p><code><a href="../reference/mysterycall_hurdle_wait.html">mysterycall_hurdle_wait()</a></code> fits both stages together and
-keeps the denominators distinct;
-<code><a href="../reference/mysterycall_twopart_power.html">mysterycall_twopart_power()</a></code> does power for the same
-structure, which matters because the two stages have very different
-effective sample sizes.</p>
+keeps the denominators distinct (its <code>$convergence</code> element
+says, per stage, whether the fit converged, and a stage that did not is
+flagged when printed); <code><a href="../reference/mysterycall_twopart_power.html">mysterycall_twopart_power()</a></code> does
+power for the same structure, which matters because the two stages have
+very different effective sample sizes.</p>
 </div>
 <div class="section level2">
 <h2 id="diagnosing-the-trap-in-an-existing-study">Diagnosing the trap in an existing study<a class="anchor" aria-label="anchor" href="#diagnosing-the-trap-in-an-existing-study"></a>

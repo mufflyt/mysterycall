@@ -63,10 +63,15 @@ mysterycall_twopart_power(
 ## Value
 
 An object of class `"mysterycall_twopart_power"`: a list with `table` (a
-tibble: `n_total`, `n_ref`, `n_trt`, `pow_offer`, `pow_wait`,
-`mean_offered`, `convergence_rate`, `n_sim`) and the call inputs.
-[`as.data.frame()`](https://rdrr.io/r/base/as.data.frame.html) returns
-the table.
+tibble: `n_total`, `n_ref`, `n_trt`, `pow_offer`, `pow_wait`, `n_valid`,
+`pow_offer_failures_as_nonrejections`,
+`pow_wait_failures_as_nonrejections`, `mean_offered`,
+`convergence_rate`, `n_failed`, `n_sim`) and the call inputs. A
+replicate is usable only when both fits converged and both tests were
+computed; `pow_offer` and `pow_wait` are over the `n_valid` usable
+replicates, the `_failures_as_nonrejections` columns count every failed
+replicate as a non-rejection over `n_sim`, and a warning is issued when
+failures exceed 5%.
 
 ## Details
 
@@ -79,6 +84,22 @@ model ([`MASS::glm.nb()`](https://rdrr.io/pkg/MASS/man/glm.nb.html)) for
 the wait on the offered subset, and reports the power for the group
 effect in each part.
 
+## When many replicates fail
+
+The wait part is fitted with
+[`MASS::glm.nb()`](https://rdrr.io/pkg/MASS/man/glm.nb.html). When the
+simulated waits are close to Poisson (large `phi`), `glm.nb()` often
+cannot estimate the dispersion and its theta iteration stops at the
+limit; such a replicate is counted as failed. This can be common: in a
+synthetic check with `n_total = 60`, `phi = 50` and 60 replicates, 26
+failed, giving wait power 0.824 over the 34 usable replicates and 0.467
+counting the 26 failures as non-rejections. At `phi = 1.7` none failed.
+When `n_failed` is not small, read the `_failures_as_nonrejections`
+columns alongside the conditional ones: the usable replicates are then a
+selected subset.
+[`as.data.frame()`](https://rdrr.io/r/base/as.data.frame.html) returns
+the table.
+
 ## Examples
 
 ``` r
@@ -88,10 +109,15 @@ mysterycall_twopart_power(
   wait_ref = 14, wait_trt = 21, phi = 1.7, n_sim = 50, seed = 1
 )
 #> <mysterycall two-part power: 2 sample size(s), 50 sims, alpha 0.050>
-#> # A tibble: 2 × 8
-#>   n_total n_ref n_trt pow_offer pow_wait mean_offered convergence_rate n_sim
-#>     <dbl> <dbl> <dbl>     <dbl>    <dbl>        <dbl>            <dbl> <dbl>
-#> 1     200   100   100      0.56     0.78         125.                1    50
-#> 2     400   200   200      0.9      0.96         252.                1    50
+#> # A tibble: 2 × 12
+#>   n_total n_ref n_trt pow_offer pow_wait n_valid pow_offer_failures_as_nonreje…¹
+#>     <dbl> <dbl> <dbl>     <dbl>    <dbl>   <int>                           <dbl>
+#> 1     200   100   100      0.56     0.78      50                            0.56
+#> 2     400   200   200      0.9      0.96      50                            0.9 
+#> # ℹ abbreviated name: ¹​pow_offer_failures_as_nonrejections
+#> # ℹ 5 more variables: pow_wait_failures_as_nonrejections <dbl>,
+#> #   mean_offered <dbl>, convergence_rate <dbl>, n_failed <dbl>, n_sim <dbl>
+#> n_total 200: offer 56.0%, wait 78.0% of 50 usable replicates; counting the 0 failed as non-rejections: offer 56.0%, wait 78.0% of 50 simulated
+#> n_total 400: offer 90.0%, wait 96.0% of 50 usable replicates; counting the 0 failed as non-rejections: offer 90.0%, wait 96.0% of 50 simulated
 # }
 ```

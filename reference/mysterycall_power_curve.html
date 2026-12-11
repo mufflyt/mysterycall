@@ -13,7 +13,7 @@ IRR scenario."><meta property="og:image" content="https://github.com/mufflyt/mys
 
     <a class="navbar-brand me-2" href="../index.html">mysterycall</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.7.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.7.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -112,7 +112,7 @@ IRR scenario."><meta property="og:image" content="https://github.com/mufflyt/mys
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>Plot power vs. physicians across IRR scenarios (NB GLMM)</h1>
-      <small class="dont-index">Source: <a href="https://github.com/mufflyt/mysterycall/blob/v1.7.0/R/power_curve.R" class="external-link"><code>R/power_curve.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/mufflyt/mysterycall/blob/v1.7.1/R/power_curve.R" class="external-link"><code>R/power_curve.R</code></a></small>
       <div class="d-none name"><code>mysterycall_power_curve.Rd</code></div>
     </div>
 
@@ -200,7 +200,9 @@ threshold used to compute <code>$min_n</code>. Default <code>0.80</code>.</p></d
 
 <dt><code>data</code></dt>
 <dd><p>Data frame with columns <code>n_physicians</code>, <code>irr_label</code>,
-<code>irr</code>, <code>power</code>, <code>ci_lower</code>, <code>ci_upper</code>.</p></dd>
+<code>irr</code>, <code>power</code>, <code>ci_lower</code>, <code>ci_upper</code>, <code>n_valid</code> (the denominator of
+<code>power</code>), <code>power_failures_as_nonrejections</code>, <code>n_sim</code> (its denominator)
+and <code>n_failed</code> (see <code><a href="mysterycall_nb_power.html">mysterycall_nb_power()</a></code>).</p></dd>
 
 <dt><code>min_n</code></dt>
 <dd><p>Named numeric. Minimum N achieving <code>target_power</code> for

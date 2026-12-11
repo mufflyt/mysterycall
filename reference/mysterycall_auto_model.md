@@ -103,8 +103,8 @@ The selected count model - either a `mysterycall_poisson_model` or
 
 - `lmm_defensible`:
 
-  Logical. `TRUE` when LMM residuals pass normality **and** outcome
-  range exceeds 30 days.
+  Logical. `TRUE` when LMM residuals pass normality, outcome range
+  exceeds 30 days, **and** the LMM converged without a singular fit.
 
 - `lmm_recommendation`:
 
@@ -270,8 +270,7 @@ print(result)
 #> --- Recommendation ---
 #> PRIMARY MODEL: Poisson GLMM (phi = 0.86 <= 1.5; no overdispersion). Report
 #>   incidence rate ratios (IRRs) with 95% Wald CIs. SENSITIVITY /
-#>   COMMUNICATION: LMM is not recommended: outcome range = 17 days (< 30). A
-#>   floor effect near zero violates the normality assumption. Stick with the
-#>   Poisson GLMM. Do not report LMM coefficients as primary results.
+#>   COMMUNICATION: LMM is not recommended: the LMM fit is singular. Stick
+#>   with the Poisson GLMM. Do not report LMM coefficients as primary results.
 #> 
 ```

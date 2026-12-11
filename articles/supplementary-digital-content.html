@@ -25,7 +25,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">mysterycall</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.7.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.7.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -140,7 +140,7 @@
       <img src="../logo.png" class="logo" alt=""><h1>Assembling supplementary digital content</h1>
             
       
-      <small class="dont-index">Source: <a href="https://github.com/mufflyt/mysterycall/blob/v1.7.0/vignettes/supplementary-digital-content.Rmd" class="external-link"><code>vignettes/supplementary-digital-content.Rmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/mufflyt/mysterycall/blob/v1.7.1/vignettes/supplementary-digital-content.Rmd" class="external-link"><code>vignettes/supplementary-digital-content.Rmd</code></a></small>
       <div class="d-none name"><code>supplementary-digital-content.Rmd</code></div>
     </div>
 
@@ -529,6 +529,10 @@ components:</p>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; $sentence</span></span>
 <span><span class="co">#&gt; [1] "The intraclass correlation (ICC) of the model for the random effect group 'npi' is 0. An ICC of 0 is considered low, suggesting that most variance is at the individual level rather than between groups of 'npi'."</span></span></code></pre></div>
+<p><code><a href="../reference/mysterycall_icc.html">mysterycall_icc()</a></code> warns if <code>wait_model</code>
+itself did not converge. With <code>n_boot &gt; 0</code>,
+negative-binomial bootstrap refits that do not converge are dropped from
+the interval and counted in <code>n_boot_failed</code>.</p>
 </div>
 <div class="section level2">
 <h2 id="a-priori-power">12. A priori power<a class="anchor" aria-label="anchor" href="#a-priori-power"></a>

@@ -17,7 +17,7 @@ offered subset, not the full sample."><meta property="og:image" content="https:/
 
     <a class="navbar-brand me-2" href="../index.html">mysterycall</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.7.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.7.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -116,7 +116,7 @@ offered subset, not the full sample."><meta property="og:image" content="https:/
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>Monte Carlo power for a two-part (offer + conditional wait) design</h1>
-      <small class="dont-index">Source: <a href="https://github.com/mufflyt/mysterycall/blob/v1.7.0/R/twopart_power.R" class="external-link"><code>R/twopart_power.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/mufflyt/mysterycall/blob/v1.7.1/R/twopart_power.R" class="external-link"><code>R/twopart_power.R</code></a></small>
       <div class="d-none name"><code>mysterycall_twopart_power.Rd</code></div>
     </div>
 
@@ -188,9 +188,15 @@ treatment group.</p></dd>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>An object of class <code>"mysterycall_twopart_power"</code>: a list with <code>table</code>
-(a tibble: <code>n_total</code>, <code>n_ref</code>, <code>n_trt</code>, <code>pow_offer</code>, <code>pow_wait</code>,
-<code>mean_offered</code>, <code>convergence_rate</code>, <code>n_sim</code>) and the call inputs.
-<code><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame()</a></code> returns the table.</p>
+(a tibble: <code>n_total</code>, <code>n_ref</code>, <code>n_trt</code>, <code>pow_offer</code>, <code>pow_wait</code>, <code>n_valid</code>,
+<code>pow_offer_failures_as_nonrejections</code>,
+<code>pow_wait_failures_as_nonrejections</code>, <code>mean_offered</code>, <code>convergence_rate</code>,
+<code>n_failed</code>, <code>n_sim</code>) and the call inputs. A replicate is usable only when
+both fits converged and both tests were computed; <code>pow_offer</code> and
+<code>pow_wait</code> are over the <code>n_valid</code> usable replicates, the
+<code>_failures_as_nonrejections</code> columns count every failed replicate as a
+non-rejection over <code>n_sim</code>, and a warning is issued when failures exceed
+5%.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -202,6 +208,21 @@ offer on the full sample and a negative-binomial model
 (<code><a href="https://rdrr.io/pkg/MASS/man/glm.nb.html" class="external-link">MASS::glm.nb()</a></code>) for the wait on the offered subset, and reports the power
 for the group effect in each part.</p>
     </div>
+    <div class="section level2">
+    <h2 id="when-many-replicates-fail">When many replicates fail<a class="anchor" aria-label="anchor" href="#when-many-replicates-fail"></a></h2>
+
+
+<p>The wait part is fitted with <code><a href="https://rdrr.io/pkg/MASS/man/glm.nb.html" class="external-link">MASS::glm.nb()</a></code>. When the simulated waits are
+close to Poisson (large <code>phi</code>), <code>glm.nb()</code> often cannot estimate the
+dispersion and its theta iteration stops at the limit; such a replicate is
+counted as failed. This can be common: in a synthetic check with
+<code>n_total = 60</code>, <code>phi = 50</code> and 60 replicates, 26 failed, giving wait power
+0.824 over the 34 usable replicates and 0.467 counting the 26 failures as
+non-rejections. At <code>phi = 1.7</code> none failed. When <code>n_failed</code> is not small,
+read the <code>_failures_as_nonrejections</code> columns alongside the conditional
+ones: the usable replicates are then a selected subset.
+<code><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame()</a></code> returns the table.</p>
+    </div>
 
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
@@ -211,11 +232,16 @@ for the group effect in each part.</p>
 <span class="r-in"><span>  wait_ref <span class="op">=</span> <span class="fl">14</span>, wait_trt <span class="op">=</span> <span class="fl">21</span>, phi <span class="op">=</span> <span class="fl">1.7</span>, n_sim <span class="op">=</span> <span class="fl">50</span>, seed <span class="op">=</span> <span class="fl">1</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> &lt;mysterycall two-part power: 2 sample size(s), 50 sims, alpha 0.050&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 2 × 8</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   n_total n_ref n_trt pow_offer pow_wait mean_offered convergence_rate n_sim</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>        <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>            <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span>     200   100   100      0.56     0.78         125.                1    50</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">2</span>     400   200   200      0.9      0.96         252.                1    50</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 2 × 12</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   n_total n_ref n_trt pow_offer pow_wait n_valid pow_offer_failures_as_nonreje…¹</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>                           <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span>     200   100   100      0.56     0.78      50                            0.56</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">2</span>     400   200   200      0.9      0.96      50                            0.9 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ abbreviated name: ¹​pow_offer_failures_as_nonrejections</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 5 more variables: pow_wait_failures_as_nonrejections &lt;dbl&gt;,</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;">#   mean_offered &lt;dbl&gt;, convergence_rate &lt;dbl&gt;, n_failed &lt;dbl&gt;, n_sim &lt;dbl&gt;</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> n_total 200: offer 56.0%, wait 78.0% of 50 usable replicates; counting the 0 failed as non-rejections: offer 56.0%, wait 78.0% of 50 simulated</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> n_total 400: offer 90.0%, wait 96.0% of 50 usable replicates; counting the 0 failed as non-rejections: offer 90.0%, wait 96.0% of 50 simulated</span>
 <span class="r-in"><span><span class="co"># }</span></span></span>
 </code></pre></div>
     </div>

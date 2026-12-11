@@ -469,6 +469,11 @@ mysterycall_random_effect_variance(wait_model$model)
 #> [1] "The intraclass correlation (ICC) of the model for the random effect group 'npi' is 0. An ICC of 0 is considered low, suggesting that most variance is at the individual level rather than between groups of 'npi'."
 ```
 
+[`mysterycall_icc()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_icc.md)
+warns if `wait_model` itself did not converge. With `n_boot > 0`,
+negative-binomial bootstrap refits that do not converge are dropped from
+the interval and counted in `n_boot_failed`.
+
 ## 12. A priori power
 
 Journals require the pre-specified power calculation.

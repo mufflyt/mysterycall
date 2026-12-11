@@ -264,7 +264,7 @@ cat(mysterycall_overdispersion_sentence(fit))
     #> [1] stats     graphics  grDevices utils     datasets  methods   base     
     #> 
     #> other attached packages:
-    #> [1] mysterycall_1.7.0
+    #> [1] mysterycall_1.7.1
     #> 
     #> loaded via a namespace (and not attached):
     #>  [1] gtable_0.3.6       xfun_0.63          bslib_0.12.0       ggplot2_4.0.5     

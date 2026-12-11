@@ -105,8 +105,21 @@ A list of class `mysterycall_nb_power` with elements:
 
 - `n_failed`:
 
-  Integer. Simulations whose glmmTMB fit failed or gave no p-value. They
-  are excluded; a warning is issued above 5%.
+  Integer. Simulations whose glmmTMB fit failed, did not converge
+  (optimizer code, non-positive-definite Hessian, non-finite or
+  separation-sized standard error) or gave no p-value. They are
+  excluded; a warning is issued above 5%.
+
+- `n_valid`:
+
+  Integer. Converged fits, the denominator of `power`
+  (`n_sim - n_failed`).
+
+- `power_failures_as_nonrejections`:
+
+  Numeric. Rejections divided by `n_sim`: the unconditional power,
+  counting every failed fit as a non-rejection. Report it beside `power`
+  when `n_failed > 0`.
 
 - `ci`:
 
@@ -224,4 +237,5 @@ print(result)
 #> NB Power Analysis (paired, within-physician)
 #>   Physicians: 36  Total calls: 72  Target IRR: 0.75  theta: 2.00
 #>   Estimated power: 41.0%  (95% CI: 34.4% to 47.9%)  [200 simulations, 0 failed, alpha=0.050]
+#>   Conditional on converged fits: 41.0% of 200 valid.  Failed fits as non-rejections: 41.0% of 200 simulated.
 ```

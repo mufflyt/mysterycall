@@ -25,7 +25,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">mysterycall</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.7.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.7.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -137,7 +137,7 @@
       <img src="../logo.png" class="logo" alt=""><h1>Design, power, and cleaning tools from three audit studies</h1>
             
       
-      <small class="dont-index">Source: <a href="https://github.com/mufflyt/mysterycall/blob/v1.7.0/vignettes/audit-study-tools.Rmd" class="external-link"><code>vignettes/audit-study-tools.Rmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/mufflyt/mysterycall/blob/v1.7.1/vignettes/audit-study-tools.Rmd" class="external-link"><code>vignettes/audit-study-tools.Rmd</code></a></small>
       <div class="d-none name"><code>audit-study-tools.Rmd</code></div>
     </div>
 
@@ -353,13 +353,21 @@ practice.)</p>
 <span>  wait_urban <span class="op">=</span> <span class="fl">20</span>, wait_rural <span class="op">=</span> <span class="fl">28</span>, phi <span class="op">=</span> <span class="fl">1.7</span>,</span>
 <span>  state_icc <span class="op">=</span> <span class="fl">0.05</span>, n_sim <span class="op">=</span> <span class="fl">20</span>, seed <span class="op">=</span> <span class="fl">1</span></span>
 <span><span class="op">)</span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 1 × 15</span></span></span>
-<span><span class="co">#&gt;   n_total n_rural n_urban power mean_log_effect mean_se median_se</span></span>
-<span><span class="co">#&gt;     <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>           <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span>     400      60     340  0.95           0.330   0.115     0.116</span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># ℹ 8 more variables: convergence_rate &lt;dbl&gt;, state_icc &lt;dbl&gt;,</span></span></span>
-<span><span class="co">#&gt; <span style="color: #949494;">#   sigma_state &lt;dbl&gt;, n_states &lt;dbl&gt;, n_subspecs &lt;dbl&gt;, n_extra_covars &lt;dbl&gt;,</span></span></span>
-<span><span class="co">#&gt; <span style="color: #949494;">#   n_sim &lt;dbl&gt;, n_failed &lt;int&gt;</span></span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 1 × 17</span></span></span>
+<span><span class="co">#&gt;   n_total n_rural n_urban power n_valid power_failures_as_nonr…¹ mean_log_effect</span></span>
+<span><span class="co">#&gt;     <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>                    <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>           <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span>     400      60     340  0.95      20                     0.95           0.330</span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># ℹ abbreviated name: ¹​power_failures_as_nonrejections</span></span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># ℹ 10 more variables: mean_se &lt;dbl&gt;, median_se &lt;dbl&gt;, convergence_rate &lt;dbl&gt;,</span></span></span>
+<span><span class="co">#&gt; <span style="color: #949494;">#   state_icc &lt;dbl&gt;, sigma_state &lt;dbl&gt;, n_states &lt;dbl&gt;, n_subspecs &lt;dbl&gt;,</span></span></span>
+<span><span class="co">#&gt; <span style="color: #949494;">#   n_extra_covars &lt;dbl&gt;, n_sim &lt;dbl&gt;, n_failed &lt;int&gt;</span></span></span></code></pre></div>
+<p><code>power</code> is over the <code>n_valid</code> simulated fits
+that converged; <code>power_failures_as_nonrejections</code> is over all
+<code>n_sim</code>, counting each of the <code>n_failed</code> fits that
+errored or did not converge as a non-rejection. A fit counts as
+converged only if the optimizer reported success, the Hessian is
+positive definite and the standard errors are finite and not
+separation-sized.</p>
 </div>
 </div>
 <div class="section level2">

@@ -87,7 +87,10 @@ A list of class `mysterycall_power_curve` (returned invisibly):
 - `data`:
 
   Data frame with columns `n_physicians`, `irr_label`, `irr`, `power`,
-  `ci_lower`, `ci_upper`.
+  `ci_lower`, `ci_upper`, `n_valid` (the denominator of `power`),
+  `power_failures_as_nonrejections`, `n_sim` (its denominator) and
+  `n_failed` (see
+  [`mysterycall_nb_power()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_nb_power.md)).
 
 - `min_n`:
 

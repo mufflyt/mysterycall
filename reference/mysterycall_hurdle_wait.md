@@ -60,7 +60,10 @@ mysterycall_hurdle_wait(
   If `TRUE` (default) model the wait with a **zero- truncated** count
   distribution fit on waits `> 0` (the hurdle already carries the
   not-obtained cases); if `FALSE` keep same-day (0-day) waits and fit an
-  untruncated count model.
+  untruncated count model. With `truncate_zero = TRUE` the exponentiated
+  count coefficient is the ratio of the untruncated mean parameters, not
+  the ratio of expected positive waits; the two differ (for example
+  1.523 against 1.500 in a synthetic check).
 
 - conf_level:
 
@@ -72,7 +75,11 @@ An object of class `"mysterycall_hurdle_wait"`: a list with `hurdle` (a
 tibble of odds ratios for the obtainment part) and `count` (a tibble of
 incidence-rate ratios for the wait part), each with `term`, `estimate`,
 `conf_low`, `conf_high`, `p_value`, plus `n_hurdle`, `n_count`, and the
-fitted `hurdle_model` / `count_model`.
+fitted `hurdle_model` / `count_model`, and `convergence`: a list with
+`hurdle` and `count`, each a list of `ok` (logical) and `reason`
+(character). A part that did not converge, or whose standard errors
+signal separation, raises a warning and is flagged when printed; its
+estimates should not be reported.
 [`as.data.frame()`](https://rdrr.io/r/base/as.data.frame.html) returns
 the two tables stacked with a `part` column. Requires the glmmTMB
 package.

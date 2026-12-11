@@ -15,7 +15,7 @@ count model with a structured recommendation attached."><meta property="og:image
 
     <a class="navbar-brand me-2" href="../index.html">mysterycall</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.7.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.7.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -114,7 +114,7 @@ count model with a structured recommendation attached."><meta property="og:image
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>Automatically select and compare wait-time models</h1>
-      <small class="dont-index">Source: <a href="https://github.com/mufflyt/mysterycall/blob/v1.7.0/R/auto_model.R" class="external-link"><code>R/auto_model.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/mufflyt/mysterycall/blob/v1.7.1/R/auto_model.R" class="external-link"><code>R/auto_model.R</code></a></small>
       <div class="d-none name"><code>mysterycall_auto_model.Rd</code></div>
     </div>
 
@@ -220,7 +220,8 @@ or <code>NA</code>.</p></dd>
 
 <dt><code>lmm_defensible</code></dt>
 <dd><p>Logical. <code>TRUE</code> when LMM residuals pass
-normality <strong>and</strong> outcome range exceeds 30 days.</p></dd>
+normality, outcome range exceeds 30 days, <strong>and</strong> the LMM converged
+without a singular fit.</p></dd>
 
 <dt><code>lmm_recommendation</code></dt>
 <dd><p>Character. Plain-language guidance on
@@ -374,9 +375,8 @@ The LMM and routing metadata live in <code>result$selection</code>.</p></li>
 <span class="r-out co"><span class="r-pr">#&gt;</span> --- Recommendation ---</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> PRIMARY MODEL: Poisson GLMM (phi = 0.86 &lt;= 1.5; no overdispersion). Report</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   incidence rate ratios (IRRs) with 95% Wald CIs. SENSITIVITY /</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   COMMUNICATION: LMM is not recommended: outcome range = 17 days (&lt; 30). A</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   floor effect near zero violates the normality assumption. Stick with the</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   Poisson GLMM. Do not report LMM coefficients as primary results.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   COMMUNICATION: LMM is not recommended: the LMM fit is singular. Stick</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   with the Poisson GLMM. Do not report LMM coefficients as primary results.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 </code></pre></div>
     </div>

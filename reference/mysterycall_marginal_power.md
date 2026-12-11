@@ -95,8 +95,15 @@ mysterycall_marginal_power(
 An object of class `"mysterycall_marginal_power"`: a list with `table`
 (a tibble: `n_subject`, `n_calls`, `pow_cond_interaction`,
 `pow_marg_unweighted`, `pow_marg_popweighted`, mean marginal estimates,
-`convergence_rate`, `family_summary`, `n_sim`) and `truth` (the true
-population-marginal condition effect in outcome units).
+`n_valid`, the same three powers with the suffix
+`_failures_as_nonrejections`, `convergence_rate`, `n_failed`,
+`family_summary`, `n_sim`) and `truth` (the true population-marginal
+condition effect in outcome units). A replicate counts as converged only
+when its fit converged and all three tests were computed; the three
+power columns share that one denominator, `n_valid`. `n_failed` counts
+the rest, and a warning is issued above 5%. The
+`_failures_as_nonrejections` columns count every failed replicate as a
+non-rejection, over `n_sim`.
 [`as.data.frame()`](https://rdrr.io/r/base/as.data.frame.html) returns
 the table. Requires the glmmTMB and marginaleffects packages.
 
@@ -112,13 +119,18 @@ mysterycall_marginal_power(
   n_sim = 40, seed = 1
 )
 #> <mysterycall marginal power: 2 sample size(s), 40 sims, true marginal effect 4.45>
-#> # A tibble: 2 × 10
+#> # A tibble: 2 × 15
 #>   n_subject n_calls pow_cond_interaction pow_marg_unweighted
 #>       <dbl>   <dbl>                <dbl>               <dbl>
 #> 1       150     300                0.075               0.825
 #> 2       300     600                0.1                 1    
-#> # ℹ 6 more variables: pow_marg_popweighted <dbl>, mean_marg_unw_est <dbl>,
-#> #   mean_marg_pop_est <dbl>, convergence_rate <dbl>, family_summary <chr>,
-#> #   n_sim <dbl>
+#> # ℹ 11 more variables: pow_marg_popweighted <dbl>, mean_marg_unw_est <dbl>,
+#> #   mean_marg_pop_est <dbl>, n_valid <int>,
+#> #   pow_cond_interaction_failures_as_nonrejections <dbl>,
+#> #   pow_marg_unweighted_failures_as_nonrejections <dbl>,
+#> #   pow_marg_popweighted_failures_as_nonrejections <dbl>,
+#> #   convergence_rate <dbl>, n_failed <dbl>, family_summary <chr>, n_sim <dbl>
+#> n_subject 150: 7.5% / 82.5% / 55.0% of 40 usable fits; counting the 0 failed as non-rejections: 7.5% / 82.5% / 55.0% of 40 simulated
+#> n_subject 300: 10.0% / 100.0% / 90.0% of 40 usable fits; counting the 0 failed as non-rejections: 10.0% / 100.0% / 90.0% of 40 simulated
 # }
 ```

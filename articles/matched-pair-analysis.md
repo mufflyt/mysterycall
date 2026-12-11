@@ -455,6 +455,11 @@ mysterycall_leave_one_out(fit, d, group = "caller", term = "scenarioMedicaid",
 #> 5 RA5              234   -0.510 0.600     0.272 0.0604  0.103   TRUE
 ```
 
+The `converged` column is `FALSE` for a refit that errored and, for
+glmmTMB models, for a refit whose optimizer or Hessian check failed;
+such a row still shows an estimate and a p-value, so read the flag
+before the numbers.
+
 ## 11. Power, for the next study
 
 Access audits have a two-part outcome — a binary offer on the full
@@ -469,12 +474,26 @@ mysterycall_twopart_power(
   n_total = c(200, 400), offer_ref = 0.75, offer_trt = 0.55,
   wait_ref = 14, wait_trt = 21, phi = 1.7, n_sim = 60, seed = 1)
 #> <mysterycall two-part power: 2 sample size(s), 60 sims, alpha 0.050>
-#> # A tibble: 2 × 8
-#>   n_total n_ref n_trt pow_offer pow_wait mean_offered convergence_rate n_sim
-#>     <dbl> <dbl> <dbl>     <dbl>    <dbl>        <dbl>            <dbl> <dbl>
-#> 1     200   100   100     0.783    0.817         130.                1    60
-#> 2     400   200   200     1        0.967         260.                1    60
+#> # A tibble: 2 × 12
+#>   n_total n_ref n_trt pow_offer pow_wait n_valid pow_offer_failures_as_nonreje…¹
+#>     <dbl> <dbl> <dbl>     <dbl>    <dbl>   <int>                           <dbl>
+#> 1     200   100   100     0.783    0.817      60                           0.783
+#> 2     400   200   200     1        0.967      60                           1    
+#> # ℹ abbreviated name: ¹​pow_offer_failures_as_nonrejections
+#> # ℹ 5 more variables: pow_wait_failures_as_nonrejections <dbl>,
+#> #   mean_offered <dbl>, convergence_rate <dbl>, n_failed <dbl>, n_sim <dbl>
+#> n_total 200: offer 78.3%, wait 81.7% of 60 usable replicates; counting the 0 failed as non-rejections: offer 78.3%, wait 81.7% of 60 simulated
+#> n_total 400: offer 100.0%, wait 96.7% of 60 usable replicates; counting the 0 failed as non-rejections: offer 100.0%, wait 96.7% of 60 simulated
 ```
+
+The table reports power two ways, each with its denominator. `pow_offer`
+and `pow_wait` are over the `n_valid` replicates in which both models
+converged and both tests were computed. The `_failures_as_nonrejections`
+columns are over all `n_sim` replicates, counting each of the `n_failed`
+failed replicates as a non-rejection. When every replicate converges the
+two agree. With near-Poisson waits (large `phi`) the negative-binomial
+fit often cannot estimate its dispersion and many replicates fail; read
+both values then.
 
 Any simulation-based power should be sanity-checked for calibration —
 the rejection rate under the null must sit near α.

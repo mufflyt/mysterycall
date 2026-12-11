@@ -63,6 +63,11 @@ A list of class `mysterycall_icc` with elements:
 
   Integer. Number of bootstrap replicates used.
 
+- `n_boot_failed`:
+
+  Integer. Bootstrap refits dropped because they errored or did not
+  converge.
+
 - `interpretation`:
 
   Character. One-sentence plain-language summary.

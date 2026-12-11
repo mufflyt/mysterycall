@@ -48,11 +48,11 @@ Other reporting:
 snap <- tempfile(fileext = ".txt")
 out  <- mysterycall_session_snapshot(file = snap, quiet = TRUE)
 print(out)
-#> Session snapshot: /tmp/RtmpDMv6ba/file23dc7c11d78.txt
+#> Session snapshot: /tmp/Rtmp3i4Cm7/file26074c3e6e2.txt
 #> ============================================================
 #> === REPRODUCIBILITY SNAPSHOT ===
 #> ============================================================
-#> Date/Time: 2026-12-11 14:18:08 UTC
+#> Date/Time: 2026-12-11 19:57:26 UTC
 #> R Version: R version 4.6.2 (2026-10-29)
 #> Platform:  x86_64-pc-linux-gnu
 #> 
@@ -62,7 +62,7 @@ print(out)
 #> === LOADED PACKAGES ===
 #> Matrix                         1.7-6
 #> ggplot2                        4.0.5
-#> mysterycall                    1.7.0
+#> mysterycall                    1.7.1
 #> stringdist                     0.9.17
 #> 
 #> === FULL SESSION INFO ===

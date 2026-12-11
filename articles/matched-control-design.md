@@ -356,12 +356,26 @@ mysterycall_twopart_power(
   n_total = c(120, 200), offer_ref = 0.78, offer_trt = 0.62,
   wait_ref = 18, wait_trt = 24, phi = 3, n_sim = 50, seed = 1)
 #> <mysterycall two-part power: 2 sample size(s), 50 sims, alpha 0.050>
-#> # A tibble: 2 × 8
-#>   n_total n_ref n_trt pow_offer pow_wait mean_offered convergence_rate n_sim
-#>     <dbl> <dbl> <dbl>     <dbl>    <dbl>        <dbl>            <dbl> <dbl>
-#> 1     120    60    60      0.38     0.6          84.6                1    50
-#> 2     200   100   100      0.76     0.88        140.                 1    50
+#> # A tibble: 2 × 12
+#>   n_total n_ref n_trt pow_offer pow_wait n_valid pow_offer_failures_as_nonreje…¹
+#>     <dbl> <dbl> <dbl>     <dbl>    <dbl>   <int>                           <dbl>
+#> 1     120    60    60      0.38     0.6       50                            0.38
+#> 2     200   100   100      0.76     0.88      50                            0.76
+#> # ℹ abbreviated name: ¹​pow_offer_failures_as_nonrejections
+#> # ℹ 5 more variables: pow_wait_failures_as_nonrejections <dbl>,
+#> #   mean_offered <dbl>, convergence_rate <dbl>, n_failed <dbl>, n_sim <dbl>
+#> n_total 120: offer 38.0%, wait 60.0% of 50 usable replicates; counting the 0 failed as non-rejections: offer 38.0%, wait 60.0% of 50 simulated
+#> n_total 200: offer 76.0%, wait 88.0% of 50 usable replicates; counting the 0 failed as non-rejections: offer 76.0%, wait 88.0% of 50 simulated
 ```
+
+The table reports power two ways, each with its denominator. `pow_offer`
+and `pow_wait` are over the `n_valid` replicates in which both models
+converged and both tests were computed. The `_failures_as_nonrejections`
+columns are over all `n_sim` replicates, counting each of the `n_failed`
+failed replicates as a non-rejection. When every replicate converges the
+two agree. With near-Poisson waits (large `phi`) the negative-binomial
+fit often cannot estimate its dispersion and many replicates fail; read
+both values then.
 
 ## Assumptions and limitations
 

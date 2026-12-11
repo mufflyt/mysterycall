@@ -25,7 +25,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">mysterycall</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.7.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.7.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -137,7 +137,7 @@
       <img src="../logo.png" class="logo" alt=""><h1>A matched-pair mystery-caller analysis</h1>
             
       
-      <small class="dont-index">Source: <a href="https://github.com/mufflyt/mysterycall/blob/v1.7.0/vignettes/matched-pair-analysis.Rmd" class="external-link"><code>vignettes/matched-pair-analysis.Rmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/mufflyt/mysterycall/blob/v1.7.1/vignettes/matched-pair-analysis.Rmd" class="external-link"><code>vignettes/matched-pair-analysis.Rmd</code></a></small>
       <div class="d-none name"><code>matched-pair-analysis.Rmd</code></div>
     </div>
 
@@ -534,6 +534,10 @@ in turn:</p>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span> RA3              236   -<span style="color: #BB0000;">0.621</span> 0.537     0.273 0.022<span style="text-decoration: underline;">9</span>  0.009<span style="text-decoration: underline;">26</span> TRUE     </span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span> RA4              228   -<span style="color: #BB0000;">0.637</span> 0.529     0.276 0.021<span style="text-decoration: underline;">2</span>  0.059<span style="text-decoration: underline;">6</span>  TRUE     </span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">5</span> RA5              234   -<span style="color: #BB0000;">0.510</span> 0.600     0.272 0.060<span style="text-decoration: underline;">4</span>  0.103   TRUE</span></span></code></pre></div>
+<p>The <code>converged</code> column is <code>FALSE</code> for a refit
+that errored and, for glmmTMB models, for a refit whose optimizer or
+Hessian check failed; such a row still shows an estimate and a p-value,
+so read the flag before the numbers.</p>
 </div>
 <div class="section level2">
 <h2 id="power-for-the-next-study">11. Power, for the next study<a class="anchor" aria-label="anchor" href="#power-for-the-next-study"></a>
@@ -546,11 +550,25 @@ powered. <code><a href="../reference/mysterycall_twopart_power.html">mysterycall
 <span>  n_total <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">200</span>, <span class="fl">400</span><span class="op">)</span>, offer_ref <span class="op">=</span> <span class="fl">0.75</span>, offer_trt <span class="op">=</span> <span class="fl">0.55</span>,</span>
 <span>  wait_ref <span class="op">=</span> <span class="fl">14</span>, wait_trt <span class="op">=</span> <span class="fl">21</span>, phi <span class="op">=</span> <span class="fl">1.7</span>, n_sim <span class="op">=</span> <span class="fl">60</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
 <span><span class="co">#&gt; &lt;mysterycall two-part power: 2 sample size(s), 60 sims, alpha 0.050&gt;</span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 2 × 8</span></span></span>
-<span><span class="co">#&gt;   n_total n_ref n_trt pow_offer pow_wait mean_offered convergence_rate n_sim</span></span>
-<span><span class="co">#&gt;     <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>        <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>            <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span>     200   100   100     0.783    0.817         130.                1    60</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span>     400   200   200     1        0.967         260.                1    60</span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 2 × 12</span></span></span>
+<span><span class="co">#&gt;   n_total n_ref n_trt pow_offer pow_wait n_valid pow_offer_failures_as_nonreje…¹</span></span>
+<span><span class="co">#&gt;     <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>                           <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span>     200   100   100     0.783    0.817      60                           0.783</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span>     400   200   200     1        0.967      60                           1    </span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># ℹ abbreviated name: ¹​pow_offer_failures_as_nonrejections</span></span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># ℹ 5 more variables: pow_wait_failures_as_nonrejections &lt;dbl&gt;,</span></span></span>
+<span><span class="co">#&gt; <span style="color: #949494;">#   mean_offered &lt;dbl&gt;, convergence_rate &lt;dbl&gt;, n_failed &lt;dbl&gt;, n_sim &lt;dbl&gt;</span></span></span>
+<span><span class="co">#&gt; n_total 200: offer 78.3%, wait 81.7% of 60 usable replicates; counting the 0 failed as non-rejections: offer 78.3%, wait 81.7% of 60 simulated</span></span>
+<span><span class="co">#&gt; n_total 400: offer 100.0%, wait 96.7% of 60 usable replicates; counting the 0 failed as non-rejections: offer 100.0%, wait 96.7% of 60 simulated</span></span></code></pre></div>
+<p>The table reports power two ways, each with its denominator.
+<code>pow_offer</code> and <code>pow_wait</code> are over the
+<code>n_valid</code> replicates in which both models converged and both
+tests were computed. The <code>_failures_as_nonrejections</code> columns
+are over all <code>n_sim</code> replicates, counting each of the
+<code>n_failed</code> failed replicates as a non-rejection. When every
+replicate converges the two agree. With near-Poisson waits (large
+<code>phi</code>) the negative-binomial fit often cannot estimate its
+dispersion and many replicates fail; read both values then.</p>
 <p>Any simulation-based power should be sanity-checked for calibration —
 the rejection rate under the null must sit near α.
 <code><a href="../reference/mysterycall_type_i_check.html">mysterycall_type_i_check()</a></code> turns an observed null-rejection

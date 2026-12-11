@@ -29,7 +29,7 @@ population-weighted marginal condition effect."><meta property="og:image" conten
 
     <a class="navbar-brand me-2" href="../index.html">mysterycall</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.7.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.7.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -128,7 +128,7 @@ population-weighted marginal condition effect."><meta property="og:image" conten
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>Monte Carlo power for a population-marginal, post-stratification-weighted effect in a paired-call design</h1>
-      <small class="dont-index">Source: <a href="https://github.com/mufflyt/mysterycall/blob/v1.7.0/R/marginal_power.R" class="external-link"><code>R/marginal_power.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/mufflyt/mysterycall/blob/v1.7.1/R/marginal_power.R" class="external-link"><code>R/marginal_power.R</code></a></small>
       <div class="d-none name"><code>mysterycall_marginal_power.Rd</code></div>
     </div>
 
@@ -232,8 +232,15 @@ Default <code>1.5</code>.</p></dd>
     <p>An object of class <code>"mysterycall_marginal_power"</code>: a list with <code>table</code>
 (a tibble: <code>n_subject</code>, <code>n_calls</code>, <code>pow_cond_interaction</code>,
 <code>pow_marg_unweighted</code>, <code>pow_marg_popweighted</code>, mean marginal estimates,
-<code>convergence_rate</code>, <code>family_summary</code>, <code>n_sim</code>) and <code>truth</code>
+<code>n_valid</code>, the same three powers with the suffix
+<code>_failures_as_nonrejections</code>, <code>convergence_rate</code>, <code>n_failed</code>,
+<code>family_summary</code>, <code>n_sim</code>) and <code>truth</code>
 (the true population-marginal condition effect in outcome units).
+A replicate counts as converged only when its fit converged and all three
+tests were computed; the three power columns share that one denominator,
+<code>n_valid</code>. <code>n_failed</code> counts the rest, and a warning is issued above 5%.
+The <code>_failures_as_nonrejections</code> columns count every failed replicate as
+a non-rejection, over <code>n_sim</code>.
 <code><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame()</a></code> returns the table. Requires the <span class="pkg">glmmTMB</span> and
 <span class="pkg">marginaleffects</span> packages.</p>
     </div>
@@ -249,14 +256,19 @@ Default <code>1.5</code>.</p></dd>
 <span class="r-in"><span>  n_sim <span class="op">=</span> <span class="fl">40</span>, seed <span class="op">=</span> <span class="fl">1</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> &lt;mysterycall marginal power: 2 sample size(s), 40 sims, true marginal effect 4.45&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 2 × 10</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 2 × 15</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   n_subject n_calls pow_cond_interaction pow_marg_unweighted</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>       <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>                <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>               <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span>       150     300                0.075               0.825</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">2</span>       300     600                0.1                 1    </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 6 more variables: pow_marg_popweighted &lt;dbl&gt;, mean_marg_unw_est &lt;dbl&gt;,</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;">#   mean_marg_pop_est &lt;dbl&gt;, convergence_rate &lt;dbl&gt;, family_summary &lt;chr&gt;,</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;">#   n_sim &lt;dbl&gt;</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 11 more variables: pow_marg_popweighted &lt;dbl&gt;, mean_marg_unw_est &lt;dbl&gt;,</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;">#   mean_marg_pop_est &lt;dbl&gt;, n_valid &lt;int&gt;,</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;">#   pow_cond_interaction_failures_as_nonrejections &lt;dbl&gt;,</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;">#   pow_marg_unweighted_failures_as_nonrejections &lt;dbl&gt;,</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;">#   pow_marg_popweighted_failures_as_nonrejections &lt;dbl&gt;,</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;">#   convergence_rate &lt;dbl&gt;, n_failed &lt;dbl&gt;, family_summary &lt;chr&gt;, n_sim &lt;dbl&gt;</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> n_subject 150: 7.5% / 82.5% / 55.0% of 40 usable fits; counting the 0 failed as non-rejections: 7.5% / 82.5% / 55.0% of 40 simulated</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> n_subject 300: 10.0% / 100.0% / 90.0% of 40 usable fits; counting the 0 failed as non-rejections: 10.0% / 100.0% / 90.0% of 40 simulated</span>
 <span class="r-in"><span><span class="co"># }</span></span></span>
 </code></pre></div>
     </div>

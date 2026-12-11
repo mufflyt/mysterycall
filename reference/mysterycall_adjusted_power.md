@@ -91,11 +91,15 @@ mysterycall_adjusted_power(
 
 A one-row
 [`tibble::tibble()`](https://tibble.tidyverse.org/reference/tibble.html):
-`n_total`, `n_rural`, `n_urban`, `power` (rural-effect rejection rate),
-`mean_log_effect`, `mean_se`, `median_se`, `convergence_rate`,
-`state_icc`, `sigma_state`, `n_states`, `n_subspecs`, `n_extra_covars`,
-`n_sim`, `n_failed` (fits that failed; power is over successful fits and
-a warning is issued above 5%). Pair with
+`n_total`, `n_rural`, `n_urban`, `power` (rural-effect rejection rate
+over the `n_valid` converged fits), `n_valid`,
+`power_failures_as_nonrejections` (rejections over `n_sim`, counting
+every failed fit as a non-rejection), `mean_log_effect`, `mean_se`,
+`median_se` (over converged fits), `convergence_rate`, `state_icc`,
+`sigma_state`, `n_states`, `n_subspecs`, `n_extra_covars`, `n_sim`,
+`n_failed` (fits that errored or did not converge: optimizer code,
+non-positive-definite Hessian, non-finite or separation-sized standard
+error; a warning is issued above 5%). Pair with
 [`mysterycall_find_mde()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_find_mde.md)
 to solve for a detectable effect, or call across an `n_total` grid for a
 power curve.
@@ -125,12 +129,13 @@ if (requireNamespace("glmmTMB", quietly = TRUE)) {
     state_icc = 0.05, n_sim = 20, seed = 1
   )
 }
-#> # A tibble: 1 × 15
-#>   n_total n_rural n_urban power mean_log_effect mean_se median_se
-#>     <dbl>   <dbl>   <dbl> <dbl>           <dbl>   <dbl>     <dbl>
-#> 1     400      60     340  0.95           0.330   0.115     0.116
-#> # ℹ 8 more variables: convergence_rate <dbl>, state_icc <dbl>,
-#> #   sigma_state <dbl>, n_states <dbl>, n_subspecs <dbl>, n_extra_covars <dbl>,
-#> #   n_sim <dbl>, n_failed <int>
+#> # A tibble: 1 × 17
+#>   n_total n_rural n_urban power n_valid power_failures_as_nonr…¹ mean_log_effect
+#>     <dbl>   <dbl>   <dbl> <dbl>   <int>                    <dbl>           <dbl>
+#> 1     400      60     340  0.95      20                     0.95           0.330
+#> # ℹ abbreviated name: ¹​power_failures_as_nonrejections
+#> # ℹ 10 more variables: mean_se <dbl>, median_se <dbl>, convergence_rate <dbl>,
+#> #   state_icc <dbl>, sigma_state <dbl>, n_states <dbl>, n_subspecs <dbl>,
+#> #   n_extra_covars <dbl>, n_sim <dbl>, n_failed <int>
 # }
 ```

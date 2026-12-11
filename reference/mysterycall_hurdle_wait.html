@@ -21,7 +21,7 @@ pscl::hurdle(), which cannot cluster."><meta property="og:image" content="https:
 
     <a class="navbar-brand me-2" href="../index.html">mysterycall</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.7.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.7.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -120,7 +120,7 @@ pscl::hurdle(), which cannot cluster."><meta property="og:image" content="https:
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>Two-part hurdle model for a mystery-caller wait time</h1>
-      <small class="dont-index">Source: <a href="https://github.com/mufflyt/mysterycall/blob/v1.7.0/R/hurdle_wait.R" class="external-link"><code>R/hurdle_wait.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/mufflyt/mysterycall/blob/v1.7.1/R/hurdle_wait.R" class="external-link"><code>R/hurdle_wait.R</code></a></small>
       <div class="d-none name"><code>mysterycall_hurdle_wait.Rd</code></div>
     </div>
 
@@ -186,7 +186,10 @@ or <code>"poisson"</code>.</p></dd>
 <dd><p>If <code>TRUE</code> (default) model the wait with a <strong>zero-
 truncated</strong> count distribution fit on waits <code>&gt; 0</code> (the hurdle already
 carries the not-obtained cases); if <code>FALSE</code> keep same-day (0-day) waits and
-fit an untruncated count model.</p></dd>
+fit an untruncated count model. With <code>truncate_zero = TRUE</code> the
+exponentiated count coefficient is the ratio of the untruncated mean
+parameters, not the ratio of expected positive waits; the two differ
+(for example 1.523 against 1.500 in a synthetic check).</p></dd>
 
 
 <dt id="arg-conf-level">conf_level<a class="anchor" aria-label="anchor" href="#arg-conf-level"></a></dt>
@@ -199,7 +202,11 @@ fit an untruncated count model.</p></dd>
 (a tibble of odds ratios for the obtainment part) and <code>count</code> (a tibble of
 incidence-rate ratios for the wait part), each with <code>term</code>, <code>estimate</code>,
 <code>conf_low</code>, <code>conf_high</code>, <code>p_value</code>, plus <code>n_hurdle</code>, <code>n_count</code>, and the
-fitted <code>hurdle_model</code> / <code>count_model</code>. <code><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame()</a></code> returns the two
+fitted <code>hurdle_model</code> / <code>count_model</code>, and <code>convergence</code>: a list with
+<code>hurdle</code> and <code>count</code>, each a list of <code>ok</code> (logical) and <code>reason</code>
+(character). A part that did not converge, or whose standard errors signal
+separation, raises a warning and is flagged when printed; its estimates
+should not be reported. <code><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame()</a></code> returns the two
 tables stacked with a <code>part</code> column. Requires the <span class="pkg">glmmTMB</span> package.</p>
     </div>
     <div class="section level2">

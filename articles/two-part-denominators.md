@@ -115,7 +115,9 @@ or heavy attrition upstream. Report the pair, always, and report the
 denominator of each.
 
 [`mysterycall_hurdle_wait()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_hurdle_wait.md)
-fits both stages together and keeps the denominators distinct;
+fits both stages together and keeps the denominators distinct (its
+`$convergence` element says, per stage, whether the fit converged, and a
+stage that did not is flagged when printed);
 [`mysterycall_twopart_power()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_twopart_power.md)
 does power for the same structure, which matters because the two stages
 have very different effective sample sizes.
