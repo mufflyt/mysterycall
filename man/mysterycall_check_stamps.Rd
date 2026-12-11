@@ -11,7 +11,10 @@ mysterycall_check_stamps(...)
 }
 \value{
 Invisibly, the shared hash. Errors when any value is unstamped or
-when the stamps differ, naming the values and what differs.
+when the stamps differ, naming the values and what differs. Stamps that
+carry a \code{data_fingerprint} (see the \code{data} argument of
+\code{\link[=mysterycall_stamp]{mysterycall_stamp()}}) must also agree on it; stamps without one are not
+compared on data.
 }
 \description{
 Check that a set of stamped values came from one analysis run

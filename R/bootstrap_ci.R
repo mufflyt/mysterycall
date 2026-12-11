@@ -17,6 +17,14 @@
 #'   `1 - alpha/2` percentiles. Default 0.05.
 #' @param stat Character. Statistic to bootstrap. One of
 #'   `"proportion"` (mean of a 0/1 variable), `"mean"`, or `"median"`.
+#' @param cluster Character scalar or NULL. Name of a cluster id column (for
+#'   example the physician NPI or practice id). When supplied, each replicate
+#'   resamples whole clusters with replacement (see
+#'   [mysterycall_cluster_resample()]) instead of individual rows, so the
+#'   interval reflects calls being correlated within a cluster. Within a
+#'   `group_col` level only that level's clusters are resampled. Rows whose
+#'   outcome is `NA` are dropped first; the remaining rows must have no `NA`
+#'   cluster id. Default `NULL` (row-level bootstrap, unchanged behaviour).
 #'
 #' @return A data frame with one row per group (or `"Overall"` when
 #'   `group_col` is `NULL`) and columns:
@@ -39,6 +47,8 @@
 #'   accepted  = rbinom(200, 1, 0.6)
 #' )
 #' mysterycall_bootstrap_ci(df, "accepted", group_col = "insurance", seed = 1)
+#' df$npi <- rep(sprintf("npi%02d", 1:40), each = 5)
+#' mysterycall_bootstrap_ci(df, "accepted", cluster = "npi", seed = 1)
 #'
 #' @seealso [mysterycall_acceptance_rate()], [mysterycall_wait_time_summary()]
 #'   for model-based outcome summaries; [mysterycall_compare_waves()] for
@@ -53,7 +63,8 @@ mysterycall_bootstrap_ci <- function(
     n_boot    = 2000L,
     seed      = NULL,
     alpha     = 0.05,
-    stat      = c("proportion", "mean", "median")
+    stat      = c("proportion", "mean", "median"),
+    cluster   = NULL
 ) {
   stat <- match.arg(stat)
 
@@ -81,6 +92,10 @@ mysterycall_bootstrap_ci <- function(
       ), call. = FALSE)
     }
   }
+  if (!is.null(cluster)) {
+    checkmate::assert_string(cluster)
+    checkmate::assert_choice(cluster, names(data))
+  }
   if (is.null(n_boot)) {
     stop("`n_boot` must not be NULL.", call. = FALSE)
   }
@@ -105,8 +120,9 @@ mysterycall_bootstrap_ci <- function(
   )
 
   # ---- helper: bootstrap one group ------------------------------------
-  .boot_group <- function(y, label) {
-    y <- y[!is.na(y)]
+  .boot_group <- function(y, label, cl = NULL) {
+    keep <- !is.na(y)
+    y <- y[keep]
     n <- length(y)
     if (n == 0L) {
       return(data.frame(
@@ -120,7 +136,12 @@ mysterycall_bootstrap_ci <- function(
       ))
     }
     obs_stat <- stat_fn(y)
-    boot_stats <- replicate(n_boot, stat_fn(sample(y, size = n, replace = TRUE)))
+    boot_stats <- if (is.null(cl)) {
+      replicate(n_boot, stat_fn(sample(y, size = n, replace = TRUE)))
+    } else {
+      rows <- .mc_cluster_rows(cl[keep], cluster)
+      replicate(n_boot, stat_fn(y[.mc_cluster_draw(rows)$idx]))
+    }
     probs <- c(alpha / 2, 1 - alpha / 2)
     ci    <- stats::quantile(boot_stats, probs = probs, names = FALSE)
     data.frame(
@@ -136,14 +157,16 @@ mysterycall_bootstrap_ci <- function(
 
   # ---- run by group or overall ----------------------------------------
   if (is.null(group_col)) {
-    result <- .boot_group(data[[outcome_col]], "Overall")
+    result <- .boot_group(data[[outcome_col]], "Overall",
+                          if (!is.null(cluster)) data[[cluster]])
   } else {
     gv     <- data[[group_col]]
     groups <- if (is.factor(gv)) levels(gv) else sort(unique(as.character(gv)))
     gv_chr <- as.character(gv)
     rows <- lapply(groups, function(g) {
       idx <- gv_chr == g & !is.na(gv_chr)
-      .boot_group(data[[outcome_col]][idx], g)
+      .boot_group(data[[outcome_col]][idx], g,
+                  if (!is.null(cluster)) data[[cluster]][idx])
     })
     result <- do.call(rbind, rows)
     rownames(result) <- NULL

@@ -152,6 +152,10 @@ viridis
 xls
 xlsx
 zipcode
+NANP
+normalizer
+resamples
+crosswalk
 Nakagawa
 Schielzeth
 lognormal
