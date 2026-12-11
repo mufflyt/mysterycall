@@ -7,8 +7,9 @@
 mysterycall_recalibration_assessment(
   observed,
   predicted,
-  family = "binomial",
-  plot = TRUE
+  family = c("binomial", "poisson"),
+  plot = TRUE,
+  basis = c("apparent", "held_out", "external")
 )
 }
 \arguments{
@@ -16,12 +17,23 @@ mysterycall_recalibration_assessment(
 
 \item{predicted}{Numeric vector of predicted values/probabilities from the model.}
 
-\item{family}{Character. Outcome distribution: \code{"binomial"} or \code{"poisson"}. Default is \code{"binomial"}.}
+\item{family}{Character. Outcome distribution: \code{"binomial"} or \code{"poisson"}.
+Default is \code{"binomial"}. Any other value is an error. For \code{"binomial"},
+\code{observed} must contain only 0/1 (or \code{TRUE}/\code{FALSE}) values.}
 
 \item{plot}{Logical. If TRUE, returns a calibration plot. Default is TRUE.}
+
+\item{basis}{Character. Where \code{predicted} came from relative to the data the
+model was fitted on: \code{"apparent"} (scored on the fitting data),
+\code{"held_out"} (a test split or cross-validation fold) or \code{"external"}
+(a separate dataset). Default \code{"apparent"}, which triggers a warning:
+a maximum-likelihood GLM scored on its own fitting data has calibration
+intercept 0 and slope 1 by construction, so the result says nothing about
+calibration.}
 }
 \value{
-A list containing the calibration intercept, slope, and optionally a ggplot2 calibration curve.
+A list containing the calibration intercept, slope, \code{basis}, and
+optionally a ggplot2 calibration curve.
 }
 \description{
 Assesses the calibration of predicted values against observed outcomes

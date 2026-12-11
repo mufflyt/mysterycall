@@ -37,8 +37,11 @@ NULL
 #' 2020-vintage RUCA file, or join on ZIP rather than tract.
 #'
 #' @param ruca_code Numeric vector of RUCA codes (typically integer or decimal,
-#'   e.g. 1, 2, 3.1, 10.6). `NA` values are returned as `na_label`.
-#' @param urban_max Numeric. RUCA codes `<= urban_max` are classified as Urban.
+#'   e.g. 1, 2, 3.1, 10.6). Secondary codes are classified by their primary
+#'   code (`floor()`), so 6.1 is classified like 6. `NA`, 99 ("not coded") and
+#'   any code whose primary code is outside 1-10 are returned as `na_label`.
+#' @param urban_max Numeric. Primary RUCA codes `<= urban_max` are classified
+#'   as Urban.
 #'   Default `3`.
 #' @param suburban_max Numeric. RUCA codes `> urban_max` and `<= suburban_max`
 #'   are classified as Suburban. Default `6`.
@@ -52,7 +55,7 @@ NULL
 #'
 #' @return Character vector the same length as `ruca_code` with values from
 #'   `labels` (`"Urban"`, `"Suburban"`, `"Rural"` by default) or `na_label`
-#'   (`"Unknown"` by default) for `NA` inputs.  When `as_factor = TRUE`,
+#'   (`"Unknown"` by default) for `NA`, 99 and out-of-range inputs.  When `as_factor = TRUE`,
 #'   returns an ordered factor with levels `c(labels, na_label)`.
 #'
 #' @seealso [mysterycall_assign_region()], [mysterycall_classify_practice_setting()],
@@ -92,11 +95,14 @@ mysterycall_classify_ruca <- function(ruca_code,
     stop("`na_label` must be a single character string.", call. = FALSE)
   }
 
+  # Secondary codes (3.1, 10.6) belong to their primary code; 99 ("not coded")
+  # and anything outside 1-10 is not a RUCA class.
+  primary <- floor(ruca_code)
   result <- ifelse(
-    is.na(ruca_code), na_label,
-    ifelse(ruca_code <= urban_max,    labels[[1L]],
-    ifelse(ruca_code <= suburban_max, labels[[2L]],
-                                      labels[[3L]]))
+    is.na(primary) | primary < 1 | primary > 10, na_label,
+    ifelse(primary <= urban_max,    labels[[1L]],
+    ifelse(primary <= suburban_max, labels[[2L]],
+                                    labels[[3L]]))
   )
 
   if (as_factor) {

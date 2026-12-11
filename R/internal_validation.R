@@ -84,15 +84,47 @@ mysterycall_temporal_validation <- function(data, outcome, predictors, time_col,
 #'
 #' @param observed Numeric vector of actual observed outcomes.
 #' @param predicted Numeric vector of predicted values/probabilities from the model.
-#' @param family Character. Outcome distribution: `"binomial"` or `"poisson"`. Default is `"binomial"`.
+#' @param family Character. Outcome distribution: `"binomial"` or `"poisson"`.
+#'   Default is `"binomial"`. Any other value is an error. For `"binomial"`,
+#'   `observed` must contain only 0/1 (or `TRUE`/`FALSE`) values.
+#' @param basis Character. Where `predicted` came from relative to the data the
+#'   model was fitted on: `"apparent"` (scored on the fitting data),
+#'   `"held_out"` (a test split or cross-validation fold) or `"external"`
+#'   (a separate dataset). Default `"apparent"`, which triggers a warning:
+#'   a maximum-likelihood GLM scored on its own fitting data has calibration
+#'   intercept 0 and slope 1 by construction, so the result says nothing about
+#'   calibration.
 #' @param plot Logical. If TRUE, returns a calibration plot. Default is TRUE.
-#' @return A list containing the calibration intercept, slope, and optionally a ggplot2 calibration curve.
+#' @return A list containing the calibration intercept, slope, `basis`, and
+#'   optionally a ggplot2 calibration curve.
 #' @export
-mysterycall_recalibration_assessment <- function(observed, predicted, family = "binomial", plot = TRUE) {
+mysterycall_recalibration_assessment <- function(observed, predicted,
+                                                 family = c("binomial", "poisson"),
+                                                 plot = TRUE,
+                                                 basis = c("apparent", "held_out", "external")) {
   if (!requireNamespace("ggplot2", quietly = TRUE)) {
     stop("Package 'ggplot2' is required.", call. = FALSE)
   }
-  
+  family <- match.arg(family)
+  basis <- match.arg(basis)
+  if (length(observed) != length(predicted)) {
+    stop("`observed` and `predicted` must have the same length.", call. = FALSE)
+  }
+  if (family == "binomial") {
+    obs_ok <- observed[!is.na(observed)]
+    if (!(is.logical(obs_ok) || (is.numeric(obs_ok) && all(obs_ok %in% c(0, 1))))) {
+      stop("For family = \"binomial\", `observed` must contain only 0/1 values.",
+           call. = FALSE)
+    }
+    observed <- as.numeric(observed)
+  }
+  if (basis == "apparent") {
+    warning("Calibration assessed on the model's own fitting data (basis = ",
+            "\"apparent\"): intercept 0 and slope 1 hold by construction for a ",
+            "maximum-likelihood GLM. Use held-out or external predictions.",
+            call. = FALSE)
+  }
+
   cal_data <- data.frame(Obs = observed, Pred = predicted)
   
   # Fit calibration model
@@ -131,6 +163,7 @@ mysterycall_recalibration_assessment <- function(observed, predicted, family = "
   return(list(
     calibration_intercept = intercept,
     calibration_slope = slope,
+    basis = basis,
     plot = p
   ))
 }
@@ -218,11 +251,24 @@ mysterycall_provider_split_simulation <- function(data, outcome, predictors, clu
 #' @param predictors Character vector of predictor candidates.
 #' @param n_boot Integer. Number of bootstrap replicates. Default is 100.
 #' @param p_threshold Numeric. Alpha level to define significance/retention (default is 0.05).
-#' @param family Character. Model family: `"poisson"`, `"nbinom"`, or `"binomial"`. Default is `"binomial"`.
-#' @return A data frame containing the retention frequency (percentage) for each predictor.
+#' @param family Character. Model family: `"binomial"` (default) or `"poisson"`.
+#' @param cluster Character or `NULL`. Optional cluster column (e.g. practice or
+#'   physician ID). When given, whole clusters are resampled with replacement
+#'   instead of individual rows, so within-cluster correlation is preserved.
+#' @param seed Integer or `NULL`. When given, the resampling is reproducible
+#'   and the caller's random-number state is left untouched.
+#' @details A predictor is "retained" in a replicate when its smallest
+#'   coefficient p-value is below `p_threshold`. Coefficients are matched to
+#'   predictors through the model's term mapping, so a factor's level
+#'   coefficients count for that factor only (`"age"` never matches
+#'   `"age_cat"`). Replicates whose fit fails are dropped, and retention is a
+#'   percentage of the successful fits (`N_Success`), not of `n_boot`.
+#' @return A data frame with `Predictor`, `Retention_Count`,
+#'   `Retention_Frequency` (percent of successful fits) and `N_Success`.
 #' @export
 mysterycall_bootstrap_predictor_stability <- function(data, outcome, predictors, n_boot = 100,
-                                                      p_threshold = 0.05, family = "binomial") {
+                                                      p_threshold = 0.05, family = "binomial",
+                                                      cluster = NULL, seed = NULL) {
   checkmate::assert_data_frame(data, min.rows = 1L)
   checkmate::assert_string(outcome, min.chars = 1L)
   checkmate::assert_character(predictors, min.len = 1L, any.missing = FALSE,
@@ -231,56 +277,68 @@ mysterycall_bootstrap_predictor_stability <- function(data, outcome, predictors,
   checkmate::assert_count(n_boot, positive = TRUE)
   checkmate::assert_number(p_threshold, lower = 0, upper = 1)
   checkmate::assert_choice(family, c("binomial", "poisson"))
+  checkmate::assert_choice(cluster, names(data), null.ok = TRUE)
+  checkmate::assert_count(seed, null.ok = TRUE)
+  if (!is.null(seed)) withr::local_seed(seed)
 
   # Clean complete cases first to avoid NA mismatch issues in bootstrap iterations
-  data <- clean_complete_cases(data, outcome, predictors)
-  
+  data <- clean_complete_cases(data, outcome, predictors, extra_cols = cluster)
+
   n_obs <- nrow(data)
   selection_counts <- setNames(rep(0L, length(predictors)), predictors)
-  
-  formula_str <- sprintf("%s ~ %s", outcome, paste(predictors, collapse = " + "))
-  formula <- stats::as.formula(formula_str)
-  
+  n_success <- 0L
+
+  formula <- stats::reformulate(predictors, response = outcome)
+  glm_family <- if (family == "binomial") stats::binomial(link = "logit") else stats::poisson(link = "log")
+  cluster_rows <- if (!is.null(cluster)) split(seq_len(n_obs), as.character(data[[cluster]]))
+
   cat("Running bootstrap predictor-retention stability loops...\n")
   pb <- utils::txtProgressBar(min = 0, max = n_boot, style = 3)
-  
+
   for (i in seq_len(n_boot)) {
-    # Bootstrap resample
-    boot_idx <- sample(1:n_obs, replace = TRUE)
-    boot_data <- data[boot_idx, ]
-    
-    fit <- if (family == "binomial") {
-      tryCatch(stats::glm(formula, data = boot_data, family = stats::binomial(link = "logit")), error = function(e) NULL)
+    boot_idx <- if (is.null(cluster)) {
+      sample.int(n_obs, replace = TRUE)
     } else {
-      # Use basic GLM Poisson for bootstrap speed
-      tryCatch(stats::glm(formula, data = boot_data, family = stats::poisson(link = "log")), error = function(e) NULL)
+      unlist(cluster_rows[sample.int(length(cluster_rows), replace = TRUE)], use.names = FALSE)
     }
-    
-    if (!is.null(fit)) {
-      coefs <- tryCatch(stats::coef(summary(fit)), error = function(e) NULL)
-      if (!is.null(coefs)) {
-        for (pred in predictors) {
-          # Match predictor term in coefficient rownames
-          row_match <- grep(pred, rownames(coefs))
-          if (length(row_match) > 0) {
-            p_val <- min(coefs[row_match, 4])
-            if (!is.na(p_val) && p_val < p_threshold) {
-              selection_counts[[pred]] <- selection_counts[[pred]] + 1L
-            }
-          }
+    boot_data <- data[boot_idx, , drop = FALSE]
+
+    fit <- tryCatch(stats::glm(formula, data = boot_data, family = glm_family),
+                    error = function(e) NULL)
+    coefs <- if (!is.null(fit)) tryCatch(stats::coef(summary(fit)), error = function(e) NULL)
+
+    if (!is.null(coefs)) {
+      n_success <- n_success + 1L
+      # Map each coefficient to the term (predictor) it belongs to.
+      mm <- stats::model.matrix(fit)
+      labels <- gsub("^`|`$", "", attr(stats::terms(fit), "term.labels"))
+      coef_term <- stats::setNames(c(NA, labels)[attr(mm, "assign") + 1L], colnames(mm))
+      row_term <- coef_term[rownames(coefs)]
+      for (pred in predictors) {
+        p_vals <- coefs[which(row_term == pred), 4]
+        p_vals <- p_vals[!is.na(p_vals)]
+        if (length(p_vals) > 0 && min(p_vals) < p_threshold) {
+          selection_counts[[pred]] <- selection_counts[[pred]] + 1L
         }
       }
     }
     utils::setTxtProgressBar(pb, i)
   }
   close(pb)
-  
+
+  if (n_success == 0L) {
+    warning("No bootstrap fit succeeded; retention frequencies are NA.", call. = FALSE)
+  }
+
   stability_df <- data.frame(
     Predictor = names(selection_counts),
     Retention_Count = as.integer(selection_counts),
-    Retention_Frequency = round((as.integer(selection_counts) / n_boot) * 100, 1)
+    Retention_Frequency = if (n_success > 0L) {
+      round((as.integer(selection_counts) / n_success) * 100, 1)
+    } else NA_real_,
+    N_Success = n_success
   ) %>%
     arrange(desc(Retention_Frequency))
-  
+
   return(stability_df)
 }

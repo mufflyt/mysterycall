@@ -313,7 +313,16 @@ mysterycall_cmh_test <- function(
 #' @param conf_level Numeric. Interval confidence level. Default `0.95`.
 #'
 #' @return A [tibble::tibble()] with columns (optional `group`), `category`,
-#'   `n`, `total`, `proportion`, `ci_lower`, `ci_upper`, `method`.
+#'   `n`, `total`, `n_missing`, `proportion`, `ci_lower`, `ci_upper`, `method`.
+#'   Every category gets a row even with zero events: a logical `var` always
+#'   yields `FALSE` and `TRUE` rows, a factor yields all of its levels, and in
+#'   the grouped path every group lists every category seen in the column.
+#'
+#' @details Missing values in `var` are excluded from `total` (the
+#'   denominator) and counted in `n_missing`, so the proportions are among
+#'   non-missing responses. Rows with a missing `group_var` are dropped from
+#'   the grouped output. A block whose `total` is 0 (all missing) gets `NA`
+#'   proportions and intervals.
 #'
 #' @family categorical
 #' @importFrom tibble tibble
@@ -337,11 +346,21 @@ mysterycall_prevalence_ci <- function(
   checkmate::assert_names(names(data), must.include = need)
   checkmate::assert_number(conf_level, lower = 0.5, upper = 0.999)
 
+  # Categories come from the whole column so a level with zero events (or a
+  # group missing a level) still gets a row: logical -> FALSE/TRUE, factor ->
+  # its levels, anything else -> sorted observed values.
+  col <- data[[var]]
+  lv <- if (is.logical(col)) c("FALSE", "TRUE")
+        else if (is.factor(col)) levels(col)
+        else sort(unique(as.character(col[!is.na(col)])))
+
   one_block <- function(x, grp_label) {
+    n_missing <- sum(is.na(x))
     x <- x[!is.na(x)]
     total <- length(x)
-    counts <- table(x)
+    counts <- table(factor(as.character(x), levels = lv))
     cats <- names(counts)
+    prop <- if (total > 0) round(as.integer(counts) / total, 3) else NA_real_
     ci <- t(vapply(seq_along(cats), function(i) {
       cnt <- as.integer(counts[i])
       switch(method,
@@ -359,7 +378,8 @@ mysterycall_prevalence_ci <- function(
       category   = cats,
       n          = as.integer(counts),
       total      = total,
-      proportion = round(as.integer(counts) / total, 3),
+      n_missing  = n_missing,
+      proportion = prop,
       ci_lower   = round(ci[, 1], 3),
       ci_upper   = round(ci[, 2], 3),
       method     = method
@@ -371,10 +391,7 @@ mysterycall_prevalence_ci <- function(
   if (is.null(group_var)) {
     return(tibble::as_tibble(one_block(data[[var]], NULL)))
   }
-  parts <- lapply(
-    split(data[[var]], as.character(data[[group_var]])),
-    function(x) x
-  )
+  parts <- split(data[[var]], as.character(data[[group_var]]))
   res <- do.call(rbind, Map(function(x, g) one_block(x, g), parts, names(parts)))
   tibble::as_tibble(res)
 }

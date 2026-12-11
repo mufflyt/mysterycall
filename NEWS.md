@@ -73,6 +73,43 @@ New functions:
 
 ## Behaviour changes
 
+- `mysterycall_classify_ruca()` classifies secondary codes by their primary
+  code (`floor()`), so 3.1 is now Urban (was Suburban) and 6.1 is Suburban
+  (was Rural), matching codes 3 and 6. 99 ("not coded") and any primary code
+  outside 1-10 now return `na_label` instead of "Rural".
+- `mysterycall_prevalence_ci()` returns a row for every category even with
+  zero events: a logical variable always gives `FALSE` and `TRUE` rows (a
+  zero-event `TRUE` row used to vanish together with its upper bound), factors
+  keep unused levels, and in the grouped path every group lists every
+  category. New column `n_missing`; `NA` values are still excluded from
+  `total` and an all-`NA` block gives `NA` proportions.
+- `mysterycall_bootstrap_predictor_stability()` matches coefficients to
+  predictors through the model's term mapping (`"age"` no longer matches
+  `"age_cat"` or `"language"`), divides by the number of successful fits
+  instead of `n_boot` (new column `N_Success`, warning when none succeed),
+  and gains `cluster = NULL` (resample whole clusters) and `seed = NULL`
+  (reproducible, caller RNG untouched). Retention frequencies can change.
+- `mysterycall_predict_appointment()` keeps rows with a missing covariate in
+  place (`NA` prediction and interval) instead of recycling standard errors
+  onto the wrong rows, warns when an interval cannot be computed, messages
+  when `re.form` includes random effects (the interval still reflects only
+  fixed-effect uncertainty) and records this in `attr(, "ci_basis")`.
+- `mysterycall_recalibration_assessment()` errors on a `family` other than
+  `"binomial"` or `"poisson"` (it used to fall back to Poisson silently),
+  requires a 0/1 outcome for `"binomial"`, and gains
+  `basis = c("apparent", "held_out", "external")`. The default `"apparent"`
+  warns, because calibration on the fitting data is intercept 0 / slope 1 by
+  construction; the basis is returned in the result. Pass the real basis to
+  silence the warning.
+- `mysterycall_impute_calls()` now uses the Barnard and Rubin (1999)
+  small-sample degrees of freedom (complete-data df = observations minus
+  fixed effects) that its documentation already claimed; it computed Rubin's
+  (1987) formula before. Pooled intervals and p-values are slightly wider in
+  small samples, and the df is finite when the between-imputation variance
+  is 0.
+- `withr` moved from Suggests to Imports: package code calls it
+  unconditionally (seeded resampling, slot assignment, bootstrap CIs).
+
 - `mysterycall_clean_data()` and `mysterycall_clean_data_keep_identifiers()`
   now decode `transfers_col` from the REDCap 1-4 dropdown (1 = none,
   4 = more than two) to a 0-3 count and add `<transfers_col>_censored`. The
