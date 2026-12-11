@@ -122,13 +122,15 @@ collect <- function(pkg, test_file) {
                  power_uncond = sum(rep_d$p[clean] < 0.05) / n_sim),
     power = pw$value$power, n_failed = pw$value$n_failed,
     uncond = nul(pw$value$power_failures_as_nonrejections),
-    n_warn = length(pw$warnings))
+    n_valid = nul(pw$value$n_valid), n_warn = length(pw$warnings),
+    print = utils::capture.output(print(pw$value)))
 
   # D4 power_curve on the same cell
   pc <- quiet(mysterycall_power_curve(
     n_range = 10, irr_values = 0.75, calls_per_physician = 2L, theta = 50,
     baseline_mean = 21, sigma_u = 0, n_sim = 60, seed = 42L, plot = FALSE))
   out$d4 <- list(cols = names(pc$data), power = pc$data$power,
+                 n_valid = nul(pc$data$n_valid),
                  n_failed = nul(pc$data$n_failed),
                  uncond = nul(pc$data$power_failures_as_nonrejections))
 
@@ -169,7 +171,9 @@ collect <- function(pkg, test_file) {
                    power_clean = mean(rep5$p[!rep5$bad] < 0.05)),
       pow_cond = tab$pow_cond_interaction, pow_unw = tab$pow_marg_unweighted,
       pow_pop = tab$pow_marg_popweighted, rate = tab$convergence_rate,
-      n_failed = nul(tab$n_failed), n_warn = length(mp$warnings))
+      n_failed = nul(tab$n_failed), n_valid = nul(tab$n_valid),
+      uncond = nul(tab$pow_cond_interaction_failures_as_nonrejections),
+      n_warn = length(mp$warnings))
   }
 
   # D6 icc: (a) a model recorded as not converged; (b) bootstrap refits
@@ -241,6 +245,95 @@ collect <- function(pkg, test_file) {
          irr = a$irr_table)
   })
 
+  # D10 adjusted_power: hand replica of the design and the loop, same seed
+  nt <- 60L; n_st <- 8L; phi10 <- 50; n_sim10 <- 30L
+  set.seed(11)
+  lam <- 0.6 * 10 + 0.4 * 14
+  sig <- sqrt(0.02 / 0.98 * log(1 + 1 / lam + 1 / phi10))
+  rural <- rbinom(nt, 1, 0.4)
+  state <- sample.int(n_st, nt, replace = TRUE)
+  subspec <- sample.int(3L, nt, replace = TRUE)
+  sub_eff <- c(0, rnorm(2L, 0, 0.25))
+  rep10 <- do.call(rbind, lapply(seq_len(n_sim10), function(i) {
+    u <- rnorm(n_st, 0, sig)
+    eta <- log(10) + ifelse(rural == 1, log(14 / 10), 0) + sub_eff[subspec] +
+      u[state]
+    dat <- data.frame(y = rnbinom(nt, mu = exp(eta), size = phi10),
+                      rural = rural, state = factor(state),
+                      subspec = factor(subspec))
+    fit <- tryCatch(quiet(glmmTMB::glmmTMB(
+      y ~ rural + subspec + (1 | state), family = glmmTMB::nbinom2,
+      data = dat)), error = function(e) NULL)
+    if (is.null(fit)) return(data.frame(err = TRUE, bad = NA, p = NA))
+    data.frame(err = FALSE, bad = diag_fit(fit)$bad,
+               p = quiet(summary(fit)$coefficients$cond["rural", 4]))
+  }))
+  cl10 <- !rep10$err & !rep10$bad
+  ap <- cap(mysterycall_adjusted_power(
+    n_total = nt, rural_frac = 0.4, wait_urban = 10, wait_rural = 14,
+    phi = phi10, state_icc = 0.02, n_states = n_st, n_subspecs = 3,
+    n_extra_covars = 0, n_sim = n_sim10, seed = 11))
+  out$d10 <- list(
+    indep = list(errors = sum(rep10$err), bad = sum(!rep10$err & rep10$bad),
+                 power_all = mean(rep10$p[!rep10$err] < 0.05),
+                 power_clean = mean(rep10$p[cl10] < 0.05),
+                 power_uncond = sum(rep10$p[cl10] < 0.05) / n_sim10),
+    power = ap$value$power, n_failed = ap$value$n_failed,
+    rate = ap$value$convergence_rate, n_valid = nul(ap$value$n_valid),
+    uncond = nul(ap$value$power_failures_as_nonrejections),
+    n_warn = length(ap$warnings))
+
+  # D11 twopart_power: hand replica (stats::glm and MASS::glm.nb), same seed
+  nt <- 60L; n_sim11 <- 60L
+  set.seed(5)
+  n_trt <- round(nt * 0.5)
+  group <- c(rep(0L, nt - n_trt), rep(1L, n_trt))
+  p_off <- ifelse(group == 1L, 0.5, 0.7)
+  mu_w <- ifelse(group == 1L, 9, 6)
+  rep11 <- t(vapply(seq_len(n_sim11), function(i) {
+    offered <- rbinom(nt, 1, p_off)
+    wait <- rep(NA_real_, nt)
+    has <- offered == 1L
+    if (any(has)) wait[has] <- rnbinom(sum(has), mu = mu_w[has], size = 50)
+    dat <- data.frame(offered = offered, wait = wait, group = group)
+    of <- quiet(stats::glm(offered ~ group, family = stats::binomial(),
+                           data = dat))
+    sub <- dat[has, , drop = FALSE]
+    if (length(unique(sub$group)) < 2L || nrow(sub) < 6L)
+      return(c(op = NA, wp = NA, bad = 1, th = 0))
+    wf <- tryCatch(quiet(MASS::glm.nb(wait ~ group, data = sub)),
+                   error = function(e) NULL)
+    if (is.null(wf)) return(c(op = NA, wp = NA, bad = 1, th = 0))
+    co <- summary(of)$coefficients
+    cw <- summary(wf)$coefficients
+    se <- c(co[, 2], cw[, 2])
+    c(op = co["group", 4], wp = cw["group", 4],
+      bad = as.numeric(!isTRUE(of$converged) || !isTRUE(wf$converged) ||
+                         !is.null(wf$th.warn) || any(!is.finite(se)) ||
+                         any(se > 100)),
+      th = as.numeric(!is.null(wf$th.warn)))
+  }, numeric(4)))
+  ok11 <- rep11[, "bad"] == 0
+  tp <- cap(mysterycall_twopart_power(nt, offer_ref = 0.7, offer_trt = 0.5,
+                                      wait_ref = 6, wait_trt = 9, phi = 50,
+                                      n_sim = n_sim11, seed = 5))
+  tt <- as.data.frame(tp$value)
+  out$d11 <- list(
+    indep = list(bad = sum(!ok11), theta_warn = sum(rep11[, "th"]),
+                 no_p = sum(is.na(rep11[, "wp"])),
+                 offer_all = mean(rep11[, "op"] < 0.05, na.rm = TRUE),
+                 wait_all = mean(rep11[, "wp"] < 0.05, na.rm = TRUE),
+                 offer_clean = mean(rep11[ok11, "op"] < 0.05),
+                 wait_clean = mean(rep11[ok11, "wp"] < 0.05),
+                 offer_uncond = sum(rep11[ok11, "op"] < 0.05) / n_sim11,
+                 wait_uncond = sum(rep11[ok11, "wp"] < 0.05) / n_sim11),
+    pow_offer = tt$pow_offer, pow_wait = tt$pow_wait,
+    rate = tt$convergence_rate, n_failed = nul(tt$n_failed),
+    n_valid = nul(tt$n_valid),
+    offer_uncond = nul(tt$pow_offer_failures_as_nonrejections),
+    wait_uncond = nul(tt$pow_wait_failures_as_nonrejections),
+    n_warn = length(tp$warnings))
+
   # clean, well-identified inputs: results must be identical across versions
   d <- clean_counts()
   d$obtained <- 1L
@@ -262,7 +355,16 @@ collect <- function(pkg, test_file) {
       gfit, transform(d, site = substr(phys, 1, 2)), group = "site",
       term = "insMedicaid"))$table),
     model_metrics = unlist(mysterycall_model_metrics(m_clean)),
-    auto_model = out$d9[[2]]$irr)
+    auto_model = out$d9[[2]]$irr,
+    adjusted_power = unlist(quiet(mysterycall_adjusted_power(
+      n_total = 200, rural_frac = 0.4, wait_urban = 10, wait_rural = 14,
+      phi = 2, state_icc = 0.05, n_states = 10, n_subspecs = 3,
+      n_extra_covars = 0, n_sim = 20, seed = 3))[
+        c("power", "mean_log_effect", "mean_se", "median_se",
+          "convergence_rate", "n_failed")]),
+    twopart_power = as.data.frame(quiet(mysterycall_twopart_power(
+      200, 0.7, 0.5, 14, 21, 1.7, n_sim = 60, seed = 1)))[
+        c("pow_offer", "pow_wait", "mean_offered", "convergence_rate")])
   if (!is.null(out$d5)) {
     out$clean$marginal_power <- as.data.frame(quiet(mysterycall_marginal_power(
       n_subject = 80, cell_means = c(14, 18, 17, 24), sigma_subject = 0.4,
@@ -413,7 +515,7 @@ add("The defect in every section is the same: a glmmTMB fit that returned withou
 
 add("## The shared check: `.mc_fit_ok()` in `R/utils-validation.R`")
 src_diff("utils-validation.R")
-test_line("the fit check passes a clean, well-identified fit")
+test_line("the fit check passes a clean fit and rejects a forced failure")
 
 add("## Defect 1. `mysterycall_hurdle_wait()`, hurdle part under complete separation")
 add("Data: 30 physicians, Commercial obtains 30 of 30, Medicaid about half (seed 1).")
@@ -444,36 +546,40 @@ for (i in 1:2) {
 L <- c(L, "")
 add("Discrepancy before: both fits failed by glmmTMB's own diagnostics and both came back as a finite ratio with a p-value and no warning. After: one warning each, the part is flagged.")
 src_diff("hurdle_wait.R")
-test_line("hurdle_wait warns when the count part did not converge")
+test_line("hurdle_wait flags whichever part did not converge (forced)")
+test_line("hurdle_wait agrees with each count fit's own diagnostics")
 why("same files as defect 1: no small-cluster or near-Poisson count design, and the function muffled the glmmTMB warning a test could have caught.")
 add("Downstream callers: no research caller.")
 
 add("## Defect 3. `mysterycall_nb_power()`, non-converged fits counted as successes")
 add("Configuration: 10 physicians, 2 calls each, IRR 0.75, theta 50, baseline 21, sigma_u 0, 60 simulations, seed 42.")
-add("| Quantity | Independent (hand replica of the loop) | v1.7.0 | Fixed |\n|---|---|---|---|\n| Fits that errored | %d | | |\n| Fits that returned but are bad | %d of 60 | | |\n| `n_failed` | %d | %d | %d |\n| Power over all returned fits | %s | %s | |\n| Power over clean fits (`power`) | %s | | %s |\n| Power, failures as non-rejections | %s | %s | %s |\n| Warnings reaching the caller | | %d | %d |",
+add("| Quantity | Independent (hand replica of the loop) | v1.7.0 | Fixed |\n|---|---|---|---|\n| Fits that errored | %d | | |\n| Fits that returned but are bad | %d of 60 | | |\n| `n_failed` | %d | %d | %d |\n| Power over all returned fits | %s | %s | |\n| Power over clean fits (`power`) | %s | | %s |\n| Power, failures as non-rejections | %s | %s | %s |\n| Warnings reaching the caller | | %d | %d |\n| Denominators returned (`n_valid` / `n_sim`) | %d / 60 | absent / 60 | %s / 60 |",
     n$d3$indep$errors, n$d3$indep$bad, n$d3$indep$errors + n$d3$indep$bad,
     o$d3$n_failed, n$d3$n_failed, f3(n$d3$indep$power_all), f3(o$d3$power),
     f3(n$d3$indep$power_clean), f3(n$d3$power), f3(n$d3$indep$power_uncond),
-    f3(o$d3$uncond), f3(n$d3$uncond), o$d3$n_warn, n$d3$n_warn)
+    f3(o$d3$uncond), f3(n$d3$uncond), o$d3$n_warn, n$d3$n_warn,
+    60L - n$d3$indep$errors - n$d3$indep$bad, fi(n$d3$n_valid))
+L <- c(L, "`print()` after the fix:", "", "```", n$d3$print, "```", "")
 add("Discrepancy before: reported `n_failed` %d against a true %d of 60, no warning, and power %s taken over all returned fits. After: `n_failed` %d, `power` %s over clean fits, and `power_failures_as_nonrejections` %s; all three match the hand replica.",
     o$d3$n_failed, n$d3$indep$errors + n$d3$indep$bad, f3(o$d3$power),
     n$d3$n_failed, f3(n$d3$power), f3(n$d3$uncond))
 src_diff("nb_power.R")
-test_line("nb_power counts non-converged simulated fits as failed")
+test_line("nb_power counts non-converged fits as failed and reports both powers")
 why("the only test of `n_failed` (`test-adversarial-icc-power.R`) makes fits fail by mocking `glmmTMB()` to throw, so it exercised the error path only. No test compared `n_failed` with the diagnostics of the simulated fits.")
 add("Downstream callers: lizeth (`mysterycall_nb_power`); private_equity through `mysterycall_power_curve`.")
 
 add("## Defect 4. `mysterycall_power_curve()` dropped the failure count")
 add("Same cell as defect 3 (n_range 10, IRR 0.75, 60 simulations, seed 42).")
-add("| Quantity | Independent | v1.7.0 | Fixed |\n|---|---|---|---|\n| `$data$power` | %s clean, %s all fits | %s | %s |\n| `$data$n_failed` | %d | %s | %s |\n| `$data$power_failures_as_nonrejections` | %s | %s | %s |",
+add("| Quantity | Independent | v1.7.0 | Fixed |\n|---|---|---|---|\n| `$data$power` | %s clean, %s all fits | %s | %s |\n| `$data$n_failed` | %d | %s | %s |\n| `$data$power_failures_as_nonrejections` | %s | %s | %s |\n| `$data$n_valid` | %d | %s | %s |",
     f3(n$d3$indep$power_clean), f3(n$d3$indep$power_all), f3(o$d4$power),
     f3(n$d4$power), n$d3$indep$errors + n$d3$indep$bad, fi(o$d4$n_failed),
     fi(n$d4$n_failed), f3(n$d3$indep$power_uncond), f3(o$d4$uncond),
-    f3(n$d4$uncond))
+    f3(n$d4$uncond), 60L - n$d3$indep$errors - n$d3$indep$bad,
+    fi(o$d4$n_valid), fi(n$d4$n_valid))
 add("Discrepancy before: the curve had no failure column at all, so a cell resting on %d bad fits of 60 looked like any other. After: both columns are carried.",
     n$d3$indep$errors + n$d3$indep$bad)
 src_diff("power_curve.R")
-test_line("power_curve carries n_failed and the unconditional power into $data")
+test_line("power_curve carries both powers with their denominators")
 why("`test-cov-power_curve.R` pinned the exact column list of `$data` without a failure column, so the omission was the tested behaviour.")
 add("Downstream callers: private_equity (`mysterycall_power_curve`).")
 
@@ -482,19 +588,21 @@ if (is.null(n$d5)) {
   add("NOT EXECUTED end to end: the marginaleffects package was not available when this file was generated. Only the mocked aggregation test below covers this defect.")
 } else {
   add("Configuration: 12 subjects, cell means 20, 15, 22, 12, sigma_subject 0, phi 50, negbin, 30 simulations, seed 7.")
-  add("| Quantity | Independent (hand replica) | v1.7.0 | Fixed |\n|---|---|---|---|\n| Bad fits | %d of 30 | | |\n| `convergence_rate` | %s | %s | %s |\n| `n_failed` | %d | %s | %s |\n| Interaction power, all fits | %s | %s | |\n| Interaction power, clean fits | %s | | %s |\n| Unweighted / population-weighted marginal power | | %s / %s | %s / %s |\n| Warnings reaching the caller | | %d | %d |",
+  add("| Quantity | Independent (hand replica) | v1.7.0 | Fixed |\n|---|---|---|---|\n| Bad fits | %d of 30 | | |\n| `convergence_rate` | %s | %s | %s |\n| `n_failed` | %d | %s | %s |\n| Interaction power, all fits | %s | %s | |\n| Interaction power, clean fits | %s | | %s |\n| Unweighted / population-weighted marginal power | | %s / %s | %s / %s |\n| Warnings reaching the caller | | %d | %d |\n| `n_valid` | %d | %s | %s |\n| Interaction power, failures as non-rejections (over 30) | %s | %s | %s |",
       n$d5$indep$bad, f3(1 - n$d5$indep$bad / 30), f3(o$d5$rate),
       f3(n$d5$rate), n$d5$indep$bad, fi(o$d5$n_failed), fi(n$d5$n_failed),
       f3(n$d5$indep$power_all), f3(o$d5$pow_cond),
       f3(n$d5$indep$power_clean), f3(n$d5$pow_cond), f3(o$d5$pow_unw),
       f3(o$d5$pow_pop), f3(n$d5$pow_unw), f3(n$d5$pow_pop), o$d5$n_warn,
-      n$d5$n_warn)
+      n$d5$n_warn, 30L - n$d5$indep$bad, fi(o$d5$n_valid), fi(n$d5$n_valid),
+      f3(n$d5$indep$power_clean * (30 - n$d5$indep$bad) / 30), f3(o$d5$uncond),
+      f3(n$d5$uncond))
   add("Discrepancy before: `convergence_rate` %s against a true %s, and the three power columns each dropped their own NA values, so they could rest on different denominators. After: `convergence_rate` %s, `n_failed` %s, one denominator (usable fits: converged, with all three tests computed).",
       f3(o$d5$rate), f3(1 - n$d5$indep$bad / 30), f3(n$d5$rate),
       fi(n$d5$n_failed))
 }
 src_diff("marginal_power.R")
-test_line("marginal power uses one denominator, the usable fits")
+test_line("marginal power uses one denominator and reports both powers")
 why("`test-marginal-power.R` asserts that the power columns lie in [0, 1] and never reads `convergence_rate`; every design it uses is well identified.")
 add("Downstream callers: no research caller.")
 
@@ -584,6 +692,44 @@ test_line("auto_model does not call a singular LMM defensible")
 why("`test-adversarial-auto-model.R` expected `lmm_defensible` TRUE whenever Shapiro-Wilk and the range passed, on a dataset (seed 42) whose LMM is singular, so the test encoded the defect. All `auto_model` tests wrap the call in `suppressWarnings()`.")
 add("Downstream callers: lizeth and grace-ent (`mysterycall_auto_model`).")
 
+add("## Defect 10. `mysterycall_adjusted_power()`, non-converged fits counted as successes")
+add("Configuration: 60 calls, rural fraction 0.4, waits 10 and 14, phi 50, state ICC 0.02, 8 states, 3 subspecialties, no extra covariates, 30 simulations, seed 11.")
+add("| Quantity | Independent (hand replica of the design and loop) | v1.7.0 | Fixed |\n|---|---|---|---|\n| Fits that errored | %d | | |\n| Fits that returned but are bad (optimizer code, pdHess or SE) | %d of 30 | | |\n| `n_failed` | %d | %d | %d |\n| `convergence_rate` | %s | %s | %s |\n| Power over all returned fits | %s | %s | |\n| Power over converged fits (`power`) | %s | | %s |\n| Power, failures as non-rejections | %s | %s | %s |\n| Denominators returned (`n_valid` / `n_sim`) | %d / 30 | absent / 30 | %s / 30 |\n| Warnings reaching the caller | | %d | %d |",
+    n$d10$indep$errors, n$d10$indep$bad, n$d10$indep$errors + n$d10$indep$bad,
+    o$d10$n_failed, n$d10$n_failed,
+    f3(1 - (n$d10$indep$errors + n$d10$indep$bad) / 30), f3(o$d10$rate),
+    f3(n$d10$rate), f3(n$d10$indep$power_all), f3(o$d10$power),
+    f3(n$d10$indep$power_clean), f3(n$d10$power),
+    f3(n$d10$indep$power_uncond), f3(o$d10$uncond), f3(n$d10$uncond),
+    30L - n$d10$indep$errors - n$d10$indep$bad, fi(n$d10$n_valid),
+    o$d10$n_warn, n$d10$n_warn)
+add("Discrepancy before: `n_failed` %d and `convergence_rate` %s against a true %d bad fits of 30; `ok` was set to 1 for every fit that returned. After: `n_failed` %d, and both powers match the hand replica. The mean and median standard error and the mean log effect are now taken over converged fits only.",
+    o$d10$n_failed, f3(o$d10$rate), n$d10$indep$errors + n$d10$indep$bad,
+    n$d10$n_failed)
+why("`test-adjusted-power.R` checks that the columns exist and that power rises with sample size on well-identified designs; no test compared `n_failed` or `convergence_rate` with the diagnostics of the simulated fits.")
+src_diff("adjusted_power.R")
+test_line("adjusted_power counts non-converged fits as failed and reports both powers")
+add("Downstream callers: none found in lizeth, grace-ent or private_equity.")
+
+add("## Defect 11. `mysterycall_twopart_power()`, `convergence_rate` meant only \"a p-value exists\"")
+add("Configuration: 60 calls, offer 0.70 against 0.50, waits 6 against 9, phi 50, 60 simulations, seed 5. The offer part is `stats::glm()` and the wait part `MASS::glm.nb()`; neither has a Hessian flag, so the check is IRLS convergence, the theta iteration (`th.warn`) and the standard errors.")
+add("| Quantity | Independent (hand replica) | v1.7.0 | Fixed |\n|---|---|---|---|\n| Replicates with a bad fit or no test | %d of 60 (%d with the theta iteration not converged, %d with no wait test) | | |\n| `n_failed` | %d | %s | %s |\n| `convergence_rate` | %s | %s | %s |\n| Offer power: all / usable / failures as non-rejections | %s / %s / %s | %s / absent / absent | %s / %s |\n| Wait power: all / usable / failures as non-rejections | %s / %s / %s | %s / absent / absent | %s / %s |\n| Denominators returned (`n_valid` / `n_sim`) | %d / 60 | absent / 60 | %s / 60 |\n| Warnings reaching the caller | | %d | %d |",
+    n$d11$indep$bad, n$d11$indep$theta_warn, n$d11$indep$no_p,
+    n$d11$indep$bad, fi(o$d11$n_failed), fi(n$d11$n_failed),
+    f3(1 - n$d11$indep$bad / 60), f3(o$d11$rate), f3(n$d11$rate),
+    f3(n$d11$indep$offer_all), f3(n$d11$indep$offer_clean),
+    f3(n$d11$indep$offer_uncond), f3(o$d11$pow_offer), f3(n$d11$pow_offer),
+    f3(n$d11$offer_uncond), f3(n$d11$indep$wait_all),
+    f3(n$d11$indep$wait_clean), f3(n$d11$indep$wait_uncond),
+    f3(o$d11$pow_wait), f3(n$d11$pow_wait), f3(n$d11$wait_uncond),
+    60L - n$d11$indep$bad, fi(n$d11$n_valid), o$d11$n_warn, n$d11$n_warn)
+add("Discrepancy before: `convergence_rate` %s against a true %s, no failure count, and each power column dropped its own NA values. After: `n_failed` %s, one denominator for both parts (replicates where both fits converged and both tests were computed), and both powers match the hand replica. Nearly all failures here are the negative binomial theta iteration hitting its limit on near-Poisson waits.",
+    f3(o$d11$rate), f3(1 - n$d11$indep$bad / 60), fi(n$d11$n_failed))
+why("`test-twopart-power.R` uses phi 1.5 to 1.7, where `MASS::glm.nb()` converges, and asserts ranges and monotonicity; `convergence_rate` was never compared with the fits.")
+src_diff("twopart_power.R")
+test_line("twopart_power counts non-converged replicates as failed and reports both powers")
+add("Downstream callers: none found in lizeth, grace-ent or private_equity.")
+
 add("## What was verified for each touched function")
 add("\"Identical on clean input\" compares the v1.7.0 and fixed outputs of the function on well-identified synthetic data with `all.equal()`. No formula, family, link, exponentiation or scale was edited in any function (see the diffs above: no changed line computes an estimate), and no estimand changed.")
 vt <- function(fn, conv, hess, se, key) {
@@ -594,6 +740,8 @@ L <- c(L, "| Function | Convergence handling | Hessian check | SE validity check
        vt("mysterycall_hurdle_wait", "optimizer code, both parts; warns and flags", "pdHess, both parts", "finite and not above 100", "hurdle_wait"),
        vt("mysterycall_nb_power", "optimizer code per simulated fit; failed fits excluded and counted", "pdHess per fit", "finite and not above 100", "nb_power"),
        vt("mysterycall_power_curve", "inherits nb_power; carries `n_failed`", "inherits", "inherits", "nb_power"),
+       vt("mysterycall_adjusted_power", "optimizer code per simulated fit; failed fits excluded and counted", "pdHess per fit", "finite and not above 100", "adjusted_power"),
+       vt("mysterycall_twopart_power", "IRLS convergence and theta iteration, both parts; one denominator", "not applicable (glm, glm.nb)", "finite and not above 100", "twopart_power"),
        vt("mysterycall_marginal_power", "optimizer code per simulated fit; one denominator", "pdHess per fit", "finite and not above 100", "marginal_power"),
        vt("mysterycall_icc", "model flag and glmmTMB check; bootstrap refits (negative binomial only)", "pdHess, model and refits", "finite and not above 100", "icc"),
        vt("mysterycall_leave_one_out", "optimizer code per glmmTMB refit (glm and glmer refits not checked)", "pdHess per glmmTMB refit", "finite and not above 100", "leave_one_out"),
@@ -608,7 +756,24 @@ add("With `truncate_zero = TRUE` the exponentiated count coefficient is the rati
     n$label[["positive_mean"]], n$label[["untruncated"]],
     n$label[["estimate"]], isTRUE(all.equal(o$label, n$label)))
 
+add("## All eleven defects and their regression tests")
+dt <- rbind(
+  c("1", "hurdle_wait: separated hurdle part returned unflagged", "hurdle_wait warns and flags the hurdle part under complete separation"),
+  c("2", "hurdle_wait: non-converged count part returned unflagged", "hurdle_wait flags whichever part did not converge (forced)"),
+  c("3", "nb_power: non-converged fits counted as successes", "nb_power counts non-converged fits as failed and reports both powers"),
+  c("4", "power_curve: failure count and denominators not carried", "power_curve carries both powers with their denominators"),
+  c("5", "marginal_power: convergence_rate always 1, mixed denominators", "marginal power uses one denominator and reports both powers"),
+  c("6", "icc: silent on a non-converged model; bad bootstrap refits used", "icc and model_metrics warn on a model recorded as not converged; icc drops and counts bootstrap refits that did not converge"),
+  c("7", "leave_one_out: converged hard-coded TRUE", "leave_one_out reports converged = FALSE for a refit that did not converge"),
+  c("8", "model_metrics, check_zero_inflation: silent on a non-converged model", "icc and model_metrics warn on a model recorded as not converged"),
+  c("9", "auto_model: singular LMM called defensible", "auto_model does not call a singular LMM defensible"),
+  c("10", "adjusted_power: non-converged fits counted as successes", "adjusted_power counts non-converged fits as failed and reports both powers"),
+  c("11", "twopart_power: convergence_rate meant only that a p-value exists", "twopart_power counts non-converged replicates as failed and reports both powers"))
+L <- c(L, "| Defect | What was wrong | Regression test |", "|---|---|---|",
+       sprintf("| %s | %s | %s |", dt[, 1], dt[, 2], dt[, 3]), "")
+
 add("## Regression tests, `tests/testthat/test-fit-failure-handling.R`")
+add("Every test either compares the function with a diagnosis made in the same test from the fitted objects, or forces the failure branch (optimizer code set to 1, or a mocked fitting step), so none depends on a particular seed failing to converge on a particular platform.")
 L <- c(L, "| Test | v1.7.0 | Fixed |", "|---|---|---|",
        sprintf("| %s | %s | %s |", n$tests$test,
                ifelse(o$tests$bad > 0, "FAIL", "PASS"),
