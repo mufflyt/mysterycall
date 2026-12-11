@@ -22,7 +22,7 @@ screen_data <- function() {
 test_that("poisson screen: relevelling a 3-level factor leaves p and df unchanged", {
   d <- screen_data()
   r1 <- mysterycall_univariate_poisson_screen(d[c("y", "grp3")], "y", output_dir = NA)$results
-  d$grp3 <- stats::relevel(d$grp3, ref = "b")
+  d$grp3 <- stats::relevel(d$grp3, ref = "c")
   r2 <- mysterycall_univariate_poisson_screen(d[c("y", "grp3")], "y", output_dir = NA)$results
   expect_equal(r1$Term_DF, 2L)
   expect_equal(r1$P_Value, r2$P_Value, tolerance = 1e-8)
