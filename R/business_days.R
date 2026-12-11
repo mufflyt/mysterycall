@@ -128,6 +128,7 @@ mysterycall_us_federal_holidays <- function(start_year, end_year = start_year) {
 # when bizdays is not installed.
 .mc_count_business_days_base <- function(start_date, end_date) {
   start_date <- as.Date(start_date); end_date <- as.Date(end_date)
+  .mc_flag_call_dates(start_date, end_date)
   ok  <- !is.na(start_date) & !is.na(end_date) & end_date >= start_date
   out <- rep(NA_integer_, length(start_date))
   if (!any(ok)) return(out)
@@ -212,14 +213,21 @@ mysterycall_us_federal_calendar <- function(
 #' studies: a call made on Monday for an appointment on Friday of the same
 #' week returns 4.
 #'
-#' Pairs where `end_date < start_date` or either date is `NA` return `NA`.
-#' Pairs where `end_date == start_date` return `0`.
+#' Pairs where `end_date < start_date` or either date is `NA` return `NA`;
+#' a negative interval also raises a warning with its count (it is never
+#' turned positive). Pairs where `end_date == start_date` return `0`. A call
+#' date on a Saturday or Sunday raises a warning (calls are made on
+#' weekdays, so it is probably a data-entry error) but is not moved: the
+#' count starts from the next business day, as `bizdays` does.
 #'
 #' @param start_date Date of the mystery call. Accepts `Date`, `POSIXct`, or
 #'   a character vector in `"YYYY-MM-DD"` format. Vectorised.
 #' @param end_date Date of the offered appointment. Same types accepted.
-#' @param calendar A `bizdays` calendar from [mysterycall_us_federal_calendar()].
-#'   When `NULL` (default) a calendar covering `r (as.integer(format(Sys.Date(), "%Y"))-5)` -
+#' @param calendar A `bizdays` calendar from [mysterycall_us_federal_calendar()],
+#'   or the name of a registered `bizdays` calendar. A name that is not
+#'   registered is an error, and a calendar with no holidays (such as
+#'   `"weekends"`) raises a warning. When `NULL` (default) a US federal
+#'   holiday calendar covering `r (as.integer(format(Sys.Date(), "%Y"))-5)` -
 #'   `r (as.integer(format(Sys.Date(), "%Y"))+10)` is built automatically.
 #'
 #' @return Integer vector the same length as `start_date`.
@@ -246,6 +254,7 @@ mysterycall_count_business_days <- function(start_date,
                                         rep_len(as.Date(end_date), n)))
   }
   if (is.null(calendar)) calendar <- mysterycall_us_federal_calendar()
+  calendar <- .mc_check_calendar(calendar)
 
   start_date <- as.Date(start_date)
   end_date   <- as.Date(end_date)
@@ -270,13 +279,7 @@ mysterycall_count_business_days <- function(start_date,
     )
   }
 
-  n_neg <- sum(!is.na(start_date) & !is.na(end_date) & end_date < start_date)
-  if (n_neg > 0L) {
-    warning(sprintf(
-      "%d pair(s) have appointment_date < call_date and were set to NA. Check for data entry errors.",
-      n_neg
-    ), call. = FALSE)
-  }
+  .mc_flag_call_dates(start_date, end_date)
 
   result
 }
@@ -298,8 +301,11 @@ mysterycall_count_business_days <- function(start_date,
 #' @param result_col Name of the new column to create. Defaults to
 #'   `"business_days_until_appointment"`, which matches the outcome name used
 #'   throughout the package.
-#' @param calendar A `bizdays` calendar from [mysterycall_us_federal_calendar()].
-#'   Built automatically when `NULL` (default). Pass a pre-built calendar when
+#' @param calendar A `bizdays` calendar from [mysterycall_us_federal_calendar()],
+#'   or the name of a registered `bizdays` calendar (an unregistered name is
+#'   an error). The US federal holiday calendar is built automatically when
+#'   `NULL` (default). Negative intervals and weekend call dates are flagged
+#'   as in [mysterycall_count_business_days()]. Pass a pre-built calendar when
 #'   calling this function many times to avoid rebuilding it on each call.
 #'
 #' @return `data` with one additional integer column named `result_col`.
@@ -342,6 +348,7 @@ mysterycall_business_days <- function(data,
   }
 
   if (is.null(calendar)) calendar <- mysterycall_us_federal_calendar()
+  calendar <- .mc_check_calendar(calendar)
 
   start_dates <- as.Date(data[[call_col]])
   end_dates   <- as.Date(data[[appt_col]])
@@ -366,4 +373,39 @@ mysterycall_business_days <- function(data,
   ))
 
   data
+}
+
+# Negative intervals become NA with a warning (never abs()); weekend call
+# dates are flagged, not relabelled.
+.mc_flag_call_dates <- function(start_date, end_date) {
+  n_neg <- sum(!is.na(start_date) & !is.na(end_date) & end_date < start_date)
+  if (n_neg > 0L) {
+    warning(sprintf(
+      "%d pair(s) have appointment_date < call_date and were set to NA. Check for data entry errors.",
+      n_neg
+    ), call. = FALSE)
+  }
+  wknd <- !is.na(start_date) & as.POSIXlt(start_date)$wday %in% c(0L, 6L)
+  if (any(wknd)) {
+    warning(sprintf(
+      "%d call date(s) fall on a weekend (e.g. %s). They were not moved; check them.",
+      sum(wknd), format(start_date[which(wknd)[1L]])
+    ), call. = FALSE)
+  }
+  invisible(NULL)
+}
+
+# A calendar name must be registered; a calendar without holidays is flagged.
+.mc_check_calendar <- function(calendar) {
+  if (is.character(calendar)) {
+    checkmate::assert_string(calendar)
+    if (!isTRUE(bizdays::has_calendars(calendar)))
+      stop(sprintf("Calendar '%s' is not registered with bizdays. Build one with mysterycall_us_federal_calendar().",
+                   calendar), call. = FALSE)
+    calendar <- bizdays::calendars()[[calendar]]
+  }
+  if (inherits(calendar, "Calendar") && !length(calendar$holidays))
+    warning(sprintf("Calendar '%s' has no holidays; holidays will be counted as business days.",
+                    calendar$name), call. = FALSE)
+  calendar
 }

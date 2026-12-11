@@ -15,7 +15,8 @@ mysterycall_table1(
   min_cell = 5L,
   variable_labels = NULL,
   output_path = NULL,
-  acog_district_col = NULL
+  acog_district_col = NULL,
+  unit_col = NULL
 )
 }
 \arguments{
@@ -63,6 +64,12 @@ two things happen automatically: (1) the variable label is expanded to
 abbreviations, e.g. "District I (CT, ME, MA, NH, RI, VT)". A
 \code{variable_labels} entry for the same column takes precedence over the
 auto-generated label.}
+
+\item{unit_col}{Optional character. Column identifying the physician or
+practice. The p-values are independent-samples tests, so when \code{unit_col}
+is given and some unit appears in more than one \code{stratify_by} group (see
+\code{\link[=mysterycall_check_design]{mysterycall_check_design()}}) an error is raised unless
+\code{p_value = FALSE}. Without it the strata are assumed independent.}
 }
 \value{
 A list of class \code{mysterycall_table1} with:

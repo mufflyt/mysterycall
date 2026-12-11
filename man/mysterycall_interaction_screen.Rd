@@ -23,7 +23,9 @@ mysterycall_interaction_screen(
 Default \code{"business_days_until_appointment"}.}
 
 \item{random_effect}{Character scalar. Column for the random intercept.
-Default \code{"last"}.}
+Default \code{"last"} (last name). When the data also have an \code{npi} column
+and a name maps to several NPIs (or an NPI to several names), clustering
+on the name would merge or split physicians, and an error is raised.}
 
 \item{alpha}{Numeric. P-value threshold for a pair to be considered
 significant. Default \code{0.05}.}
