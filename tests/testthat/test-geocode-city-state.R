@@ -103,6 +103,8 @@ test_that("namespaced call works without library(mysterycall)", {
   # gazetteer when the package was attached. Run in a fresh R process that
   # loads (but does not attach) the package.
   skip_on_cran()
+  # covr instruments the package in a temp library the child process cannot load
+  skip_if(identical(Sys.getenv("R_COVR"), "true"), "child process cannot load covr-instrumented package")
   root <- normalizePath(test_path("..", ".."), mustWork = FALSE)
   dev <- file.exists(file.path(root, "DESCRIPTION")) &&
     requireNamespace("pkgload", quietly = TRUE)
