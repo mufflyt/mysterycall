@@ -57,6 +57,8 @@ A list of class \code{mysterycall_nb_power} with elements:
 converge (optimizer code, non-positive-definite Hessian, non-finite or
 separation-sized standard error) or gave no p-value. They are excluded;
 a warning is issued above 5\%.}
+\item{\code{n_valid}}{Integer. Converged fits, the denominator of \code{power}
+(\code{n_sim - n_failed}).}
 \item{\code{power_failures_as_nonrejections}}{Numeric. Rejections divided by
 \code{n_sim}: the unconditional power, counting every failed fit as a
 non-rejection. Report it beside \code{power} when \code{n_failed > 0}.}

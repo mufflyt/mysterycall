@@ -33,8 +33,9 @@ NULL
 #' \describe{
 #'   \item{`plot`}{ggplot2 object.}
 #'   \item{`data`}{Data frame with columns `n_physicians`, `irr_label`,
-#'     `irr`, `power`, `ci_lower`, `ci_upper`, `n_failed`,
-#'     `power_failures_as_nonrejections` (see [mysterycall_nb_power()]).}
+#'     `irr`, `power`, `ci_lower`, `ci_upper`, `n_valid` (the denominator of
+#'     `power`), `power_failures_as_nonrejections`, `n_sim` (its denominator)
+#'     and `n_failed` (see [mysterycall_nb_power()]).}
 #'   \item{`min_n`}{Named numeric. Minimum N achieving `target_power` for
 #'     each IRR scenario; `NA` when never achieved across `n_range`.}
 #'   \item{`params`}{List of input parameters.}
@@ -104,8 +105,10 @@ mysterycall_power_curve <- function(n_range             = seq(20, 100, by = 10),
         power        = res$power,
         ci_lower     = res$ci[1L],
         ci_upper     = res$ci[2L],
-        n_failed     = res$n_failed,
+        n_valid      = res$n_valid,
         power_failures_as_nonrejections = res$power_failures_as_nonrejections,
+        n_sim        = res$n_sim,
+        n_failed     = res$n_failed,
         stringsAsFactors = FALSE
       )
     }
@@ -214,6 +217,13 @@ print.mysterycall_power_curve <- function(x, ...) {
                 if (is.na(val)) "never achieved in n_range" else paste0("N = ", val)))
   }
   cat("\n")
+  if (!is.null(x$data$n_valid)) {
+    cat("Power with its denominators (conditional on n_valid converged fits;\nfailed fits as non-rejections over n_sim):\n")
+    print(x$data[, c("n_physicians", "irr", "power", "n_valid",
+                     "power_failures_as_nonrejections", "n_sim", "n_failed")],
+          row.names = FALSE)
+    cat("\n")
+  }
   print(x$plot)
   invisible(x)
 }

@@ -21,6 +21,24 @@ numbers as before.
   (rejections / `n_sim`). `mysterycall_power_curve()` carries both into
   `$data`. Power from designs with many non-converged fits will change, and
   the existing "more than 5% failed" warning now fires for them.
+* `mysterycall_adjusted_power()` and `mysterycall_twopart_power()` had the
+  same defect ("a p-value exists" counted as a successful fit) and follow the
+  same rule now. `mysterycall_adjusted_power()` gains `n_valid` and
+  `power_failures_as_nonrejections`; its mean and median standard error and
+  mean log effect are over converged fits. `mysterycall_twopart_power()`
+  checks both fits (IRLS convergence, the negative binomial theta iteration,
+  standard errors), uses one denominator for `pow_offer` and `pow_wait`
+  (replicates where both fits converged and both tests were computed), gains
+  `n_valid`, `n_failed` and the two `_failures_as_nonrejections` columns, and
+  warns when failures exceed 5% of `n_sim`. With near-Poisson waits
+  `MASS::glm.nb()` often cannot estimate theta; those replicates now count as
+  failed.
+* Every simulation power function now returns the two definitions of power
+  together with their denominators: power over converged fits with `n_valid`,
+  power counting failed fits as non-rejections with `n_sim`, and `n_failed`
+  (`mysterycall_nb_power()`, `mysterycall_power_curve()`,
+  `mysterycall_marginal_power()`, `mysterycall_adjusted_power()`,
+  `mysterycall_twopart_power()`). The print methods show both.
 * `mysterycall_marginal_power()`: `convergence_rate` now reflects real
   convergence (it was 1 for every fit that did not error), all three power
   columns use the same denominator (usable fits), the table gains `n_failed`,

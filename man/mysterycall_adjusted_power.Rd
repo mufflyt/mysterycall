@@ -49,10 +49,14 @@ term). Default \code{7}.}
 }
 \value{
 A one-row \code{\link[tibble:tibble]{tibble::tibble()}}: \code{n_total}, \code{n_rural}, \code{n_urban},
-\code{power} (rural-effect rejection rate), \code{mean_log_effect}, \code{mean_se},
-\code{median_se}, \code{convergence_rate}, \code{state_icc}, \code{sigma_state}, \code{n_states},
-\code{n_subspecs}, \code{n_extra_covars}, \code{n_sim}, \code{n_failed} (fits that failed;
-power is over successful fits and a warning is issued above 5\%). Pair with \code{\link[=mysterycall_find_mde]{mysterycall_find_mde()}}
+\code{power} (rural-effect rejection rate over the \code{n_valid} converged fits),
+\code{n_valid}, \code{power_failures_as_nonrejections} (rejections over \code{n_sim},
+counting every failed fit as a non-rejection), \code{mean_log_effect},
+\code{mean_se}, \code{median_se} (over converged fits), \code{convergence_rate},
+\code{state_icc}, \code{sigma_state}, \code{n_states}, \code{n_subspecs}, \code{n_extra_covars},
+\code{n_sim}, \code{n_failed} (fits that errored or did not converge: optimizer
+code, non-positive-definite Hessian, non-finite or separation-sized
+standard error; a warning is issued above 5\%). Pair with \code{\link[=mysterycall_find_mde]{mysterycall_find_mde()}}
 to solve for a detectable effect, or call across an \code{n_total} grid for a
 power curve.
 }

@@ -33,7 +33,7 @@ test_that("mysterycall_nb_power: happy path with minimal defaults", {
 
   expect_s3_class(result, "mysterycall_nb_power")
   expect_type(result, "list")
-  expect_named(result, c("power", "n_physicians", "total_n", "irr", "theta", "alpha", "n_sim", "n_failed", "power_failures_as_nonrejections", "ci"))
+  expect_named(result, c("power", "n_physicians", "total_n", "irr", "theta", "alpha", "n_sim", "n_failed", "n_valid", "power_failures_as_nonrejections", "ci"))
 })
 
 test_that("mysterycall_nb_power: returns correct types and values", {

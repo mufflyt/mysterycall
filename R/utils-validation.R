@@ -588,24 +588,34 @@ validate_outcome_finite <- function(x, name) {
 #' stopped early, or whose Hessian is not positive definite, still prints
 #' finite standard errors and p-values.
 #'
-#' @param fit A `glmmTMB` fit.
+#' @param fit A `glmmTMB` fit, or a `glm` / `MASS::glm.nb` fit (which has no
+#'   Hessian flag: IRLS convergence and the theta iteration are checked).
 #' @return A list: `ok` (logical) and `reason` (character; `""` when ok).
 #' @keywords internal
 #' @noRd
 .mc_fit_ok <- function(fit) {
   reason <- character(0L)
-  code <- fit$fit$convergence
-  if (!isTRUE(code == 0L)) {
-    reason <- c(reason, sprintf(
-      "optimizer code %s",
-      if (length(code)) as.character(code) else "unreported"))
+  is_glm <- inherits(fit, "glm")
+  if (is_glm) {
+    if (!isTRUE(fit$converged)) reason <- c(reason, "IRLS did not converge")
+    if (!is.null(fit$th.warn)) {
+      reason <- c(reason, paste("theta estimation:", fit$th.warn))
+    }
+  } else {
+    code <- fit$fit$convergence
+    if (!isTRUE(code == 0L)) {
+      reason <- c(reason, sprintf(
+        "optimizer code %s",
+        if (length(code)) as.character(code) else "unreported"))
+    }
+    if (!isTRUE(fit$sdr$pdHess)) {
+      reason <- c(reason, "non-positive-definite Hessian")
+    }
   }
-  if (!isTRUE(fit$sdr$pdHess)) {
-    reason <- c(reason, "non-positive-definite Hessian")
-  }
-  se <- tryCatch(
-    suppressWarnings(summary(fit)$coefficients$cond[, "Std. Error"]),
-    error = function(e) NA_real_)
+  se <- tryCatch(suppressWarnings({
+    co <- summary(fit)$coefficients
+    (if (is_glm) co else co$cond)[, "Std. Error"]
+  }), error = function(e) NA_real_)
   if (any(!is.finite(se))) {
     reason <- c(reason, "non-finite fixed-effect standard error")
   } else if (any(se > .mc_separation_se)) {

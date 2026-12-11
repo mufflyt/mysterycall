@@ -37,10 +37,14 @@
 #' @param seed Optional integer seed for reproducibility. Default `NULL`.
 #'
 #' @return A one-row [tibble::tibble()]: `n_total`, `n_rural`, `n_urban`,
-#'   `power` (rural-effect rejection rate), `mean_log_effect`, `mean_se`,
-#'   `median_se`, `convergence_rate`, `state_icc`, `sigma_state`, `n_states`,
-#'   `n_subspecs`, `n_extra_covars`, `n_sim`, `n_failed` (fits that failed;
-#'   power is over successful fits and a warning is issued above 5%). Pair with [mysterycall_find_mde()]
+#'   `power` (rural-effect rejection rate over the `n_valid` converged fits),
+#'   `n_valid`, `power_failures_as_nonrejections` (rejections over `n_sim`,
+#'   counting every failed fit as a non-rejection), `mean_log_effect`,
+#'   `mean_se`, `median_se` (over converged fits), `convergence_rate`,
+#'   `state_icc`, `sigma_state`, `n_states`, `n_subspecs`, `n_extra_covars`,
+#'   `n_sim`, `n_failed` (fits that errored or did not converge: optimizer
+#'   code, non-positive-definite Hessian, non-finite or separation-sized
+#'   standard error; a warning is issued above 5%). Pair with [mysterycall_find_mde()]
 #'   to solve for a detectable effect, or call across an `n_total` grid for a
 #'   power curve.
 #'
@@ -136,18 +140,23 @@ mysterycall_adjusted_power <- function(n_total, rural_frac,
                                ok = 0))
     cf <- summary(fit)$coefficients$cond
     if (!"rural" %in% rownames(cf))
-      return(c(est = NA_real_, se = NA_real_, p = NA_real_, ok = 1))
+      return(c(est = NA_real_, se = NA_real_, p = NA_real_, ok = 0))
+    # a fit that did not converge is a failed fit, same as one that errored
     c(est = cf["rural", "Estimate"], se = cf["rural", "Std. Error"],
-      p = cf["rural", "Pr(>|z|)"], ok = 1)
+      p = cf["rural", "Pr(>|z|)"],
+      ok = as.numeric(.mc_fit_ok(fit)$ok && !is.na(cf["rural", "Pr(>|z|)"])))
   }
 
   flat <- do.call(rbind, lapply(seq_len(n_sim), function(i) one_rep()))
   # Power over successful fits only, with failures reported, not silently dropped.
-  n_failed <- sum(is.na(flat[, "p"]))
+  ok       <- flat[, "ok"] == 1
+  n_valid  <- sum(ok)
+  n_failed <- n_sim - n_valid
+  n_reject <- sum(flat[ok, "p"] < alpha)
   if (n_failed > 0.05 * n_sim) {
     warning(sprintf(
       "%d of %d glmmTMB fits failed (%.1f%%); power is computed over the %d successful fits.",
-      n_failed, n_sim, 100 * n_failed / n_sim, n_sim - n_failed
+      n_failed, n_sim, 100 * n_failed / n_sim, n_valid
     ), call. = FALSE)
   }
 
@@ -155,11 +164,14 @@ mysterycall_adjusted_power <- function(n_total, rural_frac,
     n_total          = n_total,
     n_rural          = round(n_total * rural_frac),
     n_urban          = n_total - round(n_total * rural_frac),
-    power            = mean(flat[, "p"] < alpha, na.rm = TRUE),
-    mean_log_effect  = mean(flat[, "est"], na.rm = TRUE),
-    mean_se          = mean(flat[, "se"], na.rm = TRUE),
-    median_se        = stats::median(flat[, "se"], na.rm = TRUE),
-    convergence_rate = mean(flat[, "ok"] == 1),
+    power            = n_reject / n_valid,
+    n_valid          = as.integer(n_valid),
+    # failed fits counted as non-rejections, denominator n_sim
+    power_failures_as_nonrejections = n_reject / n_sim,
+    mean_log_effect  = mean(flat[ok, "est"]),
+    mean_se          = mean(flat[ok, "se"]),
+    median_se        = stats::median(flat[ok, "se"]),
+    convergence_rate = n_valid / n_sim,
     state_icc        = state_icc,
     sigma_state      = sigma_state,
     n_states         = n_states,

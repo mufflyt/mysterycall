@@ -40,8 +40,15 @@ treatment group.}
 }
 \value{
 An object of class \code{"mysterycall_twopart_power"}: a list with \code{table}
-(a tibble: \code{n_total}, \code{n_ref}, \code{n_trt}, \code{pow_offer}, \code{pow_wait},
-\code{mean_offered}, \code{convergence_rate}, \code{n_sim}) and the call inputs.
+(a tibble: \code{n_total}, \code{n_ref}, \code{n_trt}, \code{pow_offer}, \code{pow_wait}, \code{n_valid},
+\code{pow_offer_failures_as_nonrejections},
+\code{pow_wait_failures_as_nonrejections}, \code{mean_offered}, \code{convergence_rate},
+\code{n_failed}, \code{n_sim}) and the call inputs. A replicate is usable only when
+both fits converged and both tests were computed; \code{pow_offer} and
+\code{pow_wait} are over the \code{n_valid} usable replicates, the
+\verb{_failures_as_nonrejections} columns count every failed replicate as a
+non-rejection over \code{n_sim}, and a warning is issued when failures exceed
+5\%.
 \code{\link[=as.data.frame]{as.data.frame()}} returns the table.
 }
 \description{

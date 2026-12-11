@@ -51,8 +51,9 @@ A list of class \code{mysterycall_power_curve} (returned invisibly):
 \describe{
 \item{\code{plot}}{ggplot2 object.}
 \item{\code{data}}{Data frame with columns \code{n_physicians}, \code{irr_label},
-\code{irr}, \code{power}, \code{ci_lower}, \code{ci_upper}, \code{n_failed},
-\code{power_failures_as_nonrejections} (see \code{\link[=mysterycall_nb_power]{mysterycall_nb_power()}}).}
+\code{irr}, \code{power}, \code{ci_lower}, \code{ci_upper}, \code{n_valid} (the denominator of
+\code{power}), \code{power_failures_as_nonrejections}, \code{n_sim} (its denominator)
+and \code{n_failed} (see \code{\link[=mysterycall_nb_power]{mysterycall_nb_power()}}).}
 \item{\code{min_n}}{Named numeric. Minimum N achieving \code{target_power} for
 each IRR scenario; \code{NA} when never achieved across \code{n_range}.}
 \item{\code{params}}{List of input parameters.}

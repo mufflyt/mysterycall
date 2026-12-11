@@ -1,8 +1,57 @@
-# A fit that glmmTMB returns without an error is not necessarily a usable fit.
+# A fit that returns without an error is not necessarily a usable fit.
 # Every dataset here is SYNTHETIC, built from a fixed seed. Each test fails on
 # mysterycall 1.7.0, where "did not throw" was treated as success.
+#
+# Whether a borderline fit converges can differ by platform, so no test relies
+# on a particular seed failing. Each one either
+#   (a) compares the function with a diagnosis made in the same test, on the
+#       same platform, straight from the fitted objects, or
+#   (b) forces the failure branch deterministically (a fit whose optimizer
+#       code is set to 1, or a mocked fitting step).
 
 quiet <- function(expr) suppressMessages(suppressWarnings(expr))
+
+catch_warnings <- function(expr) {
+  w <- character(0)
+  v <- withCallingHandlers(
+    suppressMessages(expr),
+    warning = function(x) {
+      w <<- c(w, conditionMessage(x))
+      invokeRestart("muffleWarning")
+    })
+  list(value = v, warnings = w)
+}
+
+# the diagnosis, written independently of the package's own check
+hand_bad <- function(fit) {
+  se <- suppressWarnings(summary(fit)$coefficients$cond[, "Std. Error"])
+  !isTRUE(fit$fit$convergence == 0L) || !isTRUE(fit$sdr$pdHess) ||
+    any(!is.finite(se)) || any(se > 100)
+}
+
+# Wrap glmmTMB::glmmTMB for the rest of the calling test: every fit is passed
+# through unchanged except that `force(i)` can mark the i-th fit as not
+# converged (optimizer code 1; estimates and p-values stay finite). The
+# returned environment logs each fit's hand diagnosis and the p-value of its
+# second fixed effect.
+record_glmmTMB <- function(force = function(i) FALSE, env = parent.frame()) {
+  real <- glmmTMB::glmmTMB
+  log <- new.env()
+  log$bad <- logical(0)
+  log$p <- numeric(0)
+  local_mocked_bindings(
+    glmmTMB = function(...) {
+      fit <- real(...)
+      i <- length(log$bad) + 1L
+      if (force(i)) fit$fit$convergence <- 1L
+      log$bad[i] <- hand_bad(fit)
+      log$p[i] <- suppressWarnings(summary(fit)$coefficients$cond[2, 4])
+      fit
+    },
+    .package = "glmmTMB", .env = env
+  )
+  log
+}
 
 # small paired design with a hurdle (obtained) and a wait among the obtained
 hurdle_small <- function(seed, k = 8) {
@@ -24,23 +73,45 @@ clean_counts <- function() {
   d
 }
 
-test_that("the fit check passes a clean, well-identified fit", {
+clean_hurdle <- function() {
+  d <- clean_counts()
+  d$obtained <- 1L
+  d$wait <- d$y + 1L
+  d$obtained[seq(1, 240, by = 5)] <- 0L
+  d$wait[d$obtained == 0L] <- NA
+  d
+}
+
+test_that("the fit check passes a clean fit and rejects a forced failure", {
   skip_if_not_installed("glmmTMB")
   d <- clean_counts()
   fit <- glmmTMB::glmmTMB(y ~ ins + (1 | phys), family = glmmTMB::nbinom2(),
                           data = d)
   res <- .mc_fit_ok(fit)
+  expect_identical(res$ok, !hand_bad(fit))
   expect_true(res$ok)
   expect_identical(res$reason, "")
 
-  # and a well-behaved hurdle analysis stays silent with both parts ok
-  d$obtained <- 1L
-  d$wait <- d$y + 1L
-  d$obtained[seq(1, 240, by = 5)] <- 0L
-  d$wait[d$obtained == 0L] <- NA
+  # deterministic failures: no optimizer involved
+  bad_hess <- fit
+  bad_hess$sdr$pdHess <- FALSE
+  expect_false(.mc_fit_ok(bad_hess)$ok)
+  expect_match(.mc_fit_ok(bad_hess)$reason, "Hessian")
+  bad_code <- fit
+  bad_code$fit$convergence <- 1L
+  expect_false(.mc_fit_ok(bad_code)$ok)
+  expect_match(.mc_fit_ok(bad_code)$reason, "optimizer code 1")
+
+  # glm fits have no Hessian flag: IRLS convergence and the SEs are checked
+  g <- stats::glm(y ~ ins, family = stats::poisson(), data = d)
+  expect_true(.mc_fit_ok(g)$ok)
+  g$converged <- FALSE
+  expect_false(.mc_fit_ok(g)$ok)
+
+  # a well-behaved hurdle analysis stays silent with both parts ok
   expect_no_warning(
-    h <- mysterycall_hurdle_wait(d, "obtained", "wait", predictors = "ins",
-                                 random_intercept = "phys"))
+    h <- mysterycall_hurdle_wait(clean_hurdle(), "obtained", "wait",
+                                 predictors = "ins", random_intercept = "phys"))
   expect_true(h$convergence$hurdle$ok)
   expect_true(h$convergence$count$ok)
   expect_no_match(paste(capture.output(print(h)), collapse = "\n"),
@@ -55,75 +126,190 @@ test_that("hurdle_wait warns and flags the hurdle part under complete separation
   d$obtained <- c(rep(1L, 30), rbinom(30, 1, 0.5))   # Commercial: 30 of 30
   d$wait <- ifelse(d$obtained == 1, rnbinom(60, size = 2, mu = 12) + 1L, NA)
 
-  expect_warning(
-    h <- mysterycall_hurdle_wait(d, "obtained", "wait", predictors = "ins",
-                                 random_intercept = "phys"),
-    "hurdle part")
+  r <- catch_warnings(
+    mysterycall_hurdle_wait(d, "obtained", "wait", predictors = "ins",
+                            random_intercept = "phys"))
+  h <- r$value
+  # separation is structural (one arm has no failures), not an optimizer
+  # accident: the direct diagnosis must find it on every platform
+  expect_true(hand_bad(h$hurdle_model))
+  expect_true(any(grepl("hurdle part", r$warnings)))
   expect_false(h$convergence$hurdle$ok)
-  expect_match(h$convergence$hurdle$reason, "separation")
-  expect_true(h$convergence$count$ok)
-  # still returns the object, and print says which part is unreliable
+  expect_identical(h$convergence$count$ok, !hand_bad(h$count_model))
   expect_s3_class(h, "mysterycall_hurdle_wait")
-  out <- capture.output(print(h))
-  expect_length(grep("NOT CONVERGED / UNRELIABLE", out), 1L)
+  expect_true(any(grepl("NOT CONVERGED / UNRELIABLE", capture.output(print(h)))))
 })
 
-test_that("hurdle_wait warns when the count part did not converge", {
+test_that("hurdle_wait flags whichever part did not converge (forced)", {
   skip_if_not_installed("glmmTMB")
-  # On the development machine seed 1 gives a non-positive-definite Hessian
-  # and seed 4 optimizer code 1. A borderline Hessian can differ by platform,
-  # so each design is judged against what its own fitted object records.
-  n_bad <- 0L
-  for (seed in c(1, 4)) {
-    d <- hurdle_small(seed)
-    w <- character(0)
-    h <- withCallingHandlers(
-      mysterycall_hurdle_wait(d, "obtained", "wait", predictors = "ins",
-                              random_intercept = "phys"),
-      warning = function(x) {
-        w <<- c(w, conditionMessage(x))
-        invokeRestart("muffleWarning")
-      })
-    bad <- !isTRUE(h$count_model$fit$convergence == 0L) ||
-      !isTRUE(h$count_model$sdr$pdHess)
-    n_bad <- n_bad + bad
-    expect_identical(any(grepl("count part", w)), bad)
-    expect_identical(isFALSE(h$convergence$count$ok), bad)
-    expect_identical(
-      any(grepl("NOT CONVERGED / UNRELIABLE", capture.output(print(h)))), bad)
+  d <- clean_hurdle()
+  # the hurdle fit is the first glmmTMB call, the count fit the second
+  for (part in c("hurdle", "count")) {
+    local({
+      log <- record_glmmTMB(force = function(i) i == match(part, c("hurdle", "count")))
+      r <- catch_warnings(
+        mysterycall_hurdle_wait(d, "obtained", "wait", predictors = "ins",
+                                random_intercept = "phys"))
+      h <- r$value
+      other <- setdiff(c("hurdle", "count"), part)
+      expect_identical(log$bad[match(part, c("hurdle", "count"))], TRUE)
+      expect_true(any(grepl(paste(part, "part"), r$warnings)))
+      expect_false(h$convergence[[part]]$ok)
+      expect_match(h$convergence[[part]]$reason, "optimizer code 1")
+      expect_identical(h$convergence[[other]]$ok,
+                       !log$bad[match(other, c("hurdle", "count"))])
+      expect_identical(
+        sum(grepl("NOT CONVERGED / UNRELIABLE", capture.output(print(h)))),
+        sum(log$bad))
+    })
   }
-  expect_gt(n_bad, 0L)
 })
 
-test_that("nb_power counts non-converged simulated fits as failed", {
+test_that("hurdle_wait agrees with each count fit's own diagnostics", {
   skip_if_not_installed("glmmTMB")
-  # near-Poisson counts, no physician variance: many fits have a
-  # non-positive-definite Hessian yet return a finite p-value
-  expect_warning(
-    res <- mysterycall_nb_power(n_physicians = 10, calls_per_physician = 2L,
-                                irr = 0.75, theta = 50, baseline_mean = 21,
-                                sigma_u = 0, n_sim = 60, seed = 42L),
-    "fits failed")
-  expect_gt(res$n_failed, 0L)
-  n_ok <- res$n_sim - res$n_failed
-  # both operating characteristics, from the same rejection count
-  expect_equal(res$power_failures_as_nonrejections * res$n_sim,
-               res$power * n_ok)
-  expect_lt(res$power_failures_as_nonrejections, res$power)
+  # small near-Poisson designs whose count fit is borderline; whatever the
+  # platform decides, the flag, the warning and the print line must follow it
+  for (seed in c(1, 4)) {
+    r <- catch_warnings(
+      mysterycall_hurdle_wait(hurdle_small(seed), "obtained", "wait",
+                              predictors = "ins", random_intercept = "phys"))
+    h <- r$value
+    bad <- hand_bad(h$count_model)
+    expect_identical(any(grepl("count part", r$warnings)), bad)
+    expect_identical(isFALSE(h$convergence$count$ok), bad)
+  }
 })
 
-test_that("power_curve carries n_failed and the unconditional power into $data", {
+test_that("nb_power counts non-converged fits as failed and reports both powers", {
+  skip_if_not_installed("glmmTMB")
+  # near-Poisson counts, no physician variance (fits fail on their own on
+  # some platforms), plus every fifth fit forced to optimizer code 1
+  n_sim <- 40L
+  log <- record_glmmTMB(force = function(i) i %% 5L == 0L)
+  r <- catch_warnings(
+    mysterycall_nb_power(n_physicians = 10, calls_per_physician = 2L,
+                         irr = 0.75, theta = 50, baseline_mean = 21,
+                         sigma_u = 0, n_sim = n_sim, seed = 42L))
+  res <- r$value
+  n_valid <- sum(!log$bad)            # fits that errored never reach the log
+  n_reject <- sum(log$p[!log$bad] < 0.05)
+  expect_gte(n_sim - n_valid, 8L)     # the 8 forced failures at least
+  expect_identical(res$n_failed, n_sim - n_valid)
+  expect_identical(res$n_valid, n_valid)
+  expect_equal(res$power, n_reject / n_valid)
+  expect_equal(res$power_failures_as_nonrejections, n_reject / n_sim)
+  expect_true(any(grepl("fits failed", r$warnings)))
+  out <- paste(capture.output(print(res)), collapse = "\n")
+  expect_match(out, sprintf("of %d valid", n_valid))
+  expect_match(out, sprintf("of %d simulated", n_sim))
+})
+
+test_that("power_curve carries both powers with their denominators", {
   skip_if_not_installed("glmmTMB")
   skip_if_not_installed("ggplot2")
+  log <- record_glmmTMB(force = function(i) i %% 4L == 0L)
   pc <- quiet(mysterycall_power_curve(
     n_range = 10, irr_values = 0.75, calls_per_physician = 2L, theta = 50,
     baseline_mean = 21, sigma_u = 0, n_sim = 20, seed = 42L, plot = FALSE))
-  expect_true(all(c("n_failed", "power_failures_as_nonrejections") %in%
-                    names(pc$data)))
-  expect_gt(pc$data$n_failed, 0L)
+  n_valid <- sum(!log$bad)
+  n_reject <- sum(log$p[!log$bad] < 0.05)
+  expect_gte(20L - n_valid, 5L)
+  expect_identical(pc$data$n_failed, 20L - n_valid)
+  expect_identical(pc$data$n_valid, n_valid)
+  expect_identical(pc$data$n_sim, 20L)
+  expect_equal(pc$data$power, n_reject / n_valid)
+  expect_equal(pc$data$power_failures_as_nonrejections, n_reject / 20)
 })
 
-test_that("marginal power uses one denominator, the usable fits", {
+test_that("adjusted_power counts non-converged fits as failed and reports both powers", {
+  skip_if_not_installed("glmmTMB")
+  n_sim <- 30L
+  log <- record_glmmTMB(force = function(i) i %% 5L == 0L)
+  r <- catch_warnings(
+    mysterycall_adjusted_power(n_total = 60, rural_frac = 0.4, wait_urban = 10,
+                               wait_rural = 14, phi = 50, state_icc = 0.02,
+                               n_states = 8, n_subspecs = 3, n_extra_covars = 0,
+                               n_sim = n_sim, seed = 11))
+  res <- r$value
+  n_valid <- sum(!log$bad)
+  n_reject <- sum(log$p[!log$bad] < 0.05)   # second fixed effect is `rural`
+  expect_gte(n_sim - n_valid, 6L)
+  expect_identical(res$n_failed, n_sim - n_valid)
+  expect_identical(res$n_valid, n_valid)
+  expect_identical(res$n_sim, n_sim)
+  expect_equal(res$power, n_reject / n_valid)
+  expect_equal(res$power_failures_as_nonrejections, n_reject / n_sim)
+  expect_equal(res$convergence_rate, n_valid / n_sim)
+  expect_true(any(grepl("fits failed", r$warnings)))
+})
+
+test_that("twopart_power counts non-converged replicates as failed and reports both powers", {
+  skip_if_not_installed("MASS")
+  n_total <- 60L; n_sim <- 40L; phi <- 50; seed <- 5L
+  force <- function(k) k %% 4L == 0L
+  real_nb <- MASS::glm.nb
+
+  # hand replica of the simulation loop, same seed, with the same forcing
+  replica <- withr::with_seed(seed, {
+    n_trt <- round(n_total * 0.5)
+    group <- c(rep(0L, n_total - n_trt), rep(1L, n_trt))
+    p_off <- ifelse(group == 1L, 0.5, 0.7)
+    mu_w <- ifelse(group == 1L, 9, 6)
+    k <- 0L
+    t(vapply(seq_len(n_sim), function(i) {
+      offered <- rbinom(n_total, 1, p_off)
+      wait <- rep(NA_real_, n_total)
+      has <- offered == 1L
+      if (any(has)) wait[has] <- rnbinom(sum(has), mu = mu_w[has], size = phi)
+      dat <- data.frame(offered = offered, wait = wait, group = group)
+      of <- suppressWarnings(stats::glm(offered ~ group,
+                                        family = stats::binomial(), data = dat))
+      sub <- dat[has, , drop = FALSE]
+      if (length(unique(sub$group)) < 2L || nrow(sub) < 6L) return(c(NA, NA, 1))
+      wf <- tryCatch(suppressWarnings(real_nb(wait ~ group, data = sub)),
+                     error = function(e) NULL)
+      if (is.null(wf)) return(c(NA, NA, 1))
+      k <<- k + 1L
+      co <- summary(of)$coefficients
+      cw <- summary(wf)$coefficients
+      se <- c(co[, "Std. Error"], cw[, "Std. Error"])
+      bad <- force(k) || !isTRUE(of$converged) || !isTRUE(wf$converged) ||
+        !is.null(wf$th.warn) || any(!is.finite(se)) || any(se > 100)
+      c(co["group", 4], cw["group", 4], bad)
+    }, numeric(3)))
+  })
+  ok <- replica[, 3] == 0
+  expect_gte(sum(!ok), 1L)
+
+  calls <- 0L
+  local_mocked_bindings(
+    glm.nb = function(formula, data, ...) {
+      fit <- real_nb(formula, data = data, ...)
+      calls <<- calls + 1L
+      if (force(calls)) fit$converged <- FALSE
+      fit
+    },
+    .package = "MASS"
+  )
+  r <- catch_warnings(
+    mysterycall_twopart_power(n_total, offer_ref = 0.7, offer_trt = 0.5,
+                              wait_ref = 6, wait_trt = 9, phi = phi,
+                              n_sim = n_sim, seed = seed))
+  tab <- r$value$table
+  expect_gte(calls %/% 4L, 1L)                   # the forced branch ran
+  expect_identical(as.integer(tab$n_failed), sum(!ok))
+  expect_identical(as.integer(tab$n_valid), sum(ok))
+  expect_equal(tab$pow_offer, sum(replica[ok, 1] < 0.05) / sum(ok))
+  expect_equal(tab$pow_wait, sum(replica[ok, 2] < 0.05) / sum(ok))
+  expect_equal(tab$pow_offer_failures_as_nonrejections,
+               sum(replica[ok, 1] < 0.05) / n_sim)
+  expect_equal(tab$pow_wait_failures_as_nonrejections,
+               sum(replica[ok, 2] < 0.05) / n_sim)
+  expect_equal(tab$convergence_rate, sum(ok) / n_sim)
+  expect_true(any(grepl("replicates failed", r$warnings)))
+})
+
+test_that("marginal power uses one denominator and reports both powers", {
   # the fitting step is mocked so the aggregation is tested exactly:
   # 4 of 10 replicates did not converge and carry tiny p-values
   i <- 0L
@@ -141,9 +327,13 @@ test_that("marginal power uses one denominator, the usable fits", {
       family = "negbin", disp_threshold = 1.5, alpha = 0.05, n_sim = 10),
     "4 of 10")
   expect_identical(row$n_failed, 4)
+  expect_identical(row$n_valid, 6L)
   expect_equal(row$convergence_rate, 0.6)
   expect_equal(row$pow_cond_interaction, 0)   # was 0.4 with the bad fits in
   expect_equal(row$pow_marg_unweighted, 1)
+  expect_equal(row$pow_cond_interaction_failures_as_nonrejections, 0)
+  expect_equal(row$pow_marg_unweighted_failures_as_nonrejections, 0.6)
+  expect_equal(row$pow_marg_popweighted_failures_as_nonrejections, 0.6)
   expect_equal(row$mean_marg_unw_est, 2)
   expect_equal(row$mean_marg_pop_est, 3)
 })
@@ -156,24 +346,21 @@ test_that("leave_one_out reports converged = FALSE for a refit that did not conv
   d$y <- rnbinom(40, size = 50, mu = ifelse(d$g == "b", 4, 3))
   fit <- quiet(glmmTMB::glmmTMB(y ~ g + (1 | phys),
                                 family = glmmTMB::nbinom2(), data = d))
+  # refits run in group order; the second is forced to optimizer code 1 and
+  # the others are judged by their own diagnostics
+  log <- record_glmmTMB(force = function(i) i == 2L)
   loo <- quiet(mysterycall_leave_one_out(fit, d, group = "phys", term = "gb"))
-
-  # the truth, refit by hand: was the Hessian positive definite?
-  pd <- vapply(loo$table$group_excluded, function(lv) {
-    rf <- quiet(stats::update(fit, data = d[d$phys != lv, , drop = FALSE]))
-    isTRUE(rf$sdr$pdHess) && isTRUE(rf$fit$convergence == 0L)
-  }, logical(1), USE.NAMES = FALSE)
-  expect_false(all(pd))            # this dataset has a bad refit ...
-  expect_true(any(pd))             # ... and good ones
-  expect_identical(loo$table$converged, pd)
+  expect_length(log$bad, 5L)
+  expect_true(log$bad[2])
+  expect_identical(loo$table$converged, !log$bad)
   # the bad refit still has a finite p-value, which is why the flag matters
-  expect_true(all(is.finite(loo$table$p_value[!pd])))
+  expect_true(all(is.finite(loo$table$p_value[log$bad])))
 })
 
 test_that("icc and model_metrics warn on a model recorded as not converged", {
   skip_if_not_installed("glmmTMB")
-  m <- mysterycall_nb_model(clean_counts(), "y", "ins", "phys")
-  expect_true(m$convergence$converged)
+  m <- quiet(mysterycall_nb_model(clean_counts(), "y", "ins", "phys"))
+  skip_if(hand_bad(m$model), "the clean model did not converge on this platform")
   expect_no_warning(icc_ok <- mysterycall_icc(m))
   expect_identical(icc_ok$n_boot_failed, 0L)
   expect_no_warning(mysterycall_model_metrics(m))
@@ -185,14 +372,12 @@ test_that("icc and model_metrics warn on a model recorded as not converged", {
 
 test_that("icc drops and counts bootstrap refits that did not converge", {
   skip_if_not_installed("glmmTMB")
-  set.seed(7)
-  d <- data.frame(ins = rep(c("a", "b"), 20),
-                  phys = rep(paste0("p", 1:5), each = 8))
-  d$y <- rnbinom(40, size = 50, mu = ifelse(d$ins == "b", 4, 3))
-  m <- quiet(mysterycall_nb_model(d, "y", "ins", "phys"))
-  icc <- quiet(mysterycall_icc(m, n_boot = 20L, seed = 1L))
-  expect_gt(icc$n_boot_failed, 0L)
-  expect_lte(icc$n_boot_failed, 20L)
+  m <- quiet(mysterycall_nb_model(clean_counts(), "y", "ins", "phys"))
+  # the first 5 of 15 refits are forced to optimizer code 1
+  log <- record_glmmTMB(force = function(i) i <= 5L)
+  icc <- quiet(mysterycall_icc(m, n_boot = 15L, seed = 1L))
+  expect_gte(sum(log$bad), 5L)
+  expect_identical(icc$n_boot_failed, 15L - sum(!log$bad))
   expect_null(attributes(icc$ci)$n_failed)
 })
 
@@ -206,14 +391,26 @@ test_that("auto_model does not call a singular LMM defensible", {
     d$y <- pmax(0L, as.integer(round(rnorm(120, 60, 12))))
     d
   }
-  # seed 1: normal residuals, wide range, but a singular LMM
-  a <- quiet(mysterycall_auto_model(make(1), "y", "ins", "phys"))
-  expect_true(a$selection$lmm$convergence$singular)
+  # whatever lme4 decides on this platform, the verdict must follow it
+  for (seed in c(1, 5)) {
+    d <- make(seed)
+    a <- quiet(mysterycall_auto_model(d, "y", "ins", "phys"))
+    cv <- a$selection$lmm$convergence
+    expect_identical(
+      a$selection$lmm_defensible,
+      a$selection$lmm_shapiro_p >= 0.05 && diff(range(d$y)) >= 30 &&
+        isTRUE(cv$converged) && !isTRUE(cv$singular))
+  }
+  # deterministic: the same LMM, reported as singular
+  d <- make(5)
+  real_lmm <- mysterycall_lmm
+  local_mocked_bindings(mysterycall_lmm = function(...) {
+    res <- real_lmm(...)
+    res$convergence$singular <- TRUE
+    res
+  })
+  a <- quiet(mysterycall_auto_model(d, "y", "ins", "phys"))
   expect_gte(a$selection$lmm_shapiro_p, 0.05)
   expect_false(a$selection$lmm_defensible)
   expect_match(a$selection$lmm_recommendation, "singular")
-  # seed 5: same design, non-singular LMM, still defensible
-  b <- quiet(mysterycall_auto_model(make(5), "y", "ins", "phys"))
-  expect_false(b$selection$lmm$convergence$singular)
-  expect_true(b$selection$lmm_defensible)
 })
