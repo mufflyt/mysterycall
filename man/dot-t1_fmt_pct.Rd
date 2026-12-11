@@ -4,7 +4,7 @@
 \alias{.t1_fmt_pct}
 \title{Format n (\%)}
 \usage{
-.t1_fmt_pct(k, n, digits)
+.t1_fmt_pct(k, n, digits, show_n = FALSE)
 }
 \arguments{
 \item{k}{Count.}

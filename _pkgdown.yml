@@ -680,6 +680,24 @@ reference:
       - mysterycall_call_grid_accounting
       - mysterycall_us_federal_holidays
 
+  - title: "Analysis Guards"
+    desc: >
+      Guards that refuse analysis errors found in older mystery-caller study
+      code: paired calls tested as independent, hand-typed effect sizes, unit
+      IDs that merge or split physicians, unlabelled multi-response tables,
+      fills across physicians, filters that match nothing, unbalanced
+      assignment, and combined fields that do not round-trip.
+    contents:
+      - mysterycall_check_design
+      - mysterycall_report_effect
+      - mysterycall_check_unit_ids
+      - mysterycall_percent_table
+      - mysterycall_fill_within
+      - mysterycall_filter_values
+      - mysterycall_check_balance
+      - mysterycall_pack_fields
+      - mysterycall_unpack_fields
+
   - title: "Shared Analysis Helpers"
     desc: >
       Small building blocks shared across mystery-caller projects: Wilson

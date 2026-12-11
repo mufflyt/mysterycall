@@ -131,22 +131,18 @@ test_that("errors when group_col is not in data", {
   )
 })
 
-test_that("negative time values are clamped to zero without error", {
+test_that("negative time values are an error, not clamped to zero", {
   skip_if_not_installed("survival")
-  # The function uses pmax(0, ...) so negative times become 0; no error raised
   df <- data.frame(
     days      = c(-5, 7, 14, 21, 90, -3, 10, 30, 90, 90),
     offered   = c( 1, 1,  1,  1,  0,  0,  1,  1,  0,  0),
     insurance = rep(c("Medicaid", "BCBS"), each = 5),
     stringsAsFactors = FALSE
   )
-  result <- mysterycall_kaplan_meier(
+  expect_error(mysterycall_kaplan_meier(
     data = df, time_col = "days", event_col = "offered",
     group_col = "insurance", plot = FALSE
-  )
-  expect_s3_class(result, "mysterycall_kaplan_meier")
-  # All times in the survfit object must be >= 0
-  expect_true(all(result$survfit$time >= 0))
+  ), "2 row\\(s\\) have a negative 'days'")
 })
 
 test_that("NA times are imputed to max_days for censored rows", {

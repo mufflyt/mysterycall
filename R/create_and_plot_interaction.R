@@ -93,6 +93,7 @@ mysterycall_plot_interaction <- function(data_path, response_variable, variable_
     stop("The following required columns were not found in the data: ",
          paste(missing_cols, collapse = ", "), call. = FALSE)
   }
+  .mc_guard_cluster_id(data, random_intercept)
 
   # Log inputs
   cat("Inputs:\n")

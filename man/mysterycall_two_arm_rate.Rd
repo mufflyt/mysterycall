@@ -4,7 +4,14 @@
 \alias{mysterycall_two_arm_rate}
 \title{Event rates in two arms over one shared denominator, with Fisher's exact test}
 \usage{
-mysterycall_two_arm_rate(data, arm_col, event_col, denominator_col, digits = 1)
+mysterycall_two_arm_rate(
+  data,
+  arm_col,
+  event_col,
+  denominator_col,
+  digits = 1,
+  unit_col = NULL
+)
 }
 \arguments{
 \item{data}{A data frame, one row per call.}
@@ -17,6 +24,12 @@ mysterycall_two_arm_rate(data, arm_col, event_col, denominator_col, digits = 1)
 denominator in both arms.}
 
 \item{digits}{Integer. Decimal places for the percentage label.}
+
+\item{unit_col}{Optional character. Column identifying the physician or
+practice. When given, a paired or mixed design (any unit called in both
+arms; see \code{\link[=mysterycall_check_design]{mysterycall_check_design()}}) is an error, because Fisher's
+test assumes the arms hold different units. Without it the function
+assumes the arms are independent: it is for unpaired designs only.}
 }
 \value{
 A data frame with one row per arm: \code{arm}, \code{events}, \code{denominator},

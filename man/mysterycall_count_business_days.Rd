@@ -12,8 +12,11 @@ a character vector in \code{"YYYY-MM-DD"} format. Vectorised.}
 
 \item{end_date}{Date of the offered appointment. Same types accepted.}
 
-\item{calendar}{A \code{bizdays} calendar from \code{\link[=mysterycall_us_federal_calendar]{mysterycall_us_federal_calendar()}}.
-When \code{NULL} (default) a calendar covering 2021 -
+\item{calendar}{A \code{bizdays} calendar from \code{\link[=mysterycall_us_federal_calendar]{mysterycall_us_federal_calendar()}},
+or the name of a registered \code{bizdays} calendar. A name that is not
+registered is an error, and a calendar with no holidays (such as
+\code{"weekends"}) raises a warning. When \code{NULL} (default) a US federal
+holiday calendar covering 2021 -
 2036 is built automatically.}
 }
 \value{
@@ -27,8 +30,12 @@ studies: a call made on Monday for an appointment on Friday of the same
 week returns 4.
 }
 \details{
-Pairs where \code{end_date < start_date} or either date is \code{NA} return \code{NA}.
-Pairs where \code{end_date == start_date} return \code{0}.
+Pairs where \code{end_date < start_date} or either date is \code{NA} return \code{NA};
+a negative interval also raises a warning with its count (it is never
+turned positive). Pairs where \code{end_date == start_date} return \code{0}. A call
+date on a Saturday or Sunday raises a warning (calls are made on
+weekdays, so it is probably a data-entry error) but is not moved: the
+count starts from the next business day, as \code{bizdays} does.
 }
 \examples{
 \dontshow{if (requireNamespace("bizdays", quietly = TRUE)) withAutoprint(\{ # examplesIf}

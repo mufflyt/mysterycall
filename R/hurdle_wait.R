@@ -71,6 +71,7 @@ mysterycall_hurdle_wait <- function(data, obtained_col, wait_col, predictors,
   checkmate::assert_string(random_intercept, min.chars = 1L, null.ok = TRUE)
   if (!is.null(random_intercept)) {
     checkmate::assert_choice(random_intercept, names(data))
+    .mc_guard_cluster_id(data, random_intercept)
   }
   # the wait is a non-negative count (NA where no appointment was obtained)
   checkmate::assert_numeric(data[[wait_col]], lower = 0, finite = TRUE,

@@ -160,6 +160,7 @@ mysterycall_lmm <- function(data,
   validate_required_columns(data, outcome,          name = "data")
   validate_required_columns(data, predictors,       name = "data")
   validate_required_columns(data, random_intercept, name = "data")
+  .mc_guard_cluster_id(data, random_intercept)
 
   if (!is.character(outcome) || length(outcome) != 1L)
     stop("`outcome` must be a single column name.", call. = FALSE)

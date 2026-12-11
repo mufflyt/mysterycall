@@ -187,6 +187,16 @@ test_that("mysterycall_assign_scenarios handles locations with no generalists", 
     stringsAsFactors = FALSE
   )
 
+  # A generalist label that matches no row is now an error (it would
+  # silently assign nothing).
+  expect_error(suppressMessages(mysterycall_assign_scenarios(
+    df,
+    generalist_level = "General Medicine",
+    scenario_map     = c("Cardiology" = "Cardiology")
+  )), "match no row")
+  # With a generalist present in another city, this city's rows still work.
+  df <- rbind(df, data.frame(city = "Boulder", state_code = "CO",
+                             specialty_primary = "General Medicine"))
   result <- suppressMessages(mysterycall_assign_scenarios(
     df,
     generalist_level = "General Medicine",

@@ -2,7 +2,7 @@
 % Please edit documentation in R/flag_exclusion_discrepancy.R
 \name{mysterycall_flag_exclusion_discrepancy}
 \alias{mysterycall_flag_exclusion_discrepancy}
-\title{Flag Records with Exclusions That Also Have a Wait Time}
+\title{Flag Records Whose Exclusion Label Contradicts the Outcome}
 \usage{
 mysterycall_flag_exclusion_discrepancy(
   data,
@@ -13,7 +13,11 @@ mysterycall_flag_exclusion_discrepancy(
     "business_days_until_appointment"),
   min_days = 0,
   output_dir = NULL,
-  filename = "discrepancy_rows.csv"
+  filename = "discrepancy_rows.csv",
+  arm_col = NULL,
+  offered_col = NULL,
+  medicaid_label = "Medicaid",
+  medicaid_reason_pattern = "medicaid"
 )
 }
 \arguments{
@@ -40,17 +44,39 @@ returned table. Default returns a standard audit set.}
 
 \item{filename}{Character scalar. Output CSV file name.
 Default \code{"discrepancy_rows.csv"}.}
+
+\item{arm_col}{Character scalar or \code{NULL}. Insurance-arm column; enables
+check 3. Default \code{NULL}.}
+
+\item{offered_col}{Optional character scalar. Column recording whether an
+appointment was offered (yes/no). When given, rule 2 flags offered
+appointments with no wait time. Default \code{NULL} (rule 2 off).}
+
+\item{medicaid_label}{Value of \code{arm_col} that marks the Medicaid arm.}
+
+\item{medicaid_reason_pattern}{Regular expression (case-insensitive) that
+identifies a Medicaid-specific exclusion reason. Default \code{"medicaid"}.}
 }
 \value{
 A \code{\link[tibble:tibble]{tibble::tibble()}} of discrepant rows, sorted descending by the
-id column (if present). Returns a zero-row tibble (invisibly) when no
-discrepancies are found.
+id column (if present), with a \code{rule} column naming the contradiction (a
+row breaking two rules appears twice). Returns a zero-row tibble
+(invisibly) when no discrepancies are found. Blank reasons count as no
+reason. Earlier versions ran only check 1.
 }
 \description{
-A quality-control check that finds records where \code{reason_for_exclusions}
-indicates the call was NOT successfully completed (i.e. not
-\code{"Able to contact"}) but \code{business_days_until_appointment} is nonetheless
-non-negative -- a logical discrepancy suggesting a data-entry error.
+A quality-control check for three contradictions between the exclusion
+reason and the call outcome, each a data-entry error that changes a
+denominator if left in:
+\enumerate{
+\item an exclusion reason (anything other than \code{contact_value}) on a call
+that has a wait time, i.e. an appointment was obtained;
+\item an appointment recorded as offered (in \code{offered_col}) with no wait
+time; checked only when \code{offered_col} is given, because a reached office
+that offers no appointment is a valid outcome, not a contradiction;
+\item a Medicaid-specific reason (matching \code{medicaid_reason_pattern}) on a
+call in a non-Medicaid arm, when \code{arm_col} is given.
+}
 }
 \section{What this detects}{
 
