@@ -1,9 +1,10 @@
 # Read the text of a .docx with tracked changes accepted (deletions dropped,
-# insertions kept), or a plain-text file as is. Base R only.
+# insertions kept), or a plain-text file, normalised alike. Base R only.
 .mc_docx_text <- function(path) {
   if (!file.exists(path)) stop("File not found: ", path, call. = FALSE)
   if (!grepl("\\.docx$", path, ignore.case = TRUE))
-    return(paste(readLines(path, warn = FALSE, encoding = "UTF-8"), collapse = "\n"))
+    return(.mc_normalise_text(paste(readLines(path, warn = FALSE, encoding = "UTF-8"),
+                                    collapse = "\n")))
   tmp <- tempfile("mcdocx"); dir.create(tmp); on.exit(unlink(tmp, recursive = TRUE))
   utils::unzip(path, "word/document.xml", exdir = tmp)
   x <- paste(readLines(file.path(tmp, "word", "document.xml"), warn = FALSE,
@@ -37,7 +38,7 @@
 #' @param value Numeric vector of values from the analysis.
 #' @return Logical vector; `NA` where `value` is `NA`.
 #' @examples
-#' mysterycall_agrees_at_precision(c("0.18", "<.001", "1.30"), c(0.1812, 0.0002, 1.2949))
+#' mysterycall_agrees_at_precision(c("0.18", "<.001", "1.30"), c(0.1812, 0.0002, 1.2971))
 #' @family verification
 #' @export
 mysterycall_agrees_at_precision <- function(printed, value) {
@@ -69,7 +70,8 @@ mysterycall_agrees_at_precision <- function(printed, value) {
 #' @param documents Named character vector of file paths (.docx, .md, .txt).
 #'
 #' @return `claims` with logical columns `found`, `agrees` and `ok`.
-#'   `attr(result, "all_ok")` is `TRUE` only when every row passes.
+#'   `attr(result, "all_ok")` is `TRUE` only when every row passes (and
+#'   `TRUE` for a zero-row `claims`, which returns zero rows).
 #'
 #' @examples
 #' f <- tempfile(fileext = ".txt")
@@ -88,10 +90,11 @@ mysterycall_verify_documents <- function(claims, documents) {
   if (length(missing_docs))
     stop("No path given for document(s): ", paste(missing_docs, collapse = ", "), call. = FALSE)
   text <- vapply(documents[unique(claims$document)], .mc_docx_text, character(1))
-  claims$found <- mapply(function(doc, pat) {
+  claims$found <- vapply(seq_len(nrow(claims)), function(i) {
+    pat <- claims$pattern[i]
     if (is.na(pat)) return(NA)
-    grepl(pat, text[[doc]], perl = TRUE)
-  }, claims$document, claims$pattern, USE.NAMES = FALSE)
+    grepl(pat, text[[claims$document[i]]], perl = TRUE)
+  }, logical(1))
   claims$agrees <- mysterycall_agrees_at_precision(as.character(claims$printed),
                                                    as.numeric(claims$value))
   claims$ok <- (is.na(claims$found) | claims$found) & claims$agrees %in% TRUE
@@ -135,7 +138,10 @@ mysterycall_check_ratio_ci <- function(est, lower, upper, p = NULL, tol = 0.015,
 #' @param checklist_docx,manuscript_docx Paths to .docx (or text) files.
 #' @param min_chars Ignore quoted passages shorter than this (labels like
 #'   "yes"). Default `15`.
-#' @return Data frame with `quote` and `found`; `attr(, "all_ok")`.
+#' @return Data frame with `quote` and `found`; `attr(, "all_ok")` is `TRUE`
+#'   when every quote is found, `FALSE` when any is missing, and `NA` (with a
+#'   warning) when no quoted passage was extracted at all, since an empty audit
+#'   checks nothing.
 #' @examples
 #' \dontrun{
 #' mysterycall_audit_strobe_quotes("STROBE_checklist.docx", "manuscript.docx")
@@ -151,6 +157,9 @@ mysterycall_audit_strobe_quotes <- function(checklist_docx, manuscript_docx,
   q  <- unique(q[nchar(q) >= min_chars])
   out <- data.frame(quote = q, found = vapply(q, grepl, logical(1), x = ms, fixed = TRUE),
                     row.names = NULL, stringsAsFactors = FALSE)
-  attr(out, "all_ok") <- all(out$found)
+  attr(out, "all_ok") <- if (nrow(out)) all(out$found) else NA
+  if (!nrow(out))
+    warning("No quoted passage of ", min_chars, "+ characters was found in the ",
+            "checklist; nothing was audited.", call. = FALSE)
   out
 }

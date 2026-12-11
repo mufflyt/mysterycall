@@ -74,6 +74,33 @@
 
 ## Earlier development changes shipped in this release
 
+## Fixes found by the adversarial suite
+
+- `mysterycall_verify_documents()` normalises .txt and .md text like .docx
+  (dashes, non-breaking spaces, curly quotes), so a correct pattern no longer
+  misses; a zero-row claims table returns zero rows with `all_ok = TRUE`.
+- `mysterycall_audit_strobe_quotes()` extracts curly-quoted passages from
+  plain-text checklists. When nothing is extracted it warns and sets
+  `all_ok = NA` instead of a vacuous `TRUE`.
+- `mysterycall_medicaid_refused(non_medicaid = "zero")` keeps a call with `NA`
+  insurance as `NA` unless it is coded "not a Medicaid call".
+- `mysterycall_within_unit_difference()` groups cells by integer ids rather
+  than a separator-joined key, so unit ids containing `"\r"` survive. Units
+  with an `NA` stratum are left out of the stratum rows with a warning giving
+  the count, and still count in `"overall"`.
+- `mysterycall_two_arm_rate()` errors on eligible rows with an `NA` arm and on
+  an arm with no eligible rows (previously reported P = 1 beside "0/0 (NA)").
+- `mysterycall_medicaid_codes()` requires each code to be a single non-empty
+  value; `mysterycall_medicaid_conflicts()` errors on inputs of unequal length.
+- `mysterycall_exclusive_partition()` returns zero counts on zero-row data
+  without a warning.
+- `mysterycall_format_pct()` returns `character(0)` for empty input, prints
+  large counts without scientific notation and errors when `n > d`.
+- `mysterycall_format_p()` returns `character(0)` for empty input, ignores a
+  zero-length `test` and requires `test` to have length 1 or the length of `p`.
+- The `mysterycall_agrees_at_precision()` example now agrees (`1.2971` prints
+  as `"1.30"`; `1.2949` did not).
+
 ## Reporting safeguards (lessons from a journal revision)
 
 Each of these closes a gap that produced an error in a submitted manuscript.
@@ -127,6 +154,9 @@ All are additive: existing defaults and outputs are unchanged.
 - `mysterycall_clustering_sensitivity()`: refits an interaction under
   physician, physician-within-practice, practice-only and one-physician-per-practice
   random effects, reporting each likelihood-ratio P and AIC.
+- Adversarial tests (`tests/testthat/test-adversarial-*.R`) for every function
+  above, and one vignette per function in a new "Reporting Safeguards" article
+  group.
 
 ## Data integrity
 

@@ -38,7 +38,9 @@ Medicaid callers a commercial call is undefined (\code{"na"}). In a \emph{dispar
 comparison the commercial arm is the reference group that by construction
 faces no Medicaid refusal, so it scores 0 (\code{"zero"}). A call coded
 "not a Medicaid call" is treated as commercial whatever its insurance label;
-use \code{\link[=mysterycall_medicaid_conflicts]{mysterycall_medicaid_conflicts()}} to list those rows.
+use \code{\link[=mysterycall_medicaid_conflicts]{mysterycall_medicaid_conflicts()}} to list those rows. A call with \code{NA}
+insurance stays \code{NA} under either setting unless it is coded "not a
+Medicaid call": an unknown arm is not evidence of a commercial call.
 }
 \examples{
 mysterycall_medicaid_refused(c("2", "1", "4", "3"),

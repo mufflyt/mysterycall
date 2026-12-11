@@ -19,7 +19,7 @@ Logical vector; \code{NA} where \code{value} is \code{NA}.
 below 0.001. Vectorised.
 }
 \examples{
-mysterycall_agrees_at_precision(c("0.18", "<.001", "1.30"), c(0.1812, 0.0002, 1.2949))
+mysterycall_agrees_at_precision(c("0.18", "<.001", "1.30"), c(0.1812, 0.0002, 1.2971))
 }
 \seealso{
 Other verification:

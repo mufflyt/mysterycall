@@ -1,0 +1,97 @@
+---
+title: "Validating Medicaid Acceptance Codes Before Counting Refusals"
+output:
+  rmarkdown::html_vignette:
+    toc: true
+    toc_depth: 2
+description: >
+  mysterycall_validate_medicaid_status() fails closed on any code the
+  codebook does not list, and optionally on an export with no refusal code at
+  all, the two symptoms of an instrument that changed under the analysis.
+vignette: >
+  %\VignetteIndexEntry{Validating Medicaid Acceptance Codes Before Counting Refusals}
+  %\VignetteEncoding{UTF-8}
+  %\VignetteEngine{knitr::rmarkdown}
+---
+
+```{r setup, include = FALSE, purl=FALSE}
+eval_vignettes <- identical(tolower(Sys.getenv("NOT_CRAN")), "true")
+knitr::opts_chunk$set(
+  collapse  = TRUE,
+  comment   = "#>",
+  eval      = eval_vignettes
+)
+library(mysterycall)
+```
+
+## The problem: a silent change in the instrument
+
+The refusal rate in a mystery-caller study was computed from a REDCap
+field whose choices were edited during data collection. A new choice was added
+and an old one renumbered. The analysis script matched on the codes it knew
+and quietly ignored the rest, so the refusal denominator shrank and nobody
+noticed until a reviewer asked why the counts did not match the flow diagram.
+
+Validation belongs before any counting, and it should stop the script rather
+than warn.
+
+## A clean export
+
+```{r ok}
+status <- c("1", "2", "2", "3", "4", NA, "1")
+mysterycall_validate_medicaid_status(status)
+```
+
+Nothing is printed; the function returns, invisibly, a table of the codes it
+saw. Print it to log the distribution:
+
+```{r table}
+print(mysterycall_validate_medicaid_status(status))
+```
+
+Blank strings and surrounding whitespace are treated as missing and trimmed,
+so `" 2"` is a refusal and `""` is `NA`.
+
+## An unknown code
+
+```{r unknown}
+cat(tryCatch(mysterycall_validate_medicaid_status(c("1", "2", "5")),
+             error = function(e) conditionMessage(e)))
+```
+
+The error names the code. Update the codebook with
+`mysterycall_medicaid_codes()` only after checking the REDCap data dictionary.
+
+## No refusals at all
+
+On a whole export, an absence of refusals is either a finding or a sign that
+the refusal code moved, and either way a person should look:
+
+```{r none}
+cat(tryCatch(mysterycall_validate_medicaid_status(c("1", "1", "3", "4")),
+             error = function(e) conditionMessage(e)))
+```
+
+On a subset, such as one practice or one scenario, nobody refusing is
+ordinary. Turn the check off there:
+
+```{r subset}
+one_practice <- c("1", "1", "3")
+print(mysterycall_validate_medicaid_status(one_practice, require_refusal = FALSE))
+```
+
+## How to read the output
+
+* Silent return: every code is in the codebook (and, by default, at least one
+  refusal is present). The invisible value is `table(status, useNA = "ifany")`.
+* `unrecognised code(s)`: stop and reconcile the instrument.
+* `contains no refusal code`: check whether that is real.
+
+## Pitfalls
+
+* Validate the raw export, not a recoded copy; recoding can hide the unknown
+  values you are looking for.
+* Use the same `codes =` you pass to the other Medicaid helpers.
+* `mysterycall_medicaid_refused()` validates internally with
+  `require_refusal = FALSE`; it still fails on unknown codes, but it does not
+  replace the whole-export check described here.

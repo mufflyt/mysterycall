@@ -14,6 +14,10 @@
 #'   denominator in both arms.
 #' @param digits Integer. Decimal places for the percentage label.
 #'
+#' @details An `NA` arm on an eligible row is an error rather than a silent
+#'   drop, and so is an arm with no eligible rows, since Fisher's test would
+#'   report P = 1 for a comparison that is undefined.
+#'
 #' @return A data frame with one row per arm: `arm`, `events`, `denominator`,
 #'   `proportion`, `label` (for example `"59/324 (18.2%)"`), and the two-sided
 #'   Fisher exact `p_value` with `test` repeated on both rows.
@@ -32,6 +36,9 @@ mysterycall_two_arm_rate <- function(data, arm_col, event_col, denominator_col,
   ev <- data[[event_col]]; den <- data[[denominator_col]]
   checkmate::assert_logical(ev, .var.name = event_col)
   checkmate::assert_logical(den, any.missing = FALSE, .var.name = denominator_col)
+  if (anyNA(data[[arm_col]][den]))
+    stop(sum(is.na(data[[arm_col]][den])), " eligible row(s) have NA in `", arm_col,
+         "`; assign them an arm or drop them before computing rates.", call. = FALSE)
   arm <- factor(data[[arm_col]])
   if (nlevels(arm) != 2L) stop("`", arm_col, "` must have exactly two arms.", call. = FALSE)
   if (any(ev & !den, na.rm = TRUE))
@@ -43,6 +50,9 @@ mysterycall_two_arm_rate <- function(data, arm_col, event_col, denominator_col,
          call. = FALSE)
   events <- as.integer(tapply(ev & den, arm, sum, na.rm = TRUE))
   totals <- as.integer(tapply(den, arm, sum))
+  if (any(totals == 0L))
+    stop("Arm(s) with no eligible rows: ", paste(levels(arm)[totals == 0L], collapse = ", "),
+         "; the comparison is undefined.", call. = FALSE)
   p <- stats::fisher.test(rbind(events, totals - events))$p.value
   data.frame(arm = levels(arm), events = events, denominator = totals,
              proportion = events / totals,
