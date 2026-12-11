@@ -27,13 +27,23 @@ supplied, prevalences are computed within each group.}
 }
 \value{
 A \code{\link[tibble:tibble]{tibble::tibble()}} with columns (optional \code{group}), \code{category},
-\code{n}, \code{total}, \code{proportion}, \code{ci_lower}, \code{ci_upper}, \code{method}.
+\code{n}, \code{total}, \code{n_missing}, \code{proportion}, \code{ci_lower}, \code{ci_upper}, \code{method}.
+Every category gets a row even with zero events: a logical \code{var} always
+yields \code{FALSE} and \code{TRUE} rows, a factor yields all of its levels, and in
+the grouped path every group lists every category seen in the column.
 }
 \description{
 Descriptive per-category proportions with interval estimates suited to small
 audit samples -- the appropriate output for "\% of calls in each category"
 when the GLMM machinery is unwarranted. Optionally computes the intervals
 within a grouping variable.
+}
+\details{
+Missing values in \code{var} are excluded from \code{total} (the
+denominator) and counted in \code{n_missing}, so the proportions are among
+non-missing responses. Rows with a missing \code{group_var} are dropped from
+the grouped output. A block whose \code{total} is 0 (all missing) gets \code{NA}
+proportions and intervals.
 }
 \examples{
 df <- data.frame(

@@ -1,0 +1,78 @@
+---
+title: "Printing Counts and Percentages Together"
+output:
+  rmarkdown::html_vignette:
+    toc: true
+    toc_depth: 2
+description: >
+  mysterycall_format_pct(n =, d =) prints "59/324 (18.2%)" from the counts
+  themselves, so a numerator, denominator and percentage cannot be computed
+  in three places and drift apart.
+vignette: >
+  %\VignetteIndexEntry{Printing Counts and Percentages Together}
+  %\VignetteEncoding{UTF-8}
+  %\VignetteEngine{knitr::rmarkdown}
+---
+
+```{r setup, include = FALSE, purl=FALSE}
+eval_vignettes <- identical(tolower(Sys.getenv("NOT_CRAN")), "true")
+knitr::opts_chunk$set(
+  collapse  = TRUE,
+  comment   = "#>",
+  eval      = eval_vignettes
+)
+library(mysterycall)
+```
+
+## The problem: a percentage that does not match its counts
+
+In a journal revision the abstract said 18% of Medicaid calls ended in a
+referral, the table said 59 of 330, and 59/330 is 17.9%. The percentage had
+been computed over calls that reached a person (324) while the table showed
+all calls. Each number was right for some denominator; together they were
+inconsistent, and a reviewer noticed.
+
+Passing the counts makes the label a function of one numerator and one
+denominator:
+
+## A runnable example
+
+```{r basic}
+mysterycall_format_pct(n = 59, d = 324)
+mysterycall_format_pct(n = 59, d = 324, digits = 0)
+mysterycall_format_pct(n = c(59, 12, 0), d = c(324, 298, 0))
+```
+
+The old interface is unchanged:
+
+```{r old}
+mysterycall_format_pct(0.1821)
+mysterycall_format_pct(c(0.5, NA), digits = 0)
+```
+
+In a table, build the label from the same columns you report:
+
+```{r table}
+tab <- data.frame(arm = c("Medicaid", "BCBS"), referrals = c(59L, 12L),
+                  reached = c(324L, 298L))
+tab$label <- mysterycall_format_pct(n = tab$referrals, d = tab$reached)
+tab
+```
+
+## How to read the output
+
+* `"59/324 (18.2%)"`: the counts are printed verbatim, the percentage is
+  `100 * n / d` rounded to `digits`.
+* A zero denominator prints `"0/0 (NA)"`, not `"NaN%"` or `"0%"`, so an empty
+  cell is visible.
+* When `n` or `d` is supplied, `x` is ignored.
+
+## Pitfalls
+
+* **`n` and `d` must be the same length** and non-negative whole numbers;
+  mismatches are errors rather than silent recycling.
+* **The denominator is your decision.** This helper keeps the label
+  consistent with the counts you pass; it cannot tell you whether "all calls"
+  or "calls reaching a person" is right. For two arms, use
+  `mysterycall_two_arm_rate()` so both arms share one denominator definition.
+* **Trailing zeros are kept** (`"10.0%"`), so columns align.

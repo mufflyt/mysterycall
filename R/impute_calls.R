@@ -24,7 +24,14 @@ NULL
 #'   \item \eqn{\bar{U} = \frac{1}{m} \sum_{i=1}^{m} \hat{\text{SE}}_i^2} (within-imputation variance)
 #'   \item \eqn{B = \frac{1}{m-1} \sum_{i=1}^{m} (\hat{\beta}_i - \bar{Q})^2} (between-imputation variance)
 #'   \item \eqn{T = \bar{U} + \left(1 + \frac{1}{m}\right) B} (total variance)
-#'   \item Degrees of freedom: \eqn{\nu = (m-1) \left(1 + \frac{\bar{U}}{(1+1/m) B}\right)^2}
+#'   \item Degrees of freedom (Barnard & Rubin 1999 small-sample adjustment):
+#'     with \eqn{\lambda = (1+1/m) B / T}, \eqn{\nu_{old} = (m-1)/\lambda^2},
+#'     complete-data df \eqn{\nu_{com} = n - p} (observations minus fixed
+#'     effects, as `mice::pool()` uses for a GLM) and
+#'     \eqn{\nu_{obs} = \frac{\nu_{com}+1}{\nu_{com}+3}\nu_{com}(1-\lambda)},
+#'     \eqn{\nu = \nu_{old}\nu_{obs}/(\nu_{old}+\nu_{obs})}. It never exceeds
+#'     \eqn{\nu_{com}} and reduces to Rubin's (1987) \eqn{\nu_{old}} as
+#'     \eqn{\nu_{com} \to \infty}.
 #'   \item Fraction of missing information: \eqn{\text{FMI} = \frac{B + B/m}{T}}
 #' }
 #'
@@ -285,6 +292,11 @@ mysterycall_impute_calls <- function(data,
   # -- Extract terms (use first fit as template) --------------------------------
   terms_vec <- individual_fits[[1L]]$or_table$term
 
+  # Complete-data df for the Barnard-Rubin adjustment: n - p of the first fit.
+  m1     <- individual_fits[[1L]]$model
+  nu_com <- tryCatch(stats::nobs(m1) - length(lme4::fixef(m1)),
+                     error = function(e) Inf)
+
   # -- Pool via Rubin's rules --------------------------------------------------
   pooled_rows <- lapply(terms_vec, function(trm) {
 
@@ -329,13 +341,7 @@ mysterycall_impute_calls <- function(data,
 
     pooled_se <- sqrt(T_var)
 
-    # Degrees of freedom (Barnard & Rubin 1999 approximation)
-    # Guard against B = 0 (no between-imputation variance)
-    if (B < .Machine$double.eps) {
-      df_rubin <- Inf
-    } else {
-      df_rubin <- (m_used - 1L) * (1 + U_bar / ((1 + 1 / m_used) * B))^2
-    }
+    df_rubin <- .mc_barnard_rubin_df(m_used, B, U_bar, nu_com)
 
     t_stat  <- Q_bar / pooled_se
     p_val   <- 2 * stats::pt(-abs(t_stat), df = df_rubin)
@@ -432,4 +438,17 @@ print.mysterycall_impute_calls <- function(x, digits = 3, ...) {
 
   cat(sprintf("\n%s\n", x$sentence))
   invisible(x)
+}
+
+
+# Barnard & Rubin (1999) small-sample degrees of freedom for a pooled
+# scalar estimate. `nu_com` is the complete-data df (Inf gives Rubin 1987).
+.mc_barnard_rubin_df <- function(m, B, U_bar, nu_com = Inf) {
+  T_var  <- U_bar + (1 + 1 / m) * B
+  lambda <- if (T_var > 0) (1 + 1 / m) * B / T_var else 0
+  nu_old <- if (lambda < .Machine$double.eps) Inf else (m - 1) / lambda^2
+  if (is.infinite(nu_com)) return(nu_old)
+  nu_obs <- (nu_com + 1) / (nu_com + 3) * nu_com * (1 - lambda)
+  if (is.infinite(nu_old)) return(nu_obs)
+  nu_old * nu_obs / (nu_old + nu_obs)
 }

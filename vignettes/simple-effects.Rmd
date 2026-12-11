@@ -1,0 +1,111 @@
+---
+title: "Simple Effects with a Real Multiplicity Adjustment"
+output:
+  rmarkdown::html_vignette:
+    toc: true
+    toc_depth: 2
+description: >
+  emmeans adjusts within each by-group, so a Bonferroni label on one contrast
+  per group adjusts nothing. mysterycall_simple_effects() adjusts across the
+  whole family and prints raw and adjusted P side by side.
+vignette: >
+  %\VignetteIndexEntry{Simple Effects with a Real Multiplicity Adjustment}
+  %\VignetteEncoding{UTF-8}
+  %\VignetteEngine{knitr::rmarkdown}
+---
+
+```{r setup, include = FALSE, purl=FALSE}
+eval_vignettes <- identical(tolower(Sys.getenv("NOT_CRAN")), "true")
+has_models <- requireNamespace("emmeans", quietly = TRUE) &&
+  requireNamespace("glmmTMB", quietly = TRUE)
+knitr::opts_chunk$set(
+  collapse  = TRUE,
+  comment   = "#>",
+  eval      = eval_vignettes && has_models
+)
+library(mysterycall)
+```
+
+## The problem: a Bonferroni adjustment that did nothing
+
+A journal revision reported "Medicaid versus commercial within each of six
+scenarios, Bonferroni adjusted". The code was
+
+```r
+emmeans::contrast(emm, method = "revpairwise", by = "scenario",
+                  adjust = "bonferroni")
+```
+
+emmeans applies the adjustment **within each `by` group**. Each scenario held
+exactly one contrast (two insurance arms), so the Bonferroni multiplier was 1
+and every "adjusted" P value equalled the raw one. The output still said
+"P value adjustment: bonferroni". The reviewer caught it; the code did not.
+
+`mysterycall_simple_effects()` always adjusts over the full family of
+contrasts (here six) and returns `p_raw` and `p_adjusted` next to each other,
+so the two columns can be compared at a glance.
+
+## A runnable example
+
+Simulated waits for 60 physicians, each called under both insurance arms in
+three scenarios. A negative binomial model with a physician intercept:
+
+```{r simulate}
+set.seed(42)
+calls <- expand.grid(npi = sprintf("P%02d", 1:60),
+                     insurance = c("BCBS", "Medicaid"),
+                     scenario = c("A", "B", "C"),
+                     stringsAsFactors = TRUE)
+mu <- 20 * ifelse(calls$insurance == "Medicaid", 1.25, 1) *
+  c(A = 1, B = 1.2, C = 0.9)[as.character(calls$scenario)]
+calls$days <- stats::rnbinom(nrow(calls), mu = mu, size = 8)
+
+fit <- glmmTMB::glmmTMB(days ~ insurance * scenario + (1 | npi),
+                        data = calls, family = glmmTMB::nbinom2)
+```
+
+```{r simple-effects}
+se <- mysterycall_simple_effects(fit, specs = "insurance", by = "scenario")
+se[, c("scenario", "contrast", "estimate", "p_raw", "p_adjusted", "family_size")]
+```
+
+## How to read the output
+
+* `estimate` is a ratio (here the incidence rate ratio, Medicaid over BCBS)
+  because the default `type = "response"` back-transforms the log link.
+* `family_size` is the number of contrasts the adjustment covers. It should
+  equal the number of rows. If you expected six and see one, the adjustment
+  is not doing what you think.
+* For Bonferroni, `p_adjusted` is `min(1, p_raw * family_size)`:
+
+```{r check}
+all.equal(se$p_adjusted, pmin(1, se$p_raw * se$family_size))
+```
+
+* `lower_ci_adj` / `upper_ci_adj` are the family-wise intervals; report them
+  with the adjusted P so interval and P tell the same story.
+
+Compare with what the per-group adjustment would have printed:
+
+```{r compare}
+emm <- emmeans::emmeans(fit, specs = "insurance", by = "scenario")
+per_group <- summary(emmeans::contrast(emm, method = "revpairwise",
+                                       adjust = "bonferroni"))
+data.frame(scenario = per_group$scenario,
+           emmeans_bonferroni = per_group$p.value,
+           family_bonferroni = se$p_adjusted)
+```
+
+The first column equals `p_raw`: the label said Bonferroni, the numbers did not.
+
+## Pitfalls
+
+* **Choose the family before looking at results.** The family is every
+  contrast this call produces. If the manuscript reports a subset, adjust
+  over the subset you pre-specified, not the full grid after the fact.
+* **`adjust` must be a `stats::p.adjust()` method** (`"holm"`, `"BH"`, ...).
+  emmeans-only methods such as `"tukey"` are rejected on purpose, because the
+  point is a transparent, reproducible adjustment.
+* **Report both columns.** Printing only `p_adjusted` hides how much the
+  adjustment cost; printing only `p_raw` under a "Bonferroni" heading is the
+  original error.

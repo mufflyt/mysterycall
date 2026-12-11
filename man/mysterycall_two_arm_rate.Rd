@@ -31,6 +31,11 @@ one arm but only connected calls in the other) are a common source of
 misleading comparisons; this helper makes that impossible and refuses data
 where the definition visibly differs.
 }
+\details{
+An \code{NA} arm on an eligible row is an error rather than a silent
+drop, and so is an arm with no eligible rows, since Fisher's test would
+report P = 1 for a comparison that is undefined.
+}
 \examples{
 d <- data.frame(arm = rep(c("Medicaid", "BCBS"), c(330, 300)),
                 referral = c(rep(TRUE, 59), rep(FALSE, 271), rep(FALSE, 300)),

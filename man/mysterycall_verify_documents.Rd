@@ -17,7 +17,8 @@ write patterns with straight quotes and \code{-}.}
 }
 \value{
 \code{claims} with logical columns \code{found}, \code{agrees} and \code{ok}.
-\code{attr(result, "all_ok")} is \code{TRUE} only when every row passes.
+\code{attr(result, "all_ok")} is \code{TRUE} only when every row passes (and
+\code{TRUE} for a zero-row \code{claims}, which returns zero rows).
 }
 \description{
 Two independent checks per claim. \strong{Found}: the claim's regular expression
