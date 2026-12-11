@@ -274,6 +274,10 @@ mysterycall_assert_unique_keys <- function(.data, key_cols,
 #' @param write_report Logical. Write a one-row CSV audit record. Default
 #'   `FALSE`.
 #' @param report_prefix Character scalar. Filename prefix for the audit CSV.
+#' @param allow_name_key Logical. A `by` made only of name columns (`last`,
+#'   `first_name`, `physician_name` and similar) is an error, because
+#'   namesakes merge and spelling variants split; set `TRUE` to join on a
+#'   name deliberately. Default `FALSE`.
 #'
 #' @return A data frame containing all rows of `left` joined to matching rows
 #'   of `right`. Columns from both tables are included; name conflicts gain the
@@ -320,11 +324,13 @@ mysterycall_safe_left_join <- function(left, right, by,
                                        max_duplication = NULL,
                                        suffix        = c(".x", ".y"),
                                        write_report  = FALSE,
-                                       report_prefix = "join_left") {
+                                       report_prefix = "join_left",
+                                       allow_name_key = FALSE) {
   if (!is.data.frame(left))  stop("`left` must be a data frame.",  call. = FALSE)
   if (!is.data.frame(right)) stop("`right` must be a data frame.", call. = FALSE)
   if (is.null(by) || (is.character(by) && !length(by)))
     stop("`by` is required. Specify join column(s) or use dplyr::join_by().", call. = FALSE)
+  .mc_refuse_name_key(by, allow_name_key)
   if (!is.character(label_left)  || length(label_left)  != 1L) stop("`label_left` must be a string.",  call. = FALSE)
   if (!is.character(label_right) || length(label_right) != 1L) stop("`label_right` must be a string.", call. = FALSE)
   if (!is.character(suffix) || length(suffix) != 2L) stop("`suffix` must be a character vector of length 2.", call. = FALSE)
@@ -424,11 +430,13 @@ mysterycall_safe_inner_join <- function(left, right, by,
                                         max_duplication = NULL,
                                         suffix        = c(".x", ".y"),
                                         write_report  = FALSE,
-                                        report_prefix = "join_inner") {
+                                        report_prefix = "join_inner",
+                                        allow_name_key = FALSE) {
   if (!is.data.frame(left))  stop("`left` must be a data frame.",  call. = FALSE)
   if (!is.data.frame(right)) stop("`right` must be a data frame.", call. = FALSE)
   if (is.null(by) || (is.character(by) && !length(by)))
     stop("`by` is required.", call. = FALSE)
+  .mc_refuse_name_key(by, allow_name_key)
   if (!is.character(label_left)  || length(label_left)  != 1L) stop("`label_left` must be a string.",  call. = FALSE)
   if (!is.character(label_right) || length(label_right) != 1L) stop("`label_right` must be a string.", call. = FALSE)
 

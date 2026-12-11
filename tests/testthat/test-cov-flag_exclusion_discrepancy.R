@@ -187,7 +187,7 @@ test_that("flag_exclusion_discrepancy selects only requested columns", {
   default_cols <- c("physician_information", "id_number", "notes",
                     "reason_for_exclusions", "business_days_until_appointment")
   existing_cols <- intersect(default_cols, names(df))
-  expect_equal(names(result), existing_cols)
+  expect_equal(names(result), c(existing_cols, "rule"))
 })
 
 # ------- Test 9: Bad input - non-data-frame -------

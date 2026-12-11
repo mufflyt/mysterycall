@@ -90,7 +90,12 @@ mysterycall_assign_blinded_slots <- function(pair, group, seed = 20260824L, max_
     slot[to_even] <- even
 
     by_slot <- as.character(pair)[order(slot)]
-    if (!any(by_slot[-1L] == by_slot[-n])) return(slot)
+    if (!any(by_slot[-1L] == by_slot[-n])) {
+      # Each arm must split evenly between odd and even slots.
+      par <- table(factor(group), slot %% 2L)
+      if (any(par[, 1L] != par[, 2L])) stop("Slot parity is imbalanced within an arm.", call. = FALSE)
+      return(slot)
+    }
   }
   stop("Could not place ", n, " records without a matched pair landing on consecutive slots ",
        "in ", max_tries, " attempts.", call. = FALSE)

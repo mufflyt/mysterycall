@@ -18,7 +18,9 @@ NULL
 #' @param outcome_col Character scalar. Numeric outcome column.
 #'   Default `"business_days_until_appointment"`.
 #' @param random_effect Character scalar. Column for the random intercept.
-#'   Default `"last"`.
+#'   Default `"last"` (last name). When the data also have an `npi` column
+#'   and a name maps to several NPIs (or an NPI to several names), clustering
+#'   on the name would merge or split physicians, and an error is raised.
 #' @param alpha Numeric. P-value threshold for a pair to be considered
 #'   significant. Default `0.05`.
 #' @param p_adjust_method Character scalar passed to [stats::p.adjust()] after
@@ -98,6 +100,7 @@ mysterycall_interaction_screen <- function(
       "random_effect '%s' not found in `data`.\nAvailable columns: %s",
       random_effect, paste(names(data), collapse = ", ")
     ), call. = FALSE)
+  .mc_guard_cluster_id(data, random_effect)
   if (family == "nbinom2" && !requireNamespace("glmmTMB", quietly = TRUE))
     stop("family = \"nbinom2\" requires the glmmTMB package.", call. = FALSE)
   if (family == "gaussian" && !requireNamespace("lmerTest", quietly = TRUE))

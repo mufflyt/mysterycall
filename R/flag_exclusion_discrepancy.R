@@ -1,9 +1,15 @@
-#' Flag Records with Exclusions That Also Have a Wait Time
+#' Flag Records Whose Exclusion Label Contradicts the Outcome
 #'
-#' A quality-control check that finds records where `reason_for_exclusions`
-#' indicates the call was NOT successfully completed (i.e. not
-#' `"Able to contact"`) but `business_days_until_appointment` is nonetheless
-#' non-negative -- a logical discrepancy suggesting a data-entry error.
+#' A quality-control check for three contradictions between the exclusion
+#' reason and the call outcome, each a data-entry error that changes a
+#' denominator if left in:
+#' 1. an exclusion reason (anything other than `contact_value`) on a call
+#'    that has a wait time, i.e. an appointment was obtained;
+#' 2. an appointment recorded as offered (in `offered_col`) with no wait
+#'    time; checked only when `offered_col` is given, because a reached office
+#'    that offers no appointment is a valid outcome, not a contradiction;
+#' 3. a Medicaid-specific reason (matching `medicaid_reason_pattern`) on a
+#'    call in a non-Medicaid arm, when `arm_col` is given.
 #'
 #' @param data A data frame of mystery-caller records.
 #' @param days_col Character scalar. Name of the wait-time column.
@@ -21,10 +27,20 @@
 #'   [mysterycall_tempdir()]. Pass `NA` to skip writing entirely.
 #' @param filename Character scalar. Output CSV file name.
 #'   Default `"discrepancy_rows.csv"`.
+#' @param arm_col Character scalar or `NULL`. Insurance-arm column; enables
+#'   check 3. Default `NULL`.
+#' @param offered_col Optional character scalar. Column recording whether an
+#'   appointment was offered (yes/no). When given, rule 2 flags offered
+#'   appointments with no wait time. Default `NULL` (rule 2 off).
+#' @param medicaid_label Value of `arm_col` that marks the Medicaid arm.
+#' @param medicaid_reason_pattern Regular expression (case-insensitive) that
+#'   identifies a Medicaid-specific exclusion reason. Default `"medicaid"`.
 #'
 #' @return A [tibble::tibble()] of discrepant rows, sorted descending by the
-#'   id column (if present). Returns a zero-row tibble (invisibly) when no
-#'   discrepancies are found.
+#'   id column (if present), with a `rule` column naming the contradiction (a
+#'   row breaking two rules appears twice). Returns a zero-row tibble
+#'   (invisibly) when no discrepancies are found. Blank reasons count as no
+#'   reason. Earlier versions ran only check 1.
 #'
 #' @section What this detects:
 #' If a call is logged as excluded (e.g.
@@ -65,7 +81,11 @@ mysterycall_flag_exclusion_discrepancy <- function(
                        "business_days_until_appointment"),
     min_days       = 0,
     output_dir     = NULL,
-    filename       = "discrepancy_rows.csv") {
+    filename       = "discrepancy_rows.csv",
+    arm_col        = NULL,
+    offered_col    = NULL,
+    medicaid_label = "Medicaid",
+    medicaid_reason_pattern = "medicaid") {
 
   checkmate::assert_data_frame(data, min.rows = 0)
   checkmate::assert_string(days_col)
@@ -73,12 +93,16 @@ mysterycall_flag_exclusion_discrepancy <- function(
   checkmate::assert_names(names(data), must.include = c(days_col, exclusion_col))
   checkmate::assert_string(contact_value)
   checkmate::assert_number(min_days)
+  checkmate::assert_string(arm_col, null.ok = TRUE)
+  if (!is.null(arm_col)) checkmate::assert_names(names(data), must.include = arm_col)
+  checkmate::assert_string(offered_col, null.ok = TRUE)
+  if (!is.null(offered_col)) checkmate::assert_names(names(data), must.include = offered_col)
 
-  result <- data |>
-    dplyr::filter(
-      .data[[days_col]]      >= min_days,
-      .data[[exclusion_col]] != contact_value
-    )
+  found <- .mc_exclusion_contradictions(data, days_col, exclusion_col, contact_value,
+                                        min_days, arm_col, medicaid_label,
+                                        medicaid_reason_pattern, offered_col)
+  result <- tibble::as_tibble(data[found$row, , drop = FALSE])
+  result$rule <- found$rule
 
   # Sort by id_number descending if present
   if ("id_number" %in% names(result)) {
@@ -86,7 +110,7 @@ mysterycall_flag_exclusion_discrepancy <- function(
   }
 
   # Keep only the audit columns that exist in the data
-  keep <- intersect(select_cols, names(result))
+  keep <- intersect(c(select_cols, "rule"), names(result))
   if (length(keep) > 0L) {
     result <- dplyr::select(result, dplyr::all_of(keep))
   }
@@ -94,14 +118,12 @@ mysterycall_flag_exclusion_discrepancy <- function(
   n_disc <- nrow(result)
 
   if (n_disc == 0L) {
-    message("Quality check passed: no records with exclusions and a valid wait time.")
+    message("Quality check passed: no exclusion label contradicts its outcome.")
     return(invisible(result))
   }
 
-  message(sprintf(
-    "Quality check: %d record(s) are marked as excluded but have %s >= %g.",
-    n_disc, days_col, min_days
-  ))
+  message(sprintf("Quality check: %d contradiction(s) between exclusion label and outcome (%s).",
+                  n_disc, .mc_contradiction_summary(found)))
 
   # -- Write CSV unless explicitly skipped (output_dir = NA) -------------------
   if (!isTRUE(is.na(output_dir))) {

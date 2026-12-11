@@ -15,7 +15,8 @@ mysterycall_safe_left_join(
   max_duplication = NULL,
   suffix = c(".x", ".y"),
   write_report = FALSE,
-  report_prefix = "join_left"
+  report_prefix = "join_left",
+  allow_name_key = FALSE
 )
 }
 \arguments{
@@ -46,6 +47,11 @@ names. Default \code{c(".x", ".y")}.}
 \code{FALSE}.}
 
 \item{report_prefix}{Character scalar. Filename prefix for the audit CSV.}
+
+\item{allow_name_key}{Logical. A \code{by} made only of name columns (\code{last},
+\code{first_name}, \code{physician_name} and similar) is an error, because
+namesakes merge and spelling variants split; set \code{TRUE} to join on a
+name deliberately. Default \code{FALSE}.}
 }
 \value{
 A data frame containing all rows of \code{left} joined to matching rows
