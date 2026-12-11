@@ -109,8 +109,7 @@ test_that("assign_region: invalid system arg errors", {
 })
 
 test_that("assign_region: all 50 state abbreviations resolve in census", {
-  abbrs <- names(.mc_state_abbr)
-  abbrs <- abbrs[!abbrs %in% c("PR", "VI", "GU")]  # territories not in census map
+  abbrs <- c(state.abb, "DC")  # territories are not in the census map
   res   <- mysterycall_assign_region(abbrs, "census")
   expect_true(all(res %in% c("Northeast", "Midwest", "South", "West")))
 })

@@ -1,0 +1,109 @@
+---
+title: "Decoding the REDCap Transfers Dropdown"
+output:
+  rmarkdown::html_vignette:
+    toc: true
+    toc_depth: 2
+    df_print: kable
+description: >
+  The REDCap transfers field stores a 1-4 dropdown code, not a count. Reading the code as the count is off by one on every row and hides a censored top category.
+vignette: >
+  %\VignetteIndexEntry{Decoding the REDCap Transfers Dropdown}
+  %\VignetteEncoding{UTF-8}
+  %\VignetteEngine{knitr::rmarkdown}
+---
+
+```{r setup, include = FALSE, purl=FALSE}
+eval_vignettes <- identical(tolower(Sys.getenv("NOT_CRAN")), "true")
+knitr::opts_chunk$set(
+  collapse  = TRUE,
+  comment   = "#>",
+  eval      = eval_vignettes
+)
+library(mysterycall)
+```
+
+## The problem
+
+The mystery-caller REDCap instrument records how many times a call was
+transferred as a dropdown:
+
+| Stored code | Label |
+|---|---|
+| 1 | No transfers |
+| 2 | One transfer |
+| 3 | Two transfers |
+| 4 | More than two transfers |
+
+The stored value is a code, not a count. Summing or averaging it directly
+reports one extra transfer for every call, and code 4 is not a number at all: a
+call transferred three times and a call transferred seven times both store `4`.
+
+```{r naive}
+raw <- c(1, 1, 2, 4, 3, 1, NA)
+mean(raw, na.rm = TRUE)   # reads the codes as counts: wrong
+```
+
+## The function
+
+`mysterycall_decode_redcap_transfers()` subtracts one from each code, caps the
+top category at 3, and adds a flag that marks the rows where the true count
+could be higher.
+
+```{r decode}
+dec <- mysterycall_decode_redcap_transfers(raw)
+dec
+mean(dec$transfers, na.rm = TRUE)
+```
+
+## Reading the output
+
+* `transfers` is `0`, `1`, `2`, or `3`. A `3` always means "3 or more",
+  because the dropdown has no "exactly three" option.
+* `transfers_censored` is `TRUE` only for code 4. Where it is `TRUE`, the count
+  is a lower bound, so the mean above is a lower bound too. Report the share of
+  censored calls next to any mean.
+* A missing code stays `NA` and is not censored: a missing row is missing.
+
+A labelled export decodes to the same counts, and factors are read by their
+labels rather than their internal integer codes:
+
+```{r labels}
+mysterycall_decode_redcap_transfers(
+  factor(c("No transfers", "Two transfers", "More than two transfers"))
+)
+```
+
+## Inside the cleaning pipeline
+
+`mysterycall_clean_data()` applies the same decode to `transfers_col` by
+default (`transfers_coding = "redcap"`) and adds a `<transfers_col>_censored`
+column. If your column already holds a real count, pass
+`transfers_coding = "count"` to keep it as it is.
+
+```{r clean}
+calls <- data.frame(
+  phone = c("303-555-0101", "303-555-0102", "303-555-0103"),
+  transfers = c(1, 2, 4)
+)
+cleaned <- suppressMessages(
+  mysterycall_clean_data(calls, age_col = NULL, transfers_col = "transfers")
+)
+cleaned[, c("transfers", "transfers_censored")]
+```
+
+## Pitfalls
+
+* **A column that is already a count.** Values such as `0`, `5`, or `2.5`
+  cannot be dropdown codes, so the decode stops with an error instead of
+  shifting every row:
+
+  ```{r already-count}
+  try(mysterycall_decode_redcap_transfers(c(0, 1, 2)))
+  ```
+
+  The dangerous case is a count column that happens to contain only 1 to 4.
+  The decode cannot tell that apart from codes, so check the data dictionary
+  before decoding.
+* **Treating 3 as exact.** Models that use `transfers` as a count should
+  either treat the top category as censored or collapse to "any transfer".

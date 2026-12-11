@@ -1,4 +1,78 @@
-# mysterycall 1.6.3.9000 (development version)
+# mysterycall 1.7.0
+
+## Behaviour changes
+
+- `mysterycall_clean_data()` and `mysterycall_clean_data_keep_identifiers()`
+  now decode `transfers_col` from the REDCap 1-4 dropdown (1 = none,
+  4 = more than two) to a 0-3 count and add `<transfers_col>_censored`. The
+  old documentation said "No recode is applied", which left every row off by
+  one. Values outside 1-4 are an error, so a column that already holds a count
+  fails loudly instead of shifting. New argument
+  `transfers_coding = c("redcap", "count")`; pass `"count"` for the old
+  behaviour. Callers that never set `transfers_col` (the default) are
+  unaffected.
+- `mysterycall_strip_suite()` (and so `mysterycall_street_addresses_agree()`
+  and the `address1_no_unit` column) ends each unit designator at a word
+  boundary. `"100 Flagler St"` used to key to `"100 ST"` and agree with
+  `"100 Florida St"`; Stewart, Stevens, Unity, Roomy and similar street names
+  were truncated the same way. Designators glued to a number (`"STE100"`) and
+  the plural forms `SUITES`, `STES`, `APTS`, `FLR` are still removed, and a
+  designator word followed by a street suffix (`"100 Unit St"`) is kept.
+  `mysterycall_normalize_units()` and the `DEPT` stripper in the address
+  comparison had the same flaw and are fixed the same way.
+- `mysterycall_strip_suite()` removes multi-number unit designators whole:
+  `"Ste 110&115"`, `"Suite 110/115"`, `"Ste 110-115"`, `"Ste 110, 115"` and
+  `"#110 & 115"`. The street key used to keep the extra numbers (`"STE &110&115"`
+  keyed to `"STE 110 115"`). Only 1-4 digit unit numbers after the separator are
+  taken, so a following city or five-digit ZIP is kept.
+- `mysterycall_geocode_city_state()` returns `NA` coordinates for a missing,
+  blank, whitespace-only or literal `"NA"` city. The bundled table has one
+  New Jersey row with no city, and those inputs matched it and got real
+  coordinates; blank-city reference rows are now dropped before the join.
+
+## Bug fixes
+
+- `mysterycall::mysterycall_geocode_city_state()` works from a script that
+  never ran `library(mysterycall)`. It fetched the gazetteer with
+  `get(envir = asNamespace())`, which cannot see lazy data unless the package
+  is attached; it now reads `mysterycall::city_state_to_lat_long`.
+
+## New functions
+
+- `mysterycall_decode_redcap_transfers()`: the transfers dropdown decoded to a
+  0-3 count with a censoring flag for "more than two". Accepts codes or REDCap
+  labels.
+- `mysterycall_haversine_miles()`: exported, vectorised great-circle distance
+  with one missing-value policy (NA in, NA out) and range checks that catch
+  most swapped latitude/longitude columns.
+- `mysterycall_as_logical_flag()`: yes/no text to logical that keeps missing
+  values `NA` and errors on unrecognised values instead of calling them "no".
+- `mysterycall_impute_standardize()`: median-impute then z-score, recording
+  the imputed count, impute value, centre and scale as attributes.
+- Analysis gates, each an error when it fails:
+  `mysterycall_read_sap()`, `mysterycall_sap_hash()` and
+  `mysterycall_gate_sap()` (a frozen analysis plan, verified by hash, that the
+  fitted formula must match); `mysterycall_estimand_drift()` (reporting scale
+  vs plan, hard-coded scales, orphaned estimands);
+  `mysterycall_validate_row_contract()` (YAML row rules: counts, uniqueness,
+  pair balance, ID coverage, cross-file key agreement);
+  `mysterycall_gate_power_curve()` (power finite in [0, 1], physicians =
+  per-unit x pairs, calls = arms x physicians).
+- `mysterycall_cluster_id()` gains `phone_cols`: phone columns are normalised
+  (punctuation, extension, leading country code) before coalescing, so
+  physicians sharing a scheduling line share a cluster.
+
+## Internal
+
+- `mysterycall_luhn_check()` delegates the checksum to
+  `mysterynpi::npi_luhn_ok()`, keeping its `NA` -> `FALSE` policy.
+- `mysterycall_assign_region()` resolves two-letter codes through
+  `mufflyaccess::standardize_state_name()` instead of a hand-written table.
+  Outputs are identical for all 50 states, DC, PR and the territories.
+- `yaml` added to Suggests (YAML row contracts).
+- Eight new vignettes, one per new function or function family.
+
+## Earlier development changes shipped in this release
 
 ## Reporting safeguards (lessons from a journal revision)
 

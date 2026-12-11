@@ -121,25 +121,6 @@ NULL
   "Washington" = "West"
 )
 
-# Two-letter state-code to full-name map for accepting abbreviations
-.mc_state_abbr <- c(
-  AK = "Alaska", AL = "Alabama", AR = "Arkansas", AZ = "Arizona",
-  CA = "California", CO = "Colorado", CT = "Connecticut",
-  DC = "District of Columbia", DE = "Delaware", FL = "Florida",
-  GA = "Georgia", GU = "Guam", HI = "Hawaii", IA = "Iowa",
-  ID = "Idaho", IL = "Illinois", IN = "Indiana", KS = "Kansas",
-  KY = "Kentucky", LA = "Louisiana", MA = "Massachusetts",
-  MD = "Maryland", ME = "Maine", MI = "Michigan", MN = "Minnesota",
-  MO = "Missouri", MS = "Mississippi", MT = "Montana",
-  NC = "North Carolina", ND = "North Dakota", NE = "Nebraska",
-  NH = "New Hampshire", NJ = "New Jersey", NM = "New Mexico",
-  NV = "Nevada", NY = "New York", OH = "Ohio", OK = "Oklahoma",
-  OR = "Oregon", PA = "Pennsylvania", PR = "Puerto Rico",
-  RI = "Rhode Island", SC = "South Carolina", SD = "South Dakota",
-  TN = "Tennessee", TX = "Texas", UT = "Utah", VA = "Virginia",
-  VI = "U.S. Virgin Islands", VT = "Vermont", WA = "Washington",
-  WI = "Wisconsin", WV = "West Virginia", WY = "Wyoming"
-)
 
 
 #' Map US states to ACOG, AAO-HNS, or Census regions
@@ -193,13 +174,22 @@ mysterycall_assign_region <- function(state,
     census  = .mc_census_map
   )
 
+  # Two-letter codes (states, DC, territories) via mufflyaccess, the
+  # ecosystem's state table. An unknown code comes back merely title-cased
+  # ("XX" -> "Xx"); it stays as typed and misses the lookup.
+  st <- trimws(state)
+  two <- unique(toupper(st[!is.na(st) & nchar(st) == 2L]))
+  full <- mufflyaccess::standardize_state_name(two, output = "name")
+  known <- !is.na(full) & full != tools::toTitleCase(tolower(two))
+  abbr_map <- stats::setNames(full[known], two[known])
+
   # Normalize each element: expand 2-letter codes; title-case full names
   .normalize <- function(s) {
     if (is.na(s)) return(NA_character_)
     s <- trimws(s)
     if (nchar(s) == 2L) {
       key <- toupper(s)
-      return(if (key %in% names(.mc_state_abbr)) .mc_state_abbr[[key]] else s)
+      return(if (key %in% names(abbr_map)) abbr_map[[key]] else s)
     }
     # Title-case the full name for consistent key matching
     .title_case(s)

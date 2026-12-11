@@ -44,7 +44,7 @@ mysterycall_street_address_key <- function(address) {
   # of mysterycall_strip_suite()'s USPS unit-designator contract.
   x <- stringr::str_replace_all(
     x,
-    "\\b(DEPT|DEPARTMENT)\\.?\\s*#?\\s*[A-Z0-9]+\\b",
+    "\\b(DEPARTMENT|DEPT)(?!\\p{L})\\.?\\s*#?\\s*[A-Z0-9]+\\b",
     ""
   )
   x <- mysterycall_strip_suite(x)

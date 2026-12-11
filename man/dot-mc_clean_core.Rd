@@ -18,6 +18,7 @@
   rurality_col,
   central_col,
   transfers_col,
+  transfers_coding = "redcap",
   recode_credential,
   recode_academic,
   recode_rurality,
@@ -70,9 +71,16 @@ output.}
 indicator column. Default \code{"central_number_e_g_appointment_center"}.
 Renamed to \code{"Central scheduling"} in output.}
 
-\item{transfers_col}{Character scalar or \code{NULL}. Number-of-transfers
-column.  No recode is applied; the column is kept as-is. Default \code{NULL}
-(skip).}
+\item{transfers_col}{Character scalar or \code{NULL}. Transfers column.
+Default \code{NULL} (skip). With the default \code{transfers_coding = "redcap"} the
+column is decoded in place from the REDCap 1-4 dropdown to a 0-3 count by
+\code{\link[=mysterycall_decode_redcap_transfers]{mysterycall_decode_redcap_transfers()}}, and a logical
+\verb{<transfers_col>_censored} column is added (\code{TRUE} for "more than two").
+Values outside 1-4 are an error.}
+
+\item{transfers_coding}{\code{"redcap"} (default) decodes \code{transfers_col} as the
+REDCap dropdown; \code{"count"} keeps the column as-is, for data that already
+holds a transfer count (the behaviour before version 1.7.0).}
 
 \item{recode_credential}{Named character vector mapping raw credential values
 to display labels. Default \code{c("MD" = "Allopathic training", "DO" = "Osteopathic training")}.}

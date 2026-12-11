@@ -27,9 +27,10 @@ THE LEADING DIGIT IS PART OF THE FORMAT. CMS has only ever issued NPIs
 beginning with 1 (and reserves 2); roughly one in ten arbitrary 10-digit
 strings passes the Luhn checksum by chance, so the checksum alone is a
 weak gate -- "0103000788" satisfies the checksum yet cannot be an NPI.
-This mirrors \code{mysterynpi::npi_luhn_ok()}, the ecosystem's canonical
-implementation; the two must never diverge, because state provider numbers
-that happen to satisfy the checksum otherwise join as phantom NPIs.
+The checksum is delegated to \code{mysterynpi::npi_luhn_ok()}, the ecosystem's
+canonical implementation, so the two can never diverge (a divergence lets
+state provider numbers that happen to satisfy one checksum join as phantom
+NPIs).
 }
 \examples{
 mysterycall:::mysterycall_luhn_check(c("1234567893", "9999999999", NA))

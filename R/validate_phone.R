@@ -140,13 +140,7 @@ mysterycall_validate_phone <- function(phone_str,
 
   lookup <- .load_nanp_lookup(nanp_path)
 
-  # Strip to digits; drop optional leading country code "1"
-  digits <- gsub("[^0-9]", "", phone_str)
-  digits <- ifelse(
-    !is.na(digits) & nchar(digits) == 11L & substr(digits, 1L, 1L) == "1",
-    substr(digits, 2L, 11L),
-    digits
-  )
+  digits <- .mc_phone_digits(phone_str)
 
   ten_digit <- !is.na(digits) & nchar(digits) == 10L
   npa       <- ifelse(ten_digit, substr(digits, 1L, 3L), NA_character_)
@@ -196,4 +190,12 @@ mysterycall_validate_phone <- function(phone_str,
     stringsAsFactors              = FALSE,
     row.names                     = NULL
   )
+}
+
+# Strip a phone string to digits and drop an optional leading country code
+# "1". Shared by mysterycall_validate_phone() and mysterycall_cluster_id().
+.mc_phone_digits <- function(x) {
+  digits <- gsub("[^0-9]", "", x)
+  ifelse(!is.na(digits) & nchar(digits) == 11L & substr(digits, 1L, 1L) == "1",
+         substr(digits, 2L, 11L), digits)
 }
