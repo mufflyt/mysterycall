@@ -19,7 +19,7 @@ pseudo-cluster and corrupt the estimated random-effect variance."><meta property
 
     <a class="navbar-brand me-2" href="../index.html">mysterycall</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.6.3.9000</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.7.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -49,6 +49,10 @@ pseudo-cluster and corrupt the estimated random-effect variance."><meta property
     <li><a class="dropdown-item" href="../articles/data-cleaning.html">Data Cleaning: A Complete Workflow for Mystery Caller Studies</a></li>
     <li><a class="dropdown-item" href="../articles/guarding-contaminated-outcomes.html">Guarding Against a Contaminated Outcome Variable</a></li>
     <li><a class="dropdown-item" href="../articles/cohort-provenance.html">Cohort Provenance: Three Populations, One Study</a></li>
+    <li><a class="dropdown-item" href="../articles/redcap-transfers.html">Decoding the REDCap Transfers Dropdown</a></li>
+    <li><a class="dropdown-item" href="../articles/logical-flags.html">Yes/No Columns Without Losing the Missing Values</a></li>
+    <li><a class="dropdown-item" href="../articles/impute-standardize.html">Median Imputation and Standardisation, Reported</a></li>
+    <li><a class="dropdown-item" href="../articles/row-contracts.html">Row Contracts for Calling Sheets</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Demographics</h6></li>
     <li><a class="dropdown-item" href="../articles/get_census_data.html">Getting Data from the US Census Bureau for Isochrones</a></li>
@@ -73,6 +77,33 @@ pseudo-cluster and corrupt the estimated random-effect variance."><meta property
     <li><a class="dropdown-item" href="../articles/writing-results-section.html">Writing the Results Section</a></li>
     <li><a class="dropdown-item" href="../articles/supplementary-digital-content.html">Assembling supplementary digital content</a></li>
     <li><a class="dropdown-item" href="../articles/subspecialist-density.html">Subspecialist density per 100,000 women</a></li>
+    <li><a class="dropdown-item" href="../articles/haversine-distance.html">Great-Circle Distance in Miles</a></li>
+    <li><a class="dropdown-item" href="../articles/frozen-analysis-plan.html">Freezing the Statistical Analysis Plan</a></li>
+    <li><a class="dropdown-item" href="../articles/estimand-drift.html">Estimand Drift Between Plan, Code, and Manuscript</a></li>
+    <li><a class="dropdown-item" href="../articles/power-curve-gate.html">Gating a Power-Curve Table</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Reporting Safeguards</h6></li>
+    <li><a class="dropdown-item" href="../articles/simple-effects.html">Simple Effects with a Real Multiplicity Adjustment</a></li>
+    <li><a class="dropdown-item" href="../articles/interaction-screen-nbinom2.html">Screening Interactions with a Count Model</a></li>
+    <li><a class="dropdown-item" href="../articles/format-p-test.html">Naming the Test Next to the P Value</a></li>
+    <li><a class="dropdown-item" href="../articles/test-categorical-method.html">Which Test Ran? Chi-Square, Fisher, and the Auto Switch</a></li>
+    <li><a class="dropdown-item" href="../articles/format-pct-counts.html">Printing Counts and Percentages Together</a></li>
+    <li><a class="dropdown-item" href="../articles/two-arm-rate.html">Two Arms, One Denominator</a></li>
+    <li><a class="dropdown-item" href="../articles/verify-documents.html">One Number, Every Document</a></li>
+    <li><a class="dropdown-item" href="../articles/agrees-at-precision.html">Does a Printed Number Match Its Value?</a></li>
+    <li><a class="dropdown-item" href="../articles/check-ratio-ci.html">Is This Ratio Consistent with Its Interval?</a></li>
+    <li><a class="dropdown-item" href="../articles/audit-strobe-quotes.html">Keeping the STROBE Checklist in Step with the Manuscript</a></li>
+    <li><a class="dropdown-item" href="../articles/stamp.html">Stamping Reported Values with the Run That Produced Them</a></li>
+    <li><a class="dropdown-item" href="../articles/check-stamps.html">Checking that Reported Values Came from One Run</a></li>
+    <li><a class="dropdown-item" href="../articles/exclusive-partition.html">Flow Diagrams Without Double Counting</a></li>
+    <li><a class="dropdown-item" href="../articles/call-grid-accounting.html">Accounting for Every Planned Cell and Every Completed Call</a></li>
+    <li><a class="dropdown-item" href="../articles/federal-holidays.html">Business Days Need Holidays: US Federal Holidays as Observed</a></li>
+    <li><a class="dropdown-item" href="../articles/medicaid-codes.html">Classify Medicaid Refusal from Codes, Not Labels</a></li>
+    <li><a class="dropdown-item" href="../articles/validate-medicaid-status.html">Validating Medicaid Acceptance Codes Before Counting Refusals</a></li>
+    <li><a class="dropdown-item" href="../articles/medicaid-refused.html">Scoring Medicaid Refusal: Unknown Is Not Accepted</a></li>
+    <li><a class="dropdown-item" href="../articles/medicaid-definite.html">Which Calls Belong in the Refusal Denominator</a></li>
+    <li><a class="dropdown-item" href="../articles/medicaid-conflicts.html">Surfacing Calls Where the Medicaid Code and Insurance Arm Disagree</a></li>
+    <li><a class="dropdown-item" href="../articles/medicaid-refusal-rate.html">Medicaid Refusal Rate on One or Two Denominators</a></li>
   </ul></li>
 <li class="nav-item"><a class="nav-link" href="../reference/index.html#data-and-datasets">Datasets</a></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
@@ -107,7 +138,8 @@ pseudo-cluster and corrupt the estimated random-effect variance.</p>
 <span>  <span class="va">data</span>,</span>
 <span>  <span class="va">cols</span>,</span>
 <span>  solo_prefix <span class="op">=</span> <span class="st">"solo_"</span>,</span>
-<span>  empty_as_missing <span class="op">=</span> <span class="cn">TRUE</span></span>
+<span>  empty_as_missing <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  phone_cols <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/character.html" class="external-link">character</a></span><span class="op">(</span><span class="fl">0</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -135,6 +167,16 @@ them.</p></dd>
 <dd><p>Logical; treat empty strings (and, after trimming,
 whitespace-only strings) as missing. Default <code>TRUE</code>.</p></dd>
 
+
+<dt id="arg-phone-cols">phone_cols<a class="anchor" aria-label="anchor" href="#arg-phone-cols"></a></dt>
+<dd><p>Character vector: the subset of <code>cols</code> that hold phone
+numbers. Default <code>character(0)</code> (none). Each is normalised before
+coalescing, so <code>"(303) 555-1212"</code>, <code>"303.555.1212 x 40"</code> and
+<code>"+1 303 555 1212"</code> are one key: punctuation and a trailing extension are
+dropped, a leading country code <code>1</code> is removed (the same digit rule as
+<code><a href="mysterycall_validate_phone.html">mysterycall_validate_phone()</a></code>), and anything that is not then 10 digits
+counts as missing and falls through to the next column.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
@@ -148,6 +190,19 @@ vector: for each row it takes the first non-missing, non-empty value across
 singleton cluster (<code>solo_&lt;rownum&gt;</code>) so it contributes as an independent group
 rather than being merged.</p>
     </div>
+    <div class="section level2">
+    <h2 id="shared-scheduling-lines">Shared scheduling lines<a class="anchor" aria-label="anchor" href="#shared-scheduling-lines"></a></h2>
+
+
+<p>Physicians whose calls are answered by one central scheduler are not
+independent observations, whatever their registered numbers say. Put the
+practice (scheduling) phone first in <code>cols</code> and list it in <code>phone_cols</code>
+so physicians sharing that line share a cluster, with an address or
+geographic key as the fallback. Use the practice line, not the number the
+caller dials: the dialed number is often a physician-specific NPPES
+number that is distinct for every physician even when all of them route
+to the same desk, so clustering on it finds no clusters at all.</p>
+    </div>
 
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
@@ -158,6 +213,16 @@ rather than being merged.</p>
 <span class="r-in"><span><span class="fu">mysterycall_cluster_id</span><span class="op">(</span><span class="va">d</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"cbsa_code"</span>, <span class="st">"county_fips"</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] "16980"  "17097"  "solo_3" "31080" </span>
 <span class="r-in"><span><span class="co"># -&gt; c("16980", "17097", "solo_3", "31080")</span></span></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># Physicians sharing a scheduling line share a cluster</span></span></span>
+<span class="r-in"><span><span class="va">docs</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span></span>
+<span class="r-in"><span>  practice_phone <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"(612) 555-0100"</span>, <span class="st">"612.555.0100 x 22"</span>, <span class="cn">NA</span>, <span class="st">"612-555-0199"</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>  office_key     <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"A"</span>, <span class="st">"B"</span>, <span class="st">"C"</span>, <span class="st">"D"</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">mysterycall_cluster_id</span><span class="op">(</span><span class="va">docs</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"practice_phone"</span>, <span class="st">"office_key"</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>                       phone_cols <span class="op">=</span> <span class="st">"practice_phone"</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "6125550100" "6125550100" "C"          "6125550199"</span>
+<span class="r-in"><span><span class="co"># -&gt; c("6125550100", "6125550100", "C", "6125550199")</span></span></span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

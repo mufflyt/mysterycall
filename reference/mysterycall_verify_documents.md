@@ -31,7 +31,8 @@ mysterycall_verify_documents(claims, documents)
 ## Value
 
 `claims` with logical columns `found`, `agrees` and `ok`.
-`attr(result, "all_ok")` is `TRUE` only when every row passes.
+`attr(result, "all_ok")` is `TRUE` only when every row passes (and
+`TRUE` for a zero-row `claims`, which returns zero rows).
 
 ## See also
 

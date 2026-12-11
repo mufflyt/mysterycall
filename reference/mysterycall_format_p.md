@@ -44,7 +44,9 @@ mysterycall_format_p(
   Character or `NULL`. When given (for example the `method` of a
   [`mysterycall_test_categorical()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_test_categorical.md)
   result), it is appended so the prose names the test:
-  `"p = 0.070, Fisher's exact test"`. Default `NULL` adds nothing.
+  `"p = 0.070, Fisher's exact test"`. Default `NULL` (or a zero-length
+  vector) adds nothing. Otherwise `test` must have length 1 or the
+  length of `p`.
 
 ## Value
 

@@ -4,37 +4,66 @@ pkgdown_sha: ~
 articles:
   adding-covariates: adding-covariates.html
   aggregating_provider_data: aggregating_provider_data.html
+  agrees-at-precision: agrees-at-precision.html
+  audit-strobe-quotes: audit-strobe-quotes.html
   audit-study-tools: audit-study-tools.html
+  call-grid-accounting: call-grid-accounting.html
+  check-ratio-ci: check-ratio-ci.html
+  check-stamps: check-stamps.html
   clustering-sensitivity: clustering-sensitivity.html
   cohort-provenance: cohort-provenance.html
   data-cleaning: data-cleaning.html
   data-quality: data-quality.html
   entity-agreement: entity-agreement.html
+  estimand-drift: estimand-drift.html
+  exclusive-partition: exclusive-partition.html
+  federal-holidays: federal-holidays.html
+  format-p-test: format-p-test.html
+  format-pct-counts: format-pct-counts.html
+  frozen-analysis-plan: frozen-analysis-plan.html
   get_census_data: get_census_data.html
   getting_started: getting_started.html
   guarding-contaminated-outcomes: guarding-contaminated-outcomes.html
+  haversine-distance: haversine-distance.html
+  impute-standardize: impute-standardize.html
+  interaction-screen-nbinom2: interaction-screen-nbinom2.html
   linear-mixed-models: linear-mixed-models.html
+  logical-flags: logical-flags.html
   logistic-model: logistic-model.html
   matched-control-design: matched-control-design.html
   matched-pair-analysis: matched-pair-analysis.html
+  medicaid-codes: medicaid-codes.html
+  medicaid-conflicts: medicaid-conflicts.html
+  medicaid-definite: medicaid-definite.html
+  medicaid-refusal-rate: medicaid-refusal-rate.html
+  medicaid-refused: medicaid-refused.html
   model-objects: model-objects.html
   my-vignette: my-vignette.html
   mystery-caller-workflow: mystery-caller-workflow.html
   participant-flow: participant-flow.html
   pipeline-guarantees: pipeline-guarantees.html
   power-analysis: power-analysis.html
+  power-curve-gate: power-curve-gate.html
   provider-classification: provider-classification.html
+  redcap-transfers: redcap-transfers.html
   reporting-conventions: reporting-conventions.html
+  row-contracts: row-contracts.html
   search_and_process_npi: search_and_process_npi.html
+  simple-effects: simple-effects.html
+  stamp: stamp.html
   statistical-analysis: statistical-analysis.html
   subspecialist-density: subspecialist-density.html
   supplementary-digital-content: supplementary-digital-content.html
   table-generation: table-generation.html
+  test-categorical-method: test-categorical-method.html
+  two-arm-rate: two-arm-rate.html
   two-part-denominators: two-part-denominators.html
+  validate-medicaid-status: validate-medicaid-status.html
+  verify-documents: verify-documents.html
   within-unit-difference: within-unit-difference.html
   workflow-orchestration: workflow-orchestration.html
   writing-results-section: writing-results-section.html
-last_built: 2026-12-09T13:26Z
+last_built: 2026-12-11T01:41Z
 urls:
   reference: https://mufflyt.github.io/mysterycall/reference
   article: https://mufflyt.github.io/mysterycall/articles

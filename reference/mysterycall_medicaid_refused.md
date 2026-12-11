@@ -52,7 +52,9 @@ construction faces no Medicaid refusal, so it scores 0 (`"zero"`). A
 call coded "not a Medicaid call" is treated as commercial whatever its
 insurance label; use
 [`mysterycall_medicaid_conflicts()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_medicaid_conflicts.md)
-to list those rows.
+to list those rows. A call with `NA` insurance stays `NA` under either
+setting unless it is coded "not a Medicaid call": an unknown arm is not
+evidence of a commercial call.
 
 ## See also
 

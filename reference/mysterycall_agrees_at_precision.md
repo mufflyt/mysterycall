@@ -33,6 +33,6 @@ Other verification:
 ## Examples
 
 ``` r
-mysterycall_agrees_at_precision(c("0.18", "<.001", "1.30"), c(0.1812, 0.0002, 1.2949))
-#> [1]  TRUE  TRUE FALSE
+mysterycall_agrees_at_precision(c("0.18", "<.001", "1.30"), c(0.1812, 0.0002, 1.2971))
+#> [1] TRUE TRUE TRUE
 ```

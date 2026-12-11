@@ -13,7 +13,7 @@ when you need to trace a cleaned record back to its source."><meta property="og:
 
     <a class="navbar-brand me-2" href="../index.html">mysterycall</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.6.3.9000</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.7.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -43,6 +43,10 @@ when you need to trace a cleaned record back to its source."><meta property="og:
     <li><a class="dropdown-item" href="../articles/data-cleaning.html">Data Cleaning: A Complete Workflow for Mystery Caller Studies</a></li>
     <li><a class="dropdown-item" href="../articles/guarding-contaminated-outcomes.html">Guarding Against a Contaminated Outcome Variable</a></li>
     <li><a class="dropdown-item" href="../articles/cohort-provenance.html">Cohort Provenance: Three Populations, One Study</a></li>
+    <li><a class="dropdown-item" href="../articles/redcap-transfers.html">Decoding the REDCap Transfers Dropdown</a></li>
+    <li><a class="dropdown-item" href="../articles/logical-flags.html">Yes/No Columns Without Losing the Missing Values</a></li>
+    <li><a class="dropdown-item" href="../articles/impute-standardize.html">Median Imputation and Standardisation, Reported</a></li>
+    <li><a class="dropdown-item" href="../articles/row-contracts.html">Row Contracts for Calling Sheets</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Demographics</h6></li>
     <li><a class="dropdown-item" href="../articles/get_census_data.html">Getting Data from the US Census Bureau for Isochrones</a></li>
@@ -67,6 +71,33 @@ when you need to trace a cleaned record back to its source."><meta property="og:
     <li><a class="dropdown-item" href="../articles/writing-results-section.html">Writing the Results Section</a></li>
     <li><a class="dropdown-item" href="../articles/supplementary-digital-content.html">Assembling supplementary digital content</a></li>
     <li><a class="dropdown-item" href="../articles/subspecialist-density.html">Subspecialist density per 100,000 women</a></li>
+    <li><a class="dropdown-item" href="../articles/haversine-distance.html">Great-Circle Distance in Miles</a></li>
+    <li><a class="dropdown-item" href="../articles/frozen-analysis-plan.html">Freezing the Statistical Analysis Plan</a></li>
+    <li><a class="dropdown-item" href="../articles/estimand-drift.html">Estimand Drift Between Plan, Code, and Manuscript</a></li>
+    <li><a class="dropdown-item" href="../articles/power-curve-gate.html">Gating a Power-Curve Table</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Reporting Safeguards</h6></li>
+    <li><a class="dropdown-item" href="../articles/simple-effects.html">Simple Effects with a Real Multiplicity Adjustment</a></li>
+    <li><a class="dropdown-item" href="../articles/interaction-screen-nbinom2.html">Screening Interactions with a Count Model</a></li>
+    <li><a class="dropdown-item" href="../articles/format-p-test.html">Naming the Test Next to the P Value</a></li>
+    <li><a class="dropdown-item" href="../articles/test-categorical-method.html">Which Test Ran? Chi-Square, Fisher, and the Auto Switch</a></li>
+    <li><a class="dropdown-item" href="../articles/format-pct-counts.html">Printing Counts and Percentages Together</a></li>
+    <li><a class="dropdown-item" href="../articles/two-arm-rate.html">Two Arms, One Denominator</a></li>
+    <li><a class="dropdown-item" href="../articles/verify-documents.html">One Number, Every Document</a></li>
+    <li><a class="dropdown-item" href="../articles/agrees-at-precision.html">Does a Printed Number Match Its Value?</a></li>
+    <li><a class="dropdown-item" href="../articles/check-ratio-ci.html">Is This Ratio Consistent with Its Interval?</a></li>
+    <li><a class="dropdown-item" href="../articles/audit-strobe-quotes.html">Keeping the STROBE Checklist in Step with the Manuscript</a></li>
+    <li><a class="dropdown-item" href="../articles/stamp.html">Stamping Reported Values with the Run That Produced Them</a></li>
+    <li><a class="dropdown-item" href="../articles/check-stamps.html">Checking that Reported Values Came from One Run</a></li>
+    <li><a class="dropdown-item" href="../articles/exclusive-partition.html">Flow Diagrams Without Double Counting</a></li>
+    <li><a class="dropdown-item" href="../articles/call-grid-accounting.html">Accounting for Every Planned Cell and Every Completed Call</a></li>
+    <li><a class="dropdown-item" href="../articles/federal-holidays.html">Business Days Need Holidays: US Federal Holidays as Observed</a></li>
+    <li><a class="dropdown-item" href="../articles/medicaid-codes.html">Classify Medicaid Refusal from Codes, Not Labels</a></li>
+    <li><a class="dropdown-item" href="../articles/validate-medicaid-status.html">Validating Medicaid Acceptance Codes Before Counting Refusals</a></li>
+    <li><a class="dropdown-item" href="../articles/medicaid-refused.html">Scoring Medicaid Refusal: Unknown Is Not Accepted</a></li>
+    <li><a class="dropdown-item" href="../articles/medicaid-definite.html">Which Calls Belong in the Refusal Denominator</a></li>
+    <li><a class="dropdown-item" href="../articles/medicaid-conflicts.html">Surfacing Calls Where the Medicaid Code and Insurance Arm Disagree</a></li>
+    <li><a class="dropdown-item" href="../articles/medicaid-refusal-rate.html">Medicaid Refusal Rate on One or Two Denominators</a></li>
   </ul></li>
 <li class="nav-item"><a class="nav-link" href="../reference/index.html#data-and-datasets">Datasets</a></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
@@ -108,6 +139,7 @@ when you need to trace a cleaned record back to its source.</p>
 <span>  rurality_col <span class="op">=</span> <span class="st">"cbsatype10"</span>,</span>
 <span>  central_col <span class="op">=</span> <span class="st">"central_number_e_g_appointment_center"</span>,</span>
 <span>  transfers_col <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  transfers_coding <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"redcap"</span>, <span class="st">"count"</span><span class="op">)</span>,</span>
 <span>  recode_credential <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>MD <span class="op">=</span> <span class="st">"Allopathic training"</span>, DO <span class="op">=</span> <span class="st">"Osteopathic training"</span><span class="op">)</span>,</span>
 <span>  recode_academic <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>University <span class="op">=</span> <span class="st">"Academic Practice"</span><span class="op">)</span>,</span>
 <span>  recode_rurality <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>Metro <span class="op">=</span> <span class="st">"Metropolitan area"</span>, Micro <span class="op">=</span> <span class="st">"Rural area"</span><span class="op">)</span>,</span>
@@ -188,9 +220,18 @@ Renamed to <code>"Central scheduling"</code> in output.</p></dd>
 
 
 <dt id="arg-transfers-col">transfers_col<a class="anchor" aria-label="anchor" href="#arg-transfers-col"></a></dt>
-<dd><p>Character scalar or <code>NULL</code>. Number-of-transfers
-column.  No recode is applied; the column is kept as-is. Default <code>NULL</code>
-(skip).</p></dd>
+<dd><p>Character scalar or <code>NULL</code>. Transfers column.
+Default <code>NULL</code> (skip). With the default <code>transfers_coding = "redcap"</code> the
+column is decoded in place from the REDCap 1-4 dropdown to a 0-3 count by
+<code><a href="mysterycall_decode_redcap_transfers.html">mysterycall_decode_redcap_transfers()</a></code>, and a logical
+<code>&lt;transfers_col&gt;_censored</code> column is added (<code>TRUE</code> for "more than two").
+Values outside 1-4 are an error.</p></dd>
+
+
+<dt id="arg-transfers-coding">transfers_coding<a class="anchor" aria-label="anchor" href="#arg-transfers-coding"></a></dt>
+<dd><p><code>"redcap"</code> (default) decodes <code>transfers_col</code> as the
+REDCap dropdown; <code>"count"</code> keeps the column as-is, for data that already
+holds a transfer count (the behaviour before version 1.7.0).</p></dd>
 
 
 <dt id="arg-recode-credential">recode_credential<a class="anchor" aria-label="anchor" href="#arg-recode-credential"></a></dt>

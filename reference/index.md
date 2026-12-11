@@ -191,59 +191,96 @@ missing values.
 
 - [`mysterycall_clean_phase1()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_clean_phase1.md)
   : Clean Phase 1 Results Data
+
 - [`mysterycall_clean_phase2()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_clean_phase2.md)
   : Clean and process Phase 2 data
+
 - [`mysterycall_rename_columns()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_rename_columns.md)
   : Rename columns by substring match
+
 - [`mysterycall_split_and_save()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_split_and_save.md)
   : Split data into multiple parts and save each part as separate Excel
   files
+
 - [`mysterycall_remove_constants()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_remove_constants.md)
   : Remove Constant Variables from a Data Frame
+
 - [`mysterycall_remove_near_zero()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_remove_near_zero.md)
   : Remove Near-Zero Variance Variables from a Data Frame
+
 - [`mysterycall_check_normality()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_check_normality.md)
   : Check Normality and Summarize Data
+
 - [`mysterycall_create_formula()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_create_formula.md)
   : Create a Formula for Poisson Model
+
 - [`mysterycall_recode_credentials()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_recode_credentials.md)
   : Recode raw physician credential strings to MD, DO, or Other
+
 - [`mysterycall_reorder_by_freq()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_reorder_by_freq.md)
   : Reorder a factor (or character vector) by descending frequency
+
 - [`mysterycall_collapse_rare()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_collapse_rare.md)
   : Collapse rare factor/character levels into an "Other" category
+
 - [`mysterycall_merge_with_prefix()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_merge_with_prefix.md)
   : Merge two data frames with source-prefixed column names
+
 - [`mysterycall_classify_ruca()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_classify_ruca.md)
   : Classify RUCA codes into Urban / Suburban / Rural
+
 - [`mysterycall_classify_medical_school()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_classify_medical_school.md)
   : Classify medical school as US_MD, US_DO, CAN_MD, or IMG
+
 - [`mysterycall_classify_practice_setting()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_classify_practice_setting.md)
   : Classify physician practice setting from facility/organization name
+
 - [`mysterycall_reconcile_specialty()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_reconcile_specialty.md)
   : Three-tier specialty reconciliation with audit columns
+
 - [`mysterycall_impute_age()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_impute_age.md)
   : Impute physician age from medical school graduation year
+
 - [`mysterycall_age_category()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_age_category.md)
   : Bin physician ages into decade categories
+
 - [`mysterycall_stratified_sample()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_stratified_sample.md)
   : Draw a balanced stratified sample from a data frame
+
 - [`mysterycall_check_duplicates()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_check_duplicates.md)
   : Flag physicians called more than the allowed number of times
+
 - [`mysterycall_prepare_table1_vars()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_prepare_table1_vars.md)
   : Standardize demographic variables for Table 1
+
 - [`mysterycall_assign_scenarios()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_assign_scenarios.md)
   : Assign call scenarios to generalist providers
+
 - [`data_utils`](https://mufflyt.github.io/mysterycall/reference/data_utils.md)
   : Data utilities for mystery-caller study management
+
 - [`factor_utils`](https://mufflyt.github.io/mysterycall/reference/factor_utils.md)
   : Factor and categorical-variable utilities
+
 - [`mysterycall_academic_patterns()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_academic_patterns.md)
   : Return the built-in academic keyword patterns
+
 - [`mysterycall_government_patterns()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_government_patterns.md)
   : Return the built-in government/military keyword patterns
+
 - [`mysterycall_age`](https://mufflyt.github.io/mysterycall/reference/mysterycall_age.md)
   : Physician age imputation and categorization
+
+- [`mysterycall_decode_redcap_transfers()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_decode_redcap_transfers.md)
+  :
+
+  Decode the REDCap `transfers` dropdown into a transfer count
+
+- [`mysterycall_as_logical_flag()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_as_logical_flag.md)
+  : Convert a yes/no column to logical, keeping missing values missing
+
+- [`mysterycall_impute_standardize()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_impute_standardize.md)
+  : Median-impute then standardise a numeric covariate
 
 ## Business Days
 
@@ -1108,6 +1145,24 @@ survives clustering of physicians within practices.
 - [`mysterycall_clustering_sensitivity()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_clustering_sensitivity.md)
   : Does an interaction survive clustering of units within practices?
 
+## Analysis Gates
+
+Gates that stop an analysis instead of reporting on it afterwards: a
+frozen statistical analysis plan, reporting-scale drift, YAML row
+contracts, and power-curve table integrity.
+
+- [`mysterycall_read_sap()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_sap.md)
+  [`mysterycall_sap_hash()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_sap.md)
+  [`mysterycall_gate_sap()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_sap.md)
+  : Freeze a statistical analysis plan and refuse models it does not
+  name
+- [`mysterycall_estimand_drift()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_estimand_drift.md)
+  : Check that what is reported still matches what the plan names
+- [`mysterycall_validate_row_contract()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_validate_row_contract.md)
+  : Validate datasets against a YAML row contract
+- [`mysterycall_gate_power_curve()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_gate_power_curve.md)
+  : Refuse a power-curve table that is not internally consistent
+
 ## Matched-Pair Analyses
 
 Within-practice paired comparisons for the matched-pair design (same
@@ -1128,6 +1183,8 @@ joins.
   : Build a propensity-score-matched control cohort
 - [`mysterycall_geocode_city_state()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_geocode_city_state.md)
   : Look up latitude/longitude for city + state
+- [`mysterycall_haversine_miles()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_haversine_miles.md)
+  : Great-circle distance in miles
 - [`mysterycall_normalize_org_name()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_normalize_org_name.md)
   : Normalize an organization / practice name for matching
 - [`MYSTERYCALL_GENERIC_ORG_TOKENS`](https://mufflyt.github.io/mysterycall/reference/MYSTERYCALL_GENERIC_ORG_TOKENS.md)

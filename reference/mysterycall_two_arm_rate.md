@@ -42,6 +42,12 @@ A data frame with one row per arm: `arm`, `events`, `denominator`,
 `proportion`, `label` (for example `"59/324 (18.2%)"`), and the
 two-sided Fisher exact `p_value` with `test` repeated on both rows.
 
+## Details
+
+An `NA` arm on an eligible row is an error rather than a silent drop,
+and so is an arm with no eligible rows, since Fisher's test would report
+P = 1 for a comparison that is undefined.
+
 ## See also
 
 Other table helpers:

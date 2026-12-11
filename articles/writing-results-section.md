@@ -264,7 +264,7 @@ cat(mysterycall_overdispersion_sentence(fit))
     #> [1] stats     graphics  grDevices utils     datasets  methods   base     
     #> 
     #> other attached packages:
-    #> [1] mysterycall_1.6.3.9000
+    #> [1] mysterycall_1.7.0
     #> 
     #> loaded via a namespace (and not attached):
     #>  [1] gtable_0.3.6       xfun_0.63          bslib_0.12.0       ggplot2_4.0.5     
@@ -281,7 +281,7 @@ cat(mysterycall_overdispersion_sentence(fit))
     #> [45] dplyr_1.2.1        splines_4.6.2      fastmap_1.2.0      grid_4.6.2        
     #> [49] cli_3.6.6          magrittr_2.0.5     readr_2.2.0        scales_1.4.0      
     #> [53] backports_1.5.1    lubridate_1.9.5    timechange_0.4.0   rmarkdown_2.32    
-    #> [57] httr_1.4.9         otel_0.3.0         lme4_2.1-0         ragg_1.5.2        
+    #> [57] httr_1.4.9         otel_0.3.0         lme4_2.1-0         ragg_1.6.0        
     #> [61] hms_1.1.4          evaluate_1.0.5     knitr_1.52         rbibutils_2.4.1   
     #> [65] rlang_1.3.0        Rcpp_1.1.2         glue_1.8.1         xml2_1.6.0        
     #> [69] minqa_1.2.8        jsonlite_2.0.0     R6_2.6.1           systemfonts_1.3.5 

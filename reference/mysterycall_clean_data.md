@@ -24,6 +24,7 @@ mysterycall_clean_data(
   rurality_col = "cbsatype10",
   central_col = "central_number_e_g_appointment_center",
   transfers_col = NULL,
+  transfers_coding = c("redcap", "count"),
   recode_credential = c(MD = "Allopathic training", DO = "Osteopathic training"),
   recode_academic = c(University = "Academic Practice"),
   recode_rurality = c(Metro = "Metropolitan area", Micro = "Rural area"),
@@ -102,8 +103,18 @@ mysterycall_clean_data(
 
 - transfers_col:
 
-  Character scalar or `NULL`. Number-of-transfers column. No recode is
-  applied; the column is kept as-is. Default `NULL` (skip).
+  Character scalar or `NULL`. Transfers column. Default `NULL` (skip).
+  With the default `transfers_coding = "redcap"` the column is decoded
+  in place from the REDCap 1-4 dropdown to a 0-3 count by
+  [`mysterycall_decode_redcap_transfers()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_decode_redcap_transfers.md),
+  and a logical `<transfers_col>_censored` column is added (`TRUE` for
+  "more than two"). Values outside 1-4 are an error.
+
+- transfers_coding:
+
+  `"redcap"` (default) decodes `transfers_col` as the REDCap dropdown;
+  `"count"` keeps the column as-is, for data that already holds a
+  transfer count (the behaviour before version 1.7.0).
 
 - recode_credential:
 

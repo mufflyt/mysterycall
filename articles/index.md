@@ -77,6 +77,34 @@
   the attrition between them, and how to adjudicate derived files that
   disagree.
 
+- [Decoding the REDCap Transfers
+  Dropdown](https://mufflyt.github.io/mysterycall/articles/redcap-transfers.md):
+
+  The REDCap transfers field stores a 1-4 dropdown code, not a count.
+  Reading the code as the count is off by one on every row and hides a
+  censored top category.
+
+- [Yes/No Columns Without Losing the Missing
+  Values](https://mufflyt.github.io/mysterycall/articles/logical-flags.md):
+
+  Converting yes/no columns to logical without turning missing or
+  unreadable values into FALSE, which silently changes every rate built
+  on the flag.
+
+- [Median Imputation and Standardisation,
+  Reported](https://mufflyt.github.io/mysterycall/articles/impute-standardize.md):
+
+  Put continuous covariates on a z-score scale after median imputation,
+  and keep the imputed count and the centre and scale a methods section
+  has to report.
+
+- [Row Contracts for Calling
+  Sheets](https://mufflyt.github.io/mysterycall/articles/row-contracts.md):
+
+  Declare the row-level invariants of a mystery-caller design (row
+  counts, uniqueness, pair balance, ID coverage, key agreement) and
+  check every file against them.
+
 ### Demographics
 
 - [Getting Data from the US Census Bureau for
@@ -192,3 +220,196 @@
 
 - [Subspecialist density per 100,000
   women](https://mufflyt.github.io/mysterycall/articles/subspecialist-density.md):
+
+- [Great-Circle Distance in
+  Miles](https://mufflyt.github.io/mysterycall/articles/haversine-distance.md):
+
+  Haversine distance between practices, patients, and matched controls,
+  with one documented policy for missing coordinates: NA in, NA out.
+
+- [Freezing the Statistical Analysis
+  Plan](https://mufflyt.github.io/mysterycall/articles/frozen-analysis-plan.md):
+
+  Keep the prespecified analysis plan in a hashed lock file and stop the
+  analysis when the model about to be fitted is not the one the plan
+  names.
+
+- [Estimand Drift Between Plan, Code, and
+  Manuscript](https://mufflyt.github.io/mysterycall/articles/estimand-drift.md):
+
+  Check that the reporting scale printed in the manuscript, the scale
+  the code reads, and the estimands the plan names still agree, without
+  fitting anything.
+
+- [Gating a Power-Curve
+  Table](https://mufflyt.github.io/mysterycall/articles/power-curve-gate.md):
+
+  Refuse a power-curve table whose pair, physician, and call counts do
+  not multiply together, or whose power values are missing or outside 0
+  to 1.
+
+### Reporting Safeguards
+
+- [Simple Effects with a Real Multiplicity
+  Adjustment](https://mufflyt.github.io/mysterycall/articles/simple-effects.md):
+
+  emmeans adjusts within each by-group, so a Bonferroni label on one
+  contrast per group adjusts nothing. mysterycall_simple_effects()
+  adjusts across the whole family and prints raw and adjusted P side by
+  side.
+
+- [Screening Interactions with a Count
+  Model](https://mufflyt.github.io/mysterycall/articles/interaction-screen-nbinom2.md):
+
+  Business days to appointment are counts.
+  mysterycall_interaction_screen() with family = “nbinom2” screens
+  interaction pairs with negative binomial GLMMs and likelihood-ratio
+  tests, and records the family it used.
+
+- [Naming the Test Next to the P
+  Value](https://mufflyt.github.io/mysterycall/articles/format-p-test.md):
+
+  mysterycall_format_p() gains test =, so a sentence prints the P value
+  and the test that produced it from the same object, and prose cannot
+  claim a test that did not run.
+
+- [Which Test Ran? Chi-Square, Fisher, and the Auto
+  Switch](https://mufflyt.github.io/mysterycall/articles/test-categorical-method.md):
+
+  mysterycall_test_categorical() records the method requested, the
+  method that actually ran, and whether “auto” switched to an exact
+  test, so a report cannot print chi-square where Fisher was planned or
+  used.
+
+- [Printing Counts and Percentages
+  Together](https://mufflyt.github.io/mysterycall/articles/format-pct-counts.md):
+
+  mysterycall_format_pct(n =, d =) prints “59/324 (18.2%)” from the
+  counts themselves, so a numerator, denominator and percentage cannot
+  be computed in three places and drift apart.
+
+- [Two Arms, One
+  Denominator](https://mufflyt.github.io/mysterycall/articles/two-arm-rate.md):
+
+  mysterycall_two_arm_rate() counts events in two arms over one shared
+  logical denominator, runs Fisher’s exact test, and refuses data where
+  an event falls outside the denominator.
+
+- [One Number, Every
+  Document](https://mufflyt.github.io/mysterycall/articles/verify-documents.md):
+
+  mysterycall_verify_documents() checks that each printed number appears
+  in the manuscript, supplement and tables, and agrees with the analysis
+  at its printed precision, so a supplement built from an older run is
+  caught before submission.
+
+- [Does a Printed Number Match Its
+  Value?](https://mufflyt.github.io/mysterycall/articles/agrees-at-precision.md):
+
+  mysterycall_agrees_at_precision() compares a number as printed in a
+  document with the value from the analysis, at the precision it was
+  printed, including “\<.001” style inequalities.
+
+- [Is This Ratio Consistent with Its
+  Interval?](https://mufflyt.github.io/mysterycall/articles/check-ratio-ci.md):
+
+  mysterycall_check_ratio_ci() checks that a ratio sits at the geometric
+  midpoint of its confidence interval and that the interval excludes 1
+  exactly when P is below alpha, catching numbers copied from different
+  models.
+
+- [Keeping the STROBE Checklist in Step with the
+  Manuscript](https://mufflyt.github.io/mysterycall/articles/audit-strobe-quotes.md):
+
+  mysterycall_audit_strobe_quotes() extracts every quoted passage in a
+  STROBE checklist and confirms it still appears in the revised
+  manuscript, with tracked changes accepted and quotes, dashes and
+  spaces normalised.
+
+- [Stamping Reported Values with the Run That Produced
+  Them](https://mufflyt.github.io/mysterycall/articles/stamp.md):
+
+  mysterycall_stamp() attaches a short hash of the model formula, the
+  data snapshot date and the business-day calendar to any reported
+  value, so a number in the abstract can later be traced to the analysis
+  run behind it.
+
+- [Checking that Reported Values Came from One
+  Run](https://mufflyt.github.io/mysterycall/articles/check-stamps.md):
+
+  mysterycall_check_stamps() compares the stamps on values bound for the
+  abstract, tables and supplement and stops when any came from a
+  different model, data snapshot or calendar, catching a supplement
+  built from an older run.
+
+- [Flow Diagrams Without Double
+  Counting](https://mufflyt.github.io/mysterycall/articles/exclusive-partition.md):
+
+  mysterycall_exclusive_partition() assigns each call to exactly one
+  flow-diagram box by precedence, so a call that was both a refusal and
+  a referral cannot be counted twice and the boxes always sum to the
+  total.
+
+- [Accounting for Every Planned Cell and Every Completed
+  Call](https://mufflyt.github.io/mysterycall/articles/call-grid-accounting.md):
+
+  mysterycall_call_grid_accounting() reconciles a physician by scenario
+  call grid with the calls actually made, answering questions like “116
+  physicians times 6 scenarios is 696, so why is the number of completed
+  calls different?”.
+
+- [Business Days Need Holidays: US Federal Holidays as
+  Observed](https://mufflyt.github.io/mysterycall/articles/federal-holidays.md):
+
+  mysterycall_us_federal_holidays() returns the 11 US federal holidays
+  as observed, in base R, so business days to appointment exclude
+  holidays and fixed-date holidays that fall on a weekend shift to the
+  observed weekday.
+
+- [Classify Medicaid Refusal from Codes, Not
+  Labels](https://mufflyt.github.io/mysterycall/articles/medicaid-codes.md):
+
+  mysterycall_medicaid_codes() is the codebook for the REDCap Medicaid
+  acceptance question. Classifying from stable codes rather than display
+  labels means rewording a choice cannot silently turn refusals into
+  acceptances.
+
+- [Validating Medicaid Acceptance Codes Before Counting
+  Refusals](https://mufflyt.github.io/mysterycall/articles/validate-medicaid-status.md):
+
+  mysterycall_validate_medicaid_status() fails closed on any code the
+  codebook does not list, and optionally on an export with no refusal
+  code at all, the two symptoms of an instrument that changed under the
+  analysis.
+
+- [Scoring Medicaid Refusal: Unknown Is Not
+  Accepted](https://mufflyt.github.io/mysterycall/articles/medicaid-refused.md):
+
+  mysterycall_medicaid_refused() turns coded answers into a 1/0 refusal
+  indicator, keeps unanswered calls NA rather than 0, and makes explicit
+  whether commercial calls are undefined or a zero-refusal reference
+  arm.
+
+- [Which Calls Belong in the Refusal
+  Denominator](https://mufflyt.github.io/mysterycall/articles/medicaid-definite.md):
+
+  mysterycall_medicaid_definite() flags calls with a determinate
+  Medicaid answer, the refusal denominator;
+  mysterycall_medicaid_disparity_scope() adds the commercial calls a
+  disparity comparison uses. Both return plain logicals.
+
+- [Surfacing Calls Where the Medicaid Code and Insurance Arm
+  Disagree](https://mufflyt.github.io/mysterycall/articles/medicaid-conflicts.md):
+
+  mysterycall_medicaid_conflicts() lists calls labelled Medicaid but
+  coded “not a Medicaid call”, and commercial calls carrying a Medicaid
+  answer, so they are reviewed rather than resolved by whichever field a
+  script tests first.
+
+- [Medicaid Refusal Rate on One or Two
+  Denominators](https://mufflyt.github.io/mysterycall/articles/medicaid-refusal-rate.md):
+
+  mysterycall_medicaid_refusal_rate() reports the refusal numerator,
+  denominator and percentage among Medicaid calls with a determinate
+  answer, and optionally among Medicaid calls that reached a live
+  person.

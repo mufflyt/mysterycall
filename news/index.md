@@ -1,6 +1,141 @@
 # Changelog
 
-## mysterycall 1.6.3.9000 (development version)
+## mysterycall 1.7.0
+
+### Behaviour changes
+
+- [`mysterycall_clean_data()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_clean_data.md)
+  and
+  [`mysterycall_clean_data_keep_identifiers()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_clean_data_keep_identifiers.md)
+  now decode `transfers_col` from the REDCap 1-4 dropdown (1 = none, 4 =
+  more than two) to a 0-3 count and add `<transfers_col>_censored`. The
+  old documentation said “No recode is applied”, which left every row
+  off by one. Values outside 1-4 are an error, so a column that already
+  holds a count fails loudly instead of shifting. New argument
+  `transfers_coding = c("redcap", "count")`; pass `"count"` for the old
+  behaviour. Callers that never set `transfers_col` (the default) are
+  unaffected.
+- [`mysterycall_strip_suite()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_strip_suite.md)
+  (and so
+  [`mysterycall_street_addresses_agree()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_street_address_agreement.md)
+  and the `address1_no_unit` column) ends each unit designator at a word
+  boundary. `"100 Flagler St"` used to key to `"100 ST"` and agree with
+  `"100 Florida St"`; Stewart, Stevens, Unity, Roomy and similar street
+  names were truncated the same way. Designators glued to a number
+  (`"STE100"`) and the plural forms `SUITES`, `STES`, `APTS`, `FLR` are
+  still removed, and a designator word followed by a street suffix
+  (`"100 Unit St"`) is kept.
+  [`mysterycall_normalize_units()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_normalize_units.md)
+  and the `DEPT` stripper in the address comparison had the same flaw
+  and are fixed the same way.
+- [`mysterycall_strip_suite()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_strip_suite.md)
+  removes multi-number unit designators whole: `"Ste 110&115"`,
+  `"Suite 110/115"`, `"Ste 110-115"`, `"Ste 110, 115"` and
+  `"#110 & 115"`. The street key used to keep the extra numbers
+  (`"STE &110&115"` keyed to `"STE 110 115"`). Only 1-4 digit unit
+  numbers after the separator are taken, so a following city or
+  five-digit ZIP is kept.
+- [`mysterycall_geocode_city_state()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_geocode_city_state.md)
+  returns `NA` coordinates for a missing, blank, whitespace-only or
+  literal `"NA"` city. The bundled table has one New Jersey row with no
+  city, and those inputs matched it and got real coordinates; blank-city
+  reference rows are now dropped before the join.
+
+### Bug fixes
+
+- [`mysterycall::mysterycall_geocode_city_state()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_geocode_city_state.md)
+  works from a script that never ran
+  [`library(mysterycall)`](https://mufflyt.github.io/mysterycall/). It
+  fetched the gazetteer with `get(envir = asNamespace())`, which cannot
+  see lazy data unless the package is attached; it now reads
+  [`mysterycall::city_state_to_lat_long`](https://mufflyt.github.io/mysterycall/reference/city_state_to_lat_long.md).
+
+### New functions
+
+- [`mysterycall_decode_redcap_transfers()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_decode_redcap_transfers.md):
+  the transfers dropdown decoded to a 0-3 count with a censoring flag
+  for “more than two”. Accepts codes or REDCap labels.
+- [`mysterycall_haversine_miles()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_haversine_miles.md):
+  exported, vectorised great-circle distance with one missing-value
+  policy (NA in, NA out) and range checks that catch most swapped
+  latitude/longitude columns.
+- [`mysterycall_as_logical_flag()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_as_logical_flag.md):
+  yes/no text to logical that keeps missing values `NA` and errors on
+  unrecognised values instead of calling them “no”.
+- [`mysterycall_impute_standardize()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_impute_standardize.md):
+  median-impute then z-score, recording the imputed count, impute value,
+  centre and scale as attributes.
+- Analysis gates, each an error when it fails:
+  [`mysterycall_read_sap()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_sap.md),
+  [`mysterycall_sap_hash()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_sap.md)
+  and
+  [`mysterycall_gate_sap()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_sap.md)
+  (a frozen analysis plan, verified by hash, that the fitted formula
+  must match);
+  [`mysterycall_estimand_drift()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_estimand_drift.md)
+  (reporting scale vs plan, hard-coded scales, orphaned estimands);
+  [`mysterycall_validate_row_contract()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_validate_row_contract.md)
+  (YAML row rules: counts, uniqueness, pair balance, ID coverage,
+  cross-file key agreement);
+  [`mysterycall_gate_power_curve()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_gate_power_curve.md)
+  (power finite in \[0, 1\], physicians = per-unit x pairs, calls = arms
+  x physicians).
+- [`mysterycall_cluster_id()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_cluster_id.md)
+  gains `phone_cols`: phone columns are normalised (punctuation,
+  extension, leading country code) before coalescing, so physicians
+  sharing a scheduling line share a cluster.
+
+### Internal
+
+- [`mysterycall_luhn_check()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_luhn_check.md)
+  delegates the checksum to
+  [`mysterynpi::npi_luhn_ok()`](https://mufflyt.github.io/mysterynpi/reference/npi_luhn_ok.html),
+  keeping its `NA` -\> `FALSE` policy.
+- [`mysterycall_assign_region()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_assign_region.md)
+  resolves two-letter codes through
+  [`mufflyaccess::standardize_state_name()`](https://mufflyt.github.io/mufflyaccess/reference/standardize_state_name.html)
+  instead of a hand-written table. Outputs are identical for all 50
+  states, DC, PR and the territories.
+- `yaml` added to Suggests (YAML row contracts).
+- Eight new vignettes, one per new function or function family.
+
+### Earlier development changes shipped in this release
+
+### Fixes found by the adversarial suite
+
+- [`mysterycall_verify_documents()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_verify_documents.md)
+  normalises .txt and .md text like .docx (dashes, non-breaking spaces,
+  curly quotes), so a correct pattern no longer misses; a zero-row
+  claims table returns zero rows with `all_ok = TRUE`.
+- [`mysterycall_audit_strobe_quotes()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_audit_strobe_quotes.md)
+  extracts curly-quoted passages from plain-text checklists. When
+  nothing is extracted it warns and sets `all_ok = NA` instead of a
+  vacuous `TRUE`.
+- `mysterycall_medicaid_refused(non_medicaid = "zero")` keeps a call
+  with `NA` insurance as `NA` unless it is coded “not a Medicaid call”.
+- [`mysterycall_within_unit_difference()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_within_unit_difference.md)
+  groups cells by integer ids rather than a separator-joined key, so
+  unit ids containing `"\r"` survive. Units with an `NA` stratum are
+  left out of the stratum rows with a warning giving the count, and
+  still count in `"overall"`.
+- [`mysterycall_two_arm_rate()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_two_arm_rate.md)
+  errors on eligible rows with an `NA` arm and on an arm with no
+  eligible rows (previously reported P = 1 beside “0/0 (NA)”).
+- [`mysterycall_medicaid_codes()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_medicaid_codes.md)
+  requires each code to be a single non-empty value;
+  [`mysterycall_medicaid_conflicts()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_medicaid_conflicts.md)
+  errors on inputs of unequal length.
+- [`mysterycall_exclusive_partition()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_exclusive_partition.md)
+  returns zero counts on zero-row data without a warning.
+- [`mysterycall_format_pct()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_format_pct.md)
+  returns `character(0)` for empty input, prints large counts without
+  scientific notation and errors when `n > d`.
+- [`mysterycall_format_p()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_format_p.md)
+  returns `character(0)` for empty input, ignores a zero-length `test`
+  and requires `test` to have length 1 or the length of `p`.
+- The
+  [`mysterycall_agrees_at_precision()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_agrees_at_precision.md)
+  example now agrees (`1.2971` prints as `"1.30"`; `1.2949` did not).
 
 ### Reporting safeguards (lessons from a journal revision)
 
@@ -77,6 +212,9 @@ unchanged.
   refits an interaction under physician, physician-within-practice,
   practice-only and one-physician-per-practice random effects, reporting
   each likelihood-ratio P and AIC.
+- Adversarial tests (`tests/testthat/test-adversarial-*.R`) for every
+  function above, and one vignette per function in a new “Reporting
+  Safeguards” article group.
 
 ### Data integrity
 

@@ -35,7 +35,9 @@ mysterycall_geocode_city_state(city, state, overrides = NULL)
 ## Value
 
 A tibble with columns `city`, `state` (both upper-cased/trimmed), `lat`,
-`lon`. Unmatched rows get `NA` coordinates.
+`lon`. Unmatched rows get `NA` coordinates, as do rows whose city is
+missing, blank, whitespace-only, or the literal string `"NA"` (a state
+alone never resolves to coordinates).
 
 ## Examples
 

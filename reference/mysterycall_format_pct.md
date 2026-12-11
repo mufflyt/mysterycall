@@ -25,6 +25,7 @@ mysterycall_format_pct(x, digits = 1, n = NULL, d = NULL)
   Optional integer numerator and denominator vectors. When given, `x` is
   ignored and the result reads `"59/324 (18%)"`, so the counts and the
   percentage cannot drift apart. Default `NULL` keeps the old output.
+  `n` may not exceed `d`, and counts print without scientific notation.
 
 ## Value
 

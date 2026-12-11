@@ -28,7 +28,10 @@ mysterycall_audit_strobe_quotes(
 
 ## Value
 
-Data frame with `quote` and `found`; `attr(, "all_ok")`.
+Data frame with `quote` and `found`; `attr(, "all_ok")` is `TRUE` when
+every quote is found, `FALSE` when any is missing, and `NA` (with a
+warning) when no quoted passage was extracted at all, since an empty
+audit checks nothing.
 
 ## See also
 

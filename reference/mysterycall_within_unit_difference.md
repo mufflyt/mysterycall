@@ -62,7 +62,9 @@ unit-level pairs are in `attr(, "pairs")`.
 
 Each `by` stratum is summarised over its unit-level pairs. The
 `"overall"` row first collapses each unit to the mean of its stratum
-differences, so a unit contributing three strata still counts once.
+differences, so a unit contributing three strata still counts once. A
+unit whose `by` value is `NA` is left out of the stratum rows, with a
+warning giving the count, but still counts in `"overall"`.
 
 ## Examples
 

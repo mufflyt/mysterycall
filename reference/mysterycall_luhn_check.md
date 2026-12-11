@@ -33,11 +33,11 @@ THE LEADING DIGIT IS PART OF THE FORMAT. CMS has only ever issued NPIs
 beginning with 1 (and reserves 2); roughly one in ten arbitrary 10-digit
 strings passes the Luhn checksum by chance, so the checksum alone is a
 weak gate – "0103000788" satisfies the checksum yet cannot be an NPI.
-This mirrors
+The checksum is delegated to
 [`mysterynpi::npi_luhn_ok()`](https://mufflyt.github.io/mysterynpi/reference/npi_luhn_ok.html),
-the ecosystem's canonical implementation; the two must never diverge,
-because state provider numbers that happen to satisfy the checksum
-otherwise join as phantom NPIs.
+the ecosystem's canonical implementation, so the two can never diverge
+(a divergence lets state provider numbers that happen to satisfy one
+checksum join as phantom NPIs).
 
 ## See also
 

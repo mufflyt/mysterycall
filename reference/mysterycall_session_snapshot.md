@@ -106,11 +106,11 @@ mysterycall_session_snapshot(
 # Inspect what was written
 out <- mysterycall_session_snapshot(file = snap, append = TRUE, quiet = TRUE)
 print(out)
-#> Session snapshot: /tmp/RtmpzbSgwl/file243c4a06bf82.txt
+#> Session snapshot: /tmp/RtmpWGaYo8/file243c380b4339.txt
 #> ============================================================
 #> === REPRODUCIBILITY SNAPSHOT ===
 #> ============================================================
-#> Date/Time: 2026-12-09 13:35:17 UTC
+#> Date/Time: 2026-12-11 01:49:52 UTC
 #> R Version: R version 4.6.2 (2026-10-29)
 #> Platform:  x86_64-pc-linux-gnu
 #> 
@@ -121,11 +121,11 @@ print(out)
 #> === LOADED PACKAGES ===
 #> Matrix                         1.7-6
 #> ggplot2                        4.0.5
-#> mysterycall                    1.6.3.9000
+#> mysterycall                    1.7.0
 #> stringdist                     0.9.17
 #> 
 #> === FULL SESSION INFO ===
 #> R version 4.6.2 (2026-10-29)
 #> Platform: x86_64-pc-linux-gnu
-#> ... (185 more lines not shown)
+#> ... (183 more lines not shown)
 ```
