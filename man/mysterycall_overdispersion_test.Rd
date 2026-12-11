@@ -7,7 +7,8 @@
 mysterycall_overdispersion_test(
   model,
   phi_thresholds = c(mild = 1.2, moderate = 1.5, severe = 2),
-  digits = 3L
+  digits = 3L,
+  unit_id = NULL
 )
 }
 \arguments{
@@ -28,6 +29,14 @@ and \code{"severe"} and must satisfy
 
 \item{digits}{Integer.  Number of decimal places for phi and the p-value
 in formatted output.  Default \code{3L}.}
+
+\item{unit_id}{Optional, binomial GLMs only. A vector with one value per
+observation (or the name of a column in the model frame or the model's
+data) identifying the unit each row belongs to (e.g. physician). When a
+unit has more than one row, residuals are summed within unit and the
+dispersion is computed across units (df = units minus coefficients), which
+detects between-unit extra-binomial variation that row-level residuals
+miss.}
 }
 \value{
 A list of class \code{"mysterycall_overdispersion_test"} with elements:
@@ -68,6 +77,19 @@ absorbed.
 \item{1.5 <= phi < 2.0}{Moderate overdispersion.}
 \item{phi >= 2.0}{Severe overdispersion.}
 }
+}
+
+\section{Binomial GLMs}{
+
+For a binomial \code{\link[stats:glm]{stats::glm()}} fitted to grouped counts
+(\code{cbind(successes, failures)} or proportions with \code{weights}), phi is the
+Pearson chi-square over residual df, and values above 1 indicate
+extra-binomial variation (standard errors too small). The recommendation is
+\code{family = quasibinomial()} or a random intercept for the clustering unit.
+For ungrouped 0/1 data the row-level statistic is not informative, so
+\code{category} is \code{"not_identifiable"} unless \code{unit_id} is supplied, in which
+case the unit-level aggregated statistic is used. The extra element
+\code{binomial} records \code{grouped}, \code{n_units} and \code{n_repeated_units}.
 }
 
 \section{Mixed-effects caveat}{

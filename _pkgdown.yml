@@ -670,6 +670,7 @@ reference:
       - mysterycall_simple_effects
       - mysterycall_two_arm_rate
       - mysterycall_verify_documents
+      - mysterycall_use_verify_documents_ci
       - mysterycall_agrees_at_precision
       - mysterycall_check_ratio_ci
       - mysterycall_audit_strobe_quotes

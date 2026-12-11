@@ -7,8 +7,13 @@ NULL
 #'
 #' For each predictor (excluding `outcome_col`, `random_effect`, and any
 #' `exclude_cols`), fits a linear mixed model using [lmerTest::lmer()] with
-#' `REML = FALSE`, then extracts the fixed-effect estimate, standard error, and
-#' p-value from the second row of the coefficient table (the predictor row).
+#' `REML = FALSE`. The p-value is a term-level test: the Satterthwaite F-test
+#' from [stats::anova()] on the lmerTest fit, which tests every contrast of the
+#' predictor jointly (`Term_DF` numerator df). A factor with three or more
+#' levels is therefore kept or dropped on the whole factor, not on one contrast,
+#' and relevelling cannot change the decision. For a one-df predictor the
+#' p-value equals the coefficient t-test p-value. `Estimate` and its CI describe
+#' only the first contrast (named in `Contrast`) and are descriptive.
 #' Predictors with only one unique non-NA value are skipped with a message.
 #'
 #' Because the underlying model is linear (not Poisson), each predictor's
@@ -41,9 +46,10 @@ NULL
 #'
 #' @return A named list with four elements:
 #' \describe{
-#'   \item{`results`}{[tibble::tibble()] with columns `Predictor`, `P_Value`,
-#'     `P_Formatted`, `Estimate` (additive mean difference in outcome units),
-#'     `CI_Lower`, `CI_Upper` for every predictor attempted.}
+#'   \item{`results`}{[tibble::tibble()] with columns `Predictor`, `Term_DF`,
+#'     `P_Value` (term-level), `P_Formatted`, `Contrast`, `Estimate` (additive
+#'     mean difference for `Contrast`, in outcome units), `CI_Lower`,
+#'     `CI_Upper` for every predictor attempted.}
 #'   \item{`significant`}{Subset of `results` where `P_Value < alpha`, sorted
 #'     ascending by `P_Value`.}
 #'   \item{`sentence`}{Character scalar summarising significant predictors.}
@@ -132,9 +138,16 @@ mysterycall_univariate_lmm_screen <- function(
 
       if (nrow(coef_tbl) < 2L) return(NULL)
 
+      # Keep/drop is judged on the whole term (Satterthwaite F over every
+      # contrast), so a 3+ level factor's decision cannot depend on which
+      # level is the reference. For one df this equals the old t-test p.
+      term_tbl   <- stats::anova(model)
+      term_df    <- as.integer(term_tbl[1L, "NumDF"])
+      p_value    <- term_tbl[1L, "Pr(>F)"]
+
+      # Descriptive only: the first contrast against the reference level.
       coef_value <- coef_tbl[2L, "Estimate"]
       std_error  <- coef_tbl[2L, "Std. Error"]
-      p_value    <- coef_tbl[2L, "Pr(>|t|)"]
 
       # The model is a LINEAR mixed model on the raw outcome, so the coefficient
       # is an additive mean difference (in outcome units), NOT a log rate ratio.
@@ -145,9 +158,11 @@ mysterycall_univariate_lmm_screen <- function(
 
       data.frame(
         Predictor   = predictor,
+        Term_DF     = term_df,
         P_Value     = p_value,
         P_Formatted = ifelse(p_value < 0.01, "<0.01",
                              as.character(round(p_value, 2))),
+        Contrast    = rownames(coef_tbl)[2L],
         Estimate    = coef_value,
         CI_Lower    = ci_lower,
         CI_Upper    = ci_upper,
@@ -165,8 +180,10 @@ mysterycall_univariate_lmm_screen <- function(
   if (length(rows) == 0L) {
     results <- tibble::tibble(
       Predictor   = character(),
+      Term_DF     = integer(),
       P_Value     = numeric(),
       P_Formatted = character(),
+      Contrast    = character(),
       Estimate    = numeric(),
       CI_Lower    = numeric(),
       CI_Upper    = numeric()

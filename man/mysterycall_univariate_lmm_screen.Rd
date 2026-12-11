@@ -47,9 +47,10 @@ Default \code{"univariate_lmm_screen.csv"}.}
 \value{
 A named list with four elements:
 \describe{
-\item{\code{results}}{\code{\link[tibble:tibble]{tibble::tibble()}} with columns \code{Predictor}, \code{P_Value},
-\code{P_Formatted}, \code{Estimate} (additive mean difference in outcome units),
-\code{CI_Lower}, \code{CI_Upper} for every predictor attempted.}
+\item{\code{results}}{\code{\link[tibble:tibble]{tibble::tibble()}} with columns \code{Predictor}, \code{Term_DF},
+\code{P_Value} (term-level), \code{P_Formatted}, \code{Contrast}, \code{Estimate} (additive
+mean difference for \code{Contrast}, in outcome units), \code{CI_Lower},
+\code{CI_Upper} for every predictor attempted.}
 \item{\code{significant}}{Subset of \code{results} where \code{P_Value < alpha}, sorted
 ascending by \code{P_Value}.}
 \item{\code{sentence}}{Character scalar summarising significant predictors.}
@@ -59,8 +60,13 @@ ascending by \code{P_Value}.}
 \description{
 For each predictor (excluding \code{outcome_col}, \code{random_effect}, and any
 \code{exclude_cols}), fits a linear mixed model using \code{\link[lmerTest:lmer]{lmerTest::lmer()}} with
-\code{REML = FALSE}, then extracts the fixed-effect estimate, standard error, and
-p-value from the second row of the coefficient table (the predictor row).
+\code{REML = FALSE}. The p-value is a term-level test: the Satterthwaite F-test
+from \code{\link[stats:anova]{stats::anova()}} on the lmerTest fit, which tests every contrast of the
+predictor jointly (\code{Term_DF} numerator df). A factor with three or more
+levels is therefore kept or dropped on the whole factor, not on one contrast,
+and relevelling cannot change the decision. For a one-df predictor the
+p-value equals the coefficient t-test p-value. \code{Estimate} and its CI describe
+only the first contrast (named in \code{Contrast}) and are descriptive.
 Predictors with only one unique non-NA value are skipped with a message.
 }
 \details{
