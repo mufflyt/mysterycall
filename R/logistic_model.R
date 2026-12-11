@@ -37,6 +37,10 @@ NULL
 #' @param conf_level Confidence level for Wald CIs. Default `0.95`.
 #' @param nAGQ Integer passed to [lme4::glmer()]. `0` (default) uses the
 #'   fastest approximation; `1` uses the Laplace approximation.
+#' @param leakage_check Logical. When `TRUE` (default) and the outcome is
+#'   binary, run [mysterycall_leakage_scan()] on the predictors and warn (never
+#'   error) about any that may encode the outcome. Set `FALSE` to silence it
+#'   once the flagged predictors have been checked.
 #' @param ... Additional arguments forwarded to [lme4::glmer()].
 #'
 #' @return A list of class `mysterycall_logistic_model` containing:
@@ -86,6 +90,7 @@ mysterycall_logistic_model <- function(data,
                                         random_intercept,
                                         conf_level = 0.95,
                                         nAGQ       = 0L,
+                                        leakage_check = TRUE,
                                         ...) {
 
   if (!requireNamespace("lme4", quietly = TRUE)) {
@@ -125,6 +130,9 @@ mysterycall_logistic_model <- function(data,
       conf_level <= 0 || conf_level >= 1)
     stop("`conf_level` must be a single number strictly between 0 and 1.",
          call. = FALSE)
+
+  checkmate::assert_flag(leakage_check)
+  if (leakage_check) .mc_warn_leakage(data, outcome, predictors, "mysterycall_logistic_model")
 
   # -- Complete-case filtering --------------------------------------------------
   model_cols <- unique(c(outcome, predictors, random_intercept))

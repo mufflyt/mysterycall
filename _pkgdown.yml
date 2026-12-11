@@ -670,6 +670,7 @@ reference:
       - mysterycall_simple_effects
       - mysterycall_two_arm_rate
       - mysterycall_verify_documents
+      - mysterycall_use_verify_documents_ci
       - mysterycall_agrees_at_precision
       - mysterycall_check_ratio_ci
       - mysterycall_audit_strobe_quotes
@@ -696,6 +697,23 @@ reference:
       - mysterycall_check_balance
       - mysterycall_pack_fields
       - mysterycall_unpack_fields
+
+  - title: "Shared Analysis Helpers"
+    desc: >
+      Small building blocks shared across mystery-caller projects: Wilson
+      intervals, a phone-number matching key, cluster bootstrap draws, data
+      fingerprints, resample success checks, an outcome-leakage scan, primary
+      call selection that keeps failed-only cells, and an exclusion-code
+      crosswalk that refuses unmapped codes.
+    contents:
+      - mysterycall_wilson_ci
+      - mysterycall_phone_key
+      - mysterycall_cluster_resample
+      - mysterycall_data_fingerprint
+      - mysterycall_check_resamples
+      - mysterycall_leakage_scan
+      - mysterycall_select_primary_call
+      - mysterycall_apply_exclusion_crosswalk
 
   - title: "Medicaid Refusal and Clustered Designs"
     desc: >

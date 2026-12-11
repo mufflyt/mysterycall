@@ -92,7 +92,10 @@ Applies the standard filtering pipeline for mystery-caller studies:
 removes records without a call date, applies exclusion-code filtering,
 resolves second-call contacts, standardizes caller names to title case,
 and creates ready-to-model outcome columns for both the logistic model
-(appointment offered: yes/no) and the wait-time model (calendar days).
+(appointment offered: yes/no) and the wait-time model. The canonical wait
+outcome is \code{business_days_until_appointment}, computed with
+\code{\link[=mysterycall_count_business_days]{mysterycall_count_business_days()}}; \code{calendar_days} is also returned, for
+calendar-vs-business sensitivity only.
 }
 \details{
 \strong{Two inclusion sets are created (see Value):}

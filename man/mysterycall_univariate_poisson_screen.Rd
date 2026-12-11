@@ -40,8 +40,9 @@ Default \code{"univariate_poisson_screen.csv"}.}
 \value{
 A named list with four elements:
 \describe{
-\item{\code{results}}{\code{\link[tibble:tibble]{tibble::tibble()}} with columns \code{Variable}, \code{P_Value},
-\code{Formatted_P_Value}, \code{Direction} for every predictor attempted.}
+\item{\code{results}}{\code{\link[tibble:tibble]{tibble::tibble()}} with columns \code{Variable}, \code{Term_DF},
+\code{P_Value} (term-level), \code{Formatted_P_Value}, \code{Direction} for every
+predictor attempted.}
 \item{\code{significant}}{Subset of \code{results} where \code{P_Value < alpha}, sorted
 ascending by \code{P_Value}.}
 \item{\code{sentence}}{Character scalar summarising significant predictors.}
@@ -55,9 +56,14 @@ simple Poisson GLM (no random effects) using \code{\link[stats:glm]{stats::glm()
 skipped with a message.
 }
 \details{
-Direction of association is determined from the sign of the predictor
-coefficient: positive estimates are labelled \code{"Higher"} and negative
-estimates \code{"Lower"}.
+The p-value is a term-level Wald chi-square test of every contrast of the
+predictor jointly (\code{Term_DF} df), so a factor with three or more levels is
+kept or dropped on the whole factor and relevelling cannot change the
+decision. For a one-df predictor it equals the coefficient z-test p-value.
+
+Direction is descriptive: for a one-df predictor, positive estimates are
+labelled \code{"Higher"} and negative \code{"Lower"}; a multi-df factor has no single
+direction and is labelled \code{"Joint"}.
 }
 \examples{
 set.seed(1)
