@@ -189,13 +189,13 @@ Use at least <code>500</code> for stable estimates; <code>2000</code> for public
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>A list of class <code>mysterycall_nb_power</code> with elements:</p><dl><dt><code>power</code></dt>
-<dd><p>Numeric. Estimated power (proportion of simulations with p &lt; alpha).</p></dd>
+<dd><p>Numeric. Estimated power (proportion of successful fits with p &lt; alpha).</p></dd>
 
 <dt><code>n_physicians</code></dt>
-<dd><p>Integer. Physicians per group.</p></dd>
+<dd><p>Integer. Physicians, each called under both insurances.</p></dd>
 
 <dt><code>total_n</code></dt>
-<dd><p>Integer. Total observations (2 x n_physicians x calls_per_physician).</p></dd>
+<dd><p>Integer. Total calls (n_physicians x calls_per_physician).</p></dd>
 
 <dt><code>irr</code></dt>
 <dd><p>Numeric. Target IRR.</p></dd>
@@ -208,6 +208,10 @@ Use at least <code>500</code> for stable estimates; <code>2000</code> for public
 
 <dt><code>n_sim</code></dt>
 <dd><p>Integer. Number of simulations run.</p></dd>
+
+<dt><code>n_failed</code></dt>
+<dd><p>Integer. Simulations whose glmmTMB fit failed or gave
+no p-value. They are excluded; a warning is issued above 5%.</p></dd>
 
 <dt><code>ci</code></dt>
 <dd><p>Numeric vector length 2. 95% Wilson CI around the power estimate.</p></dd>
@@ -320,9 +324,9 @@ Without pilot data, use <code>theta = 1</code> (high overdispersion, conservativ
 <span class="r-in"><span>  n_sim        <span class="op">=</span> <span class="fl">200L</span>   <span class="co"># use &gt;= 1000 for real analyses</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">result</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> NB Power Analysis</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   Physicians/group: 36  Total N: 72  Target IRR: 0.75  theta: 2.00</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   Estimated power: 41.0%  (95% CI: 34.4% to 47.9%)  [200 simulations, alpha=0.050]</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> NB Power Analysis (paired, within-physician)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Physicians: 36  Total calls: 72  Target IRR: 0.75  theta: 2.00</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Estimated power: 41.0%  (95% CI: 34.4% to 47.9%)  [200 simulations, 0 failed, alpha=0.050]</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

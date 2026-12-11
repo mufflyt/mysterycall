@@ -76,15 +76,16 @@ A list of class `mysterycall_nb_power` with elements:
 
 - `power`:
 
-  Numeric. Estimated power (proportion of simulations with p \< alpha).
+  Numeric. Estimated power (proportion of successful fits with p \<
+  alpha).
 
 - `n_physicians`:
 
-  Integer. Physicians per group.
+  Integer. Physicians, each called under both insurances.
 
 - `total_n`:
 
-  Integer. Total observations (2 x n_physicians x calls_per_physician).
+  Integer. Total calls (n_physicians x calls_per_physician).
 
 - `irr`:
 
@@ -101,6 +102,11 @@ A list of class `mysterycall_nb_power` with elements:
 - `n_sim`:
 
   Integer. Number of simulations run.
+
+- `n_failed`:
+
+  Integer. Simulations whose glmmTMB fit failed or gave no p-value. They
+  are excluded; a warning is issued above 5%.
 
 - `ci`:
 
@@ -215,7 +221,7 @@ result <- mysterycall_nb_power(
   n_sim        = 200L   # use >= 1000 for real analyses
 )
 print(result)
-#> NB Power Analysis
-#>   Physicians/group: 36  Total N: 72  Target IRR: 0.75  theta: 2.00
-#>   Estimated power: 41.0%  (95% CI: 34.4% to 47.9%)  [200 simulations, alpha=0.050]
+#> NB Power Analysis (paired, within-physician)
+#>   Physicians: 36  Total calls: 72  Target IRR: 0.75  theta: 2.00
+#>   Estimated power: 41.0%  (95% CI: 34.4% to 47.9%)  [200 simulations, 0 failed, alpha=0.050]
 ```

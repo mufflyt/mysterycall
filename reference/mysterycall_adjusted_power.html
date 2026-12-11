@@ -9,8 +9,10 @@ negative-binomial GLMM for the wait outcome with a rural (exposure) fixed
 effect, a subspecialty fixed effect, a configurable number of nuisance
 adjustment covariates, and a state-level random intercept whose SD is
 derived from a target ICC via
-sigma = sqrt(ICC/(1 - ICC) * (trigamma(1/phi) + pi^2/3)) – the same
-latent-scale decomposition mysterycall_icc() uses. It
+sigma = sqrt(ICC/(1 - ICC) * log(1 + 1/lambda + 1/phi)) – the same
+log-link latent-scale decomposition mysterycall_icc() uses (Nakagawa,
+Johnson &amp;amp; Schielzeth 2017), with lambda the design-weighted mean wait
+(1 - rural_frac) * wait_urban + rural_frac * wait_rural. It
 reports the power to detect the rural effect along with the mean estimated
 effect, its standard error, and the model convergence rate."><meta property="og:description" content="The existing power tools cluster on the physician (paired calls). A
 geographic access study instead adjusts for confounders and clusters callers
@@ -22,8 +24,10 @@ negative-binomial GLMM for the wait outcome with a rural (exposure) fixed
 effect, a subspecialty fixed effect, a configurable number of nuisance
 adjustment covariates, and a state-level random intercept whose SD is
 derived from a target ICC via
-sigma = sqrt(ICC/(1 - ICC) * (trigamma(1/phi) + pi^2/3)) – the same
-latent-scale decomposition mysterycall_icc() uses. It
+sigma = sqrt(ICC/(1 - ICC) * log(1 + 1/lambda + 1/phi)) – the same
+log-link latent-scale decomposition mysterycall_icc() uses (Nakagawa,
+Johnson &amp;amp; Schielzeth 2017), with lambda the design-weighted mean wait
+(1 - rural_frac) * wait_urban + rural_frac * wait_rural. It
 reports the power to detect the rural effect along with the mean estimated
 effect, its standard error, and the model convergence rate."><meta property="og:image" content="https://github.com/mufflyt/mysterycall/assets/44621942/3c4faeb4-7fe5-42e8-b2bf-7832588c6f57"><meta property="og:image:alt" content="mysterycall hex logo"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:creator" content="@mufflyt"><meta name="twitter:site" content="@mufflyt"></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -147,8 +151,10 @@ negative-binomial GLMM for the wait outcome with a rural (exposure) fixed
 effect, a subspecialty fixed effect, a configurable number of nuisance
 adjustment covariates, and a <strong>state-level random intercept whose SD is
 derived from a target ICC</strong> via
-<code>sigma = sqrt(ICC/(1 - ICC) * (trigamma(1/phi) + pi^2/3))</code> – the same
-latent-scale decomposition <code><a href="mysterycall_icc.html">mysterycall_icc()</a></code> uses. It
+<code>sigma = sqrt(ICC/(1 - ICC) * log(1 + 1/lambda + 1/phi))</code> – the same
+log-link latent-scale decomposition <code><a href="mysterycall_icc.html">mysterycall_icc()</a></code> uses (Nakagawa,
+Johnson &amp; Schielzeth 2017), with <code>lambda</code> the design-weighted mean wait
+<code>(1 - rural_frac) * wait_urban + rural_frac * wait_rural</code>. It
 reports the power to detect the rural effect along with the mean estimated
 effect, its standard error, and the model convergence rate.</p>
     </div>
@@ -229,7 +235,8 @@ term). Default <code>7</code>.</p></dd>
     <p>A one-row <code><a href="https://tibble.tidyverse.org/reference/tibble.html" class="external-link">tibble::tibble()</a></code>: <code>n_total</code>, <code>n_rural</code>, <code>n_urban</code>,
 <code>power</code> (rural-effect rejection rate), <code>mean_log_effect</code>, <code>mean_se</code>,
 <code>median_se</code>, <code>convergence_rate</code>, <code>state_icc</code>, <code>sigma_state</code>, <code>n_states</code>,
-<code>n_subspecs</code>, <code>n_extra_covars</code>, <code>n_sim</code>. Pair with <code><a href="mysterycall_find_mde.html">mysterycall_find_mde()</a></code>
+<code>n_subspecs</code>, <code>n_extra_covars</code>, <code>n_sim</code>, <code>n_failed</code> (fits that failed;
+power is over successful fits and a warning is issued above 5%). Pair with <code><a href="mysterycall_find_mde.html">mysterycall_find_mde()</a></code>
 to solve for a detectable effect, or call across an <code>n_total</code> grid for a
 power curve.</p>
     </div>
@@ -256,13 +263,13 @@ power curve.</p>
 <span class="r-in"><span>    state_icc <span class="op">=</span> <span class="fl">0.05</span>, n_sim <span class="op">=</span> <span class="fl">20</span>, seed <span class="op">=</span> <span class="fl">1</span></span></span>
 <span class="r-in"><span>  <span class="op">)</span></span></span>
 <span class="r-in"><span><span class="op">}</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 1 × 14</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 1 × 15</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   n_total n_rural n_urban power mean_log_effect mean_se median_se</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>           <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span>     400      60     340   0.8           0.343   0.122     0.123</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 7 more variables: convergence_rate &lt;dbl&gt;, state_icc &lt;dbl&gt;,</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span>     400      60     340  0.95           0.330   0.115     0.116</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 8 more variables: convergence_rate &lt;dbl&gt;, state_icc &lt;dbl&gt;,</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;">#   sigma_state &lt;dbl&gt;, n_states &lt;dbl&gt;, n_subspecs &lt;dbl&gt;, n_extra_covars &lt;dbl&gt;,</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;">#   n_sim &lt;dbl&gt;</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;">#   n_sim &lt;dbl&gt;, n_failed &lt;int&gt;</span></span>
 <span class="r-in"><span><span class="co"># }</span></span></span>
 </code></pre></div>
     </div>

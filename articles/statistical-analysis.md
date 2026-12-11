@@ -1746,12 +1746,18 @@ n = \frac{(z_{\alpha/2} + z_\beta)^2 \left(\dfrac{1}{\lambda_0} + \dfrac{1}{\lam
 # Detect IRR = 1.40 (Medicaid 40% longer waits) with reference mean 14 days
 pw_40 <- mysterycall_poisson_power(irr = 1.40, lambda_ref = 14,
                                     power = 0.80, both_arms = TRUE)
+#> Warning: theta = Inf assumes Poisson variance; wait times are usually
+#> overdispersed, so supply a negative binomial theta.
 #> Poisson power: IRR=1.40, lambda_ref=14.0, lambda_trt=19.6 | n_per_arm=9, n_total=9, calls=18
 pw_90 <- mysterycall_poisson_power(irr = 1.40, lambda_ref = 14,
                                     power = 0.90, both_arms = TRUE)
+#> Warning: theta = Inf assumes Poisson variance; wait times are usually
+#> overdispersed, so supply a negative binomial theta.
 #> Poisson power: IRR=1.40, lambda_ref=14.0, lambda_trt=19.6 | n_per_arm=12, n_total=12, calls=24
 pw_20 <- mysterycall_poisson_power(irr = 1.20, lambda_ref = 14,
                                     power = 0.80, both_arms = TRUE)
+#> Warning: theta = Inf assumes Poisson variance; wait times are usually
+#> overdispersed, so supply a negative binomial theta.
 #> Poisson power: IRR=1.20, lambda_ref=14.0, lambda_trt=16.8 | n_per_arm=31, n_total=31, calls=62
 
 power_tbl <- data.frame(
@@ -1790,24 +1796,62 @@ n_seq    <- vapply(irr_seq, function(irr) {
     error = function(e) NA_real_
   )
 }, numeric(1L))
+#> Warning: theta = Inf assumes Poisson variance; wait times are usually
+#> overdispersed, so supply a negative binomial theta.
 #> Poisson power: IRR=1.10, lambda_ref=14.0, lambda_trt=15.4 | n_per_arm=118, n_total=118, calls=236
+#> Warning: theta = Inf assumes Poisson variance; wait times are usually
+#> overdispersed, so supply a negative binomial theta.
 #> Poisson power: IRR=1.15, lambda_ref=14.0, lambda_trt=16.1 | n_per_arm=54, n_total=54, calls=108
+#> Warning: theta = Inf assumes Poisson variance; wait times are usually
+#> overdispersed, so supply a negative binomial theta.
 #> Poisson power: IRR=1.20, lambda_ref=14.0, lambda_trt=16.8 | n_per_arm=31, n_total=31, calls=62
+#> Warning: theta = Inf assumes Poisson variance; wait times are usually
+#> overdispersed, so supply a negative binomial theta.
 #> Poisson power: IRR=1.25, lambda_ref=14.0, lambda_trt=17.5 | n_per_arm=21, n_total=21, calls=42
+#> Warning: theta = Inf assumes Poisson variance; wait times are usually
+#> overdispersed, so supply a negative binomial theta.
 #> Poisson power: IRR=1.30, lambda_ref=14.0, lambda_trt=18.2 | n_per_arm=15, n_total=15, calls=30
+#> Warning: theta = Inf assumes Poisson variance; wait times are usually
+#> overdispersed, so supply a negative binomial theta.
 #> Poisson power: IRR=1.35, lambda_ref=14.0, lambda_trt=18.9 | n_per_arm=11, n_total=11, calls=22
+#> Warning: theta = Inf assumes Poisson variance; wait times are usually
+#> overdispersed, so supply a negative binomial theta.
 #> Poisson power: IRR=1.40, lambda_ref=14.0, lambda_trt=19.6 | n_per_arm=9, n_total=9, calls=18
+#> Warning: theta = Inf assumes Poisson variance; wait times are usually
+#> overdispersed, so supply a negative binomial theta.
 #> Poisson power: IRR=1.45, lambda_ref=14.0, lambda_trt=20.3 | n_per_arm=7, n_total=7, calls=14
+#> Warning: theta = Inf assumes Poisson variance; wait times are usually
+#> overdispersed, so supply a negative binomial theta.
 #> Poisson power: IRR=1.50, lambda_ref=14.0, lambda_trt=21.0 | n_per_arm=6, n_total=6, calls=12
+#> Warning: theta = Inf assumes Poisson variance; wait times are usually
+#> overdispersed, so supply a negative binomial theta.
 #> Poisson power: IRR=1.55, lambda_ref=14.0, lambda_trt=21.7 | n_per_arm=5, n_total=5, calls=10
+#> Warning: theta = Inf assumes Poisson variance; wait times are usually
+#> overdispersed, so supply a negative binomial theta.
 #> Poisson power: IRR=1.60, lambda_ref=14.0, lambda_trt=22.4 | n_per_arm=5, n_total=5, calls=10
+#> Warning: theta = Inf assumes Poisson variance; wait times are usually
+#> overdispersed, so supply a negative binomial theta.
 #> Poisson power: IRR=1.65, lambda_ref=14.0, lambda_trt=23.1 | n_per_arm=4, n_total=4, calls=8
+#> Warning: theta = Inf assumes Poisson variance; wait times are usually
+#> overdispersed, so supply a negative binomial theta.
 #> Poisson power: IRR=1.70, lambda_ref=14.0, lambda_trt=23.8 | n_per_arm=4, n_total=4, calls=8
+#> Warning: theta = Inf assumes Poisson variance; wait times are usually
+#> overdispersed, so supply a negative binomial theta.
 #> Poisson power: IRR=1.75, lambda_ref=14.0, lambda_trt=24.5 | n_per_arm=3, n_total=3, calls=6
+#> Warning: theta = Inf assumes Poisson variance; wait times are usually
+#> overdispersed, so supply a negative binomial theta.
 #> Poisson power: IRR=1.80, lambda_ref=14.0, lambda_trt=25.2 | n_per_arm=3, n_total=3, calls=6
+#> Warning: theta = Inf assumes Poisson variance; wait times are usually
+#> overdispersed, so supply a negative binomial theta.
 #> Poisson power: IRR=1.85, lambda_ref=14.0, lambda_trt=25.9 | n_per_arm=3, n_total=3, calls=6
+#> Warning: theta = Inf assumes Poisson variance; wait times are usually
+#> overdispersed, so supply a negative binomial theta.
 #> Poisson power: IRR=1.90, lambda_ref=14.0, lambda_trt=26.6 | n_per_arm=3, n_total=3, calls=6
+#> Warning: theta = Inf assumes Poisson variance; wait times are usually
+#> overdispersed, so supply a negative binomial theta.
 #> Poisson power: IRR=1.95, lambda_ref=14.0, lambda_trt=27.3 | n_per_arm=2, n_total=2, calls=4
+#> Warning: theta = Inf assumes Poisson variance; wait times are usually
+#> overdispersed, so supply a negative binomial theta.
 #> Poisson power: IRR=2.00, lambda_ref=14.0, lambda_trt=28.0 | n_per_arm=2, n_total=2, calls=4
 
 curve_df <- data.frame(irr = irr_seq, n_per_arm = n_seq)

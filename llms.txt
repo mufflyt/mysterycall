@@ -1146,7 +1146,7 @@ predictions.
   : Extract the intraclass correlation coefficient from a fitted model
 
 - [`mysterycall_icc_report()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_icc_report.md)
-  : Inter-caller reliability report for STROBE item 22
+  : Caller-effect ICC report
 
 - [`mysterycall_icc_sentence()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_icc_sentence.md)
   : Generate a manuscript sentence for the ICC

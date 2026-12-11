@@ -10,12 +10,14 @@ adjusted analysis*: a negative-binomial GLMM for the wait outcome with a
 rural (exposure) fixed effect, a subspecialty fixed effect, a
 configurable number of nuisance adjustment covariates, and a
 **state-level random intercept whose SD is derived from a target ICC**
-via `sigma = sqrt(ICC/(1 - ICC) * (trigamma(1/phi) + pi^2/3))` – the
-same latent-scale decomposition
+via `sigma = sqrt(ICC/(1 - ICC) * log(1 + 1/lambda + 1/phi))` – the same
+log-link latent-scale decomposition
 [`mysterycall_icc()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_icc.md)
-uses. It reports the power to detect the rural effect along with the
-mean estimated effect, its standard error, and the model convergence
-rate.
+uses (Nakagawa, Johnson & Schielzeth 2017), with `lambda` the
+design-weighted mean wait
+`(1 - rural_frac) * wait_urban + rural_frac * wait_rural`. It reports
+the power to detect the rural effect along with the mean estimated
+effect, its standard error, and the model convergence rate.
 
 ## Usage
 
@@ -92,7 +94,8 @@ A one-row
 `n_total`, `n_rural`, `n_urban`, `power` (rural-effect rejection rate),
 `mean_log_effect`, `mean_se`, `median_se`, `convergence_rate`,
 `state_icc`, `sigma_state`, `n_states`, `n_subspecs`, `n_extra_covars`,
-`n_sim`. Pair with
+`n_sim`, `n_failed` (fits that failed; power is over successful fits and
+a warning is issued above 5%). Pair with
 [`mysterycall_find_mde()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_find_mde.md)
 to solve for a detectable effect, or call across an `n_total` grid for a
 power curve.
@@ -122,12 +125,12 @@ if (requireNamespace("glmmTMB", quietly = TRUE)) {
     state_icc = 0.05, n_sim = 20, seed = 1
   )
 }
-#> # A tibble: 1 × 14
+#> # A tibble: 1 × 15
 #>   n_total n_rural n_urban power mean_log_effect mean_se median_se
 #>     <dbl>   <dbl>   <dbl> <dbl>           <dbl>   <dbl>     <dbl>
-#> 1     400      60     340   0.8           0.343   0.122     0.123
-#> # ℹ 7 more variables: convergence_rate <dbl>, state_icc <dbl>,
+#> 1     400      60     340  0.95           0.330   0.115     0.116
+#> # ℹ 8 more variables: convergence_rate <dbl>, state_icc <dbl>,
 #> #   sigma_state <dbl>, n_states <dbl>, n_subspecs <dbl>, n_extra_covars <dbl>,
-#> #   n_sim <dbl>
+#> #   n_sim <dbl>, n_failed <int>
 # }
 ```

@@ -453,7 +453,7 @@ mysterycall_random_effect_variance(wait_model$model)
 #> [1] 0
 #> 
 #> $residual_variance
-#> [1] 3.289868
+#> [1] 0.06522458
 #> 
 #> $random_effect_group
 #> [1] "npi"
@@ -505,6 +505,12 @@ mysterycall_poisson_power(irr = 1.40, lambda_ref = 14, power = 0.80,
 #> 
 #> $design_effect
 #> [1] 1
+#> 
+#> $theta
+#> [1] Inf
+#> 
+#> $design
+#> [1] "within"
 ```
 
 ## 13. Model diagnostics

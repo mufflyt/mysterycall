@@ -138,7 +138,8 @@ effective sample-size requirements relative to an independence assumption.</p>
 <span>  icc <span class="op">=</span> <span class="fl">0.05</span>,</span>
 <span>  m <span class="op">=</span> <span class="fl">4</span>,</span>
 <span>  alpha <span class="op">=</span> <span class="fl">0.05</span>,</span>
-<span>  power <span class="op">=</span> <span class="fl">0.8</span></span>
+<span>  power <span class="op">=</span> <span class="fl">0.8</span>,</span>
+<span>  design <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"between"</span>, <span class="st">"within"</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -160,8 +161,8 @@ non-<code>NULL</code>.</p></dd>
 
 
 <dt id="arg-n">n<a class="anchor" aria-label="anchor" href="#arg-n"></a></dt>
-<dd><p>Integer or <code>NULL</code>. Known simple (unclustered) sample size per
-group. If <code>NULL</code>, \(n\) is solved from <code>p1</code>, <code>p2</code>,
+<dd><p>Integer or <code>NULL</code>. Actual sample size per group (before the
+design effect); power is computed at <code>n / DE</code>. If <code>NULL</code>, \(n\) is solved from <code>p1</code>, <code>p2</code>,
 <code>alpha</code>, and <code>power</code>. Either <code>p2</code> or <code>n</code> must be
 non-<code>NULL</code>.</p></dd>
 
@@ -186,19 +187,28 @@ Default <code>0.05</code>.</p></dd>
 <code>n</code>. Must be in (0, 1). Default <code>0.80</code>. Ignored when <code>n</code>
 is supplied; achieved power is returned in that case.</p></dd>
 
+
+<dt id="arg-design">design<a class="anchor" aria-label="anchor" href="#arg-design"></a></dt>
+<dd><p><code>"between"</code> (default) or <code>"within"</code>; see Details.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>A named list with elements:</p><dl><dt><code>n_simple</code></dt>
 <dd><p>Unadjusted sample size per group from the
-two-proportion \(z\)-test (integer).</p></dd>
+two-proportion \(z\)-test, or <code>floor(n / DE)</code> when <code>n</code> is
+supplied (integer).</p></dd>
 
 <dt><code>n_adjusted</code></dt>
-<dd><p>Clustering-adjusted sample size per group,
-\(\lceil n_{\text{simple}} \times \text{VIF} \rceil\) (integer).</p></dd>
+<dd><p>Design-adjusted sample size per group,
+\(\lceil n_{\text{simple}} \times \text{DE} \rceil\), or <code>n</code>
+when supplied (integer).</p></dd>
 
 <dt><code>vif</code></dt>
-<dd><p>Variance inflation factor \(1 + (m - 1)\,\rho\).</p></dd>
+<dd><p>Design effect DE (see Details).</p></dd>
+
+<dt><code>design</code></dt>
+<dd><p>The design used.</p></dd>
 
 <dt><code>p1</code></dt>
 <dd><p>Input baseline acceptance probability.</p></dd>
@@ -210,10 +220,9 @@ two-proportion \(z\)-test (integer).</p></dd>
 <dd><p>Input significance level.</p></dd>
 
 <dt><code>power</code></dt>
-<dd><p>Achieved power at the returned <code>n_simple</code>. When
-solving for <code>n</code>, this reflects the power at the ceiling-rounded
-<code>n_simple</code> and will be \(\geq\) the requested power. When
-<code>n</code> is supplied directly, this is the back-calculated power.</p></dd>
+<dd><p>Achieved power. When solving for <code>n</code>, the power
+at the ceiling-rounded <code>n_simple</code> (\(\geq\) the requested
+power). When <code>n</code> is supplied, the power at <code>n / DE</code>.</p></dd>
 
 <dt><code>icc</code></dt>
 <dd><p>Input intraclass correlation.</p></dd>
@@ -233,14 +242,24 @@ section summarising the key design parameters and result.</p></dd>
 the standard unpooled two-proportion \(z\)-test:</p>
 <p>$$n_{\text{simple}} = \frac{(z_{\alpha/2} + z_{\beta})^2
   [p_1(1-p_1) + p_2(1-p_2)]}{(p_1 - p_2)^2}$$</p>
-<p>The clustering adjustment uses the variance inflation factor:</p>
-<p>$$\text{VIF} = 1 + (m - 1)\,\rho$$</p>
-<p>where \(m\) is the average cluster size (calls per physician) and
-\(\rho\) is the intraclass correlation (ICC). The adjusted sample size is:</p>
-<p>$$n_{\text{adjusted}} = \lceil n_{\text{simple}} \times \text{VIF} \rceil$$</p>
-<p>When <code>n</code> is supplied instead of leaving it <code>NULL</code>, the function
-back-calculates the achieved power at that <code>n</code> (treated as
-\(n_{\text{simple}}\), before clustering).</p>
+<p>The clustering adjustment is a design effect (DE) chosen by <code>design</code>:</p>
+<dl><dt><code>"between"</code></dt>
+<dd><p>Each physician is called under one insurance and
+receives \(m\) calls with intraclass correlation \(\rho\):
+\(\text{DE} = 1 + (m - 1)\,\rho\) (the cluster-randomised variance
+inflation factor, Donner &amp; Klar 2000).</p></dd>
+
+<dt><code>"within"</code></dt>
+<dd><p>Each physician is called under both insurances
+(paired). The paired contrast has variance
+\(\text{Var}(d) = 2\sigma^2(1 - \rho)\), so \(\text{DE} = 1 - \rho\):
+clustering reduces the required \(n\). <code>m</code> is ignored.</p></dd>
+
+
+</dl><p>The adjusted sample size is
+\(n_{\text{adjusted}} = \lceil n_{\text{simple}} \times \text{DE} \rceil\).</p>
+<p>When <code>n</code> is supplied, it is the actual sample size per group, and
+power is computed at the effective size \(n / \text{DE}\).</p>
     </div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
@@ -260,7 +279,7 @@ Randomization Trials in Health Research</em>. Arnold: London.</p>
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co"># Solve for n: Medicaid acceptance (p2 = 0.50) vs commercial (p1 = 0.70)</span></span></span>
 <span class="r-in"><span><span class="fu">mysterycall_power_calc</span><span class="op">(</span>p1 <span class="op">=</span> <span class="fl">0.70</span>, p2 <span class="op">=</span> <span class="fl">0.50</span><span class="op">)</span></span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> mysterycall_power_calc: n_simple=91, n_adjusted=105, VIF=1.150, power=80.3%</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> mysterycall_power_calc: n_simple=91, n_adjusted=105, DE=1.150, power=80.3%</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $n_simple</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 91</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
@@ -269,6 +288,9 @@ Randomization Trials in Health Research</em>. Arnold: London.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $vif</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 1.15</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $design</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "between"</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $p1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 0.7</span>
@@ -289,12 +311,12 @@ Randomization Trials in Health Research</em>. Arnold: London.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 4</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $message</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "Assuming an acceptance probability of 70% in the reference group and 50% in the comparison group, with an intraclass correlation of 0.050 and an average of 4.0 calls per physician (VIF = 1.150), 91 participants per group are required before clustering adjustment and 105 per group after adjustment, yielding 80.3% power at a two-sided alpha of 0.050 (Donner &amp; Klar 2000)."</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "Assuming an acceptance probability of 70% in the reference group and 50% in the comparison group, with an intraclass correlation of 0.050 and an average of 4.0 calls per physician (design effect = 1.150), 91 participants per group are required before clustering adjustment and 105 per group after adjustment, yielding 80.3% power at a two-sided alpha of 0.050 (Donner &amp; Klar 2000)."</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Larger ICC and more calls per physician inflate the adjusted n</span></span></span>
 <span class="r-in"><span><span class="fu">mysterycall_power_calc</span><span class="op">(</span>p1 <span class="op">=</span> <span class="fl">0.70</span>, p2 <span class="op">=</span> <span class="fl">0.50</span>, icc <span class="op">=</span> <span class="fl">0.15</span>, m <span class="op">=</span> <span class="fl">6</span><span class="op">)</span></span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> mysterycall_power_calc: n_simple=91, n_adjusted=160, VIF=1.750, power=80.3%</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> mysterycall_power_calc: n_simple=91, n_adjusted=160, DE=1.750, power=80.3%</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $n_simple</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 91</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
@@ -303,6 +325,9 @@ Randomization Trials in Health Research</em>. Arnold: London.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $vif</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 1.75</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $design</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "between"</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $p1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 0.7</span>
@@ -323,12 +348,12 @@ Randomization Trials in Health Research</em>. Arnold: London.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 6</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $message</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "Assuming an acceptance probability of 70% in the reference group and 50% in the comparison group, with an intraclass correlation of 0.150 and an average of 6.0 calls per physician (VIF = 1.750), 91 participants per group are required before clustering adjustment and 160 per group after adjustment, yielding 80.3% power at a two-sided alpha of 0.050 (Donner &amp; Klar 2000)."</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "Assuming an acceptance probability of 70% in the reference group and 50% in the comparison group, with an intraclass correlation of 0.150 and an average of 6.0 calls per physician (design effect = 1.750), 91 participants per group are required before clustering adjustment and 160 per group after adjustment, yielding 80.3% power at a two-sided alpha of 0.050 (Donner &amp; Klar 2000)."</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># 90% power and a smaller effect require a larger sample</span></span></span>
 <span class="r-in"><span><span class="fu">mysterycall_power_calc</span><span class="op">(</span>p1 <span class="op">=</span> <span class="fl">0.70</span>, p2 <span class="op">=</span> <span class="fl">0.55</span>, power <span class="op">=</span> <span class="fl">0.90</span><span class="op">)</span></span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> mysterycall_power_calc: n_simple=214, n_adjusted=247, VIF=1.150, power=90.0%</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> mysterycall_power_calc: n_simple=214, n_adjusted=247, DE=1.150, power=90.0%</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $n_simple</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 214</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
@@ -337,6 +362,9 @@ Randomization Trials in Health Research</em>. Arnold: London.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $vif</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 1.15</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $design</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "between"</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $p1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 0.7</span>
@@ -357,20 +385,23 @@ Randomization Trials in Health Research</em>. Arnold: London.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 4</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $message</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "Assuming an acceptance probability of 70% in the reference group and 55% in the comparison group, with an intraclass correlation of 0.050 and an average of 4.0 calls per physician (VIF = 1.150), 214 participants per group are required before clustering adjustment and 247 per group after adjustment, yielding 90.0% power at a two-sided alpha of 0.050 (Donner &amp; Klar 2000)."</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "Assuming an acceptance probability of 70% in the reference group and 55% in the comparison group, with an intraclass correlation of 0.050 and an average of 4.0 calls per physician (design effect = 1.150), 214 participants per group are required before clustering adjustment and 247 per group after adjustment, yielding 90.0% power at a two-sided alpha of 0.050 (Donner &amp; Klar 2000)."</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Back-calculate power for a fixed simple n of 100 per group</span></span></span>
 <span class="r-in"><span><span class="fu">mysterycall_power_calc</span><span class="op">(</span>p1 <span class="op">=</span> <span class="fl">0.70</span>, p2 <span class="op">=</span> <span class="fl">0.50</span>, n <span class="op">=</span> <span class="fl">100</span><span class="op">)</span></span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> mysterycall_power_calc: n_simple=100, n_adjusted=115, VIF=1.150, power=83.9%</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> mysterycall_power_calc: n_simple=86, n_adjusted=100, DE=1.150, power=78.5%</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $n_simple</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 100</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 86</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $n_adjusted</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 115</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 100</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $vif</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 1.15</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $design</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "between"</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $p1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 0.7</span>
@@ -382,7 +413,7 @@ Randomization Trials in Health Research</em>. Arnold: London.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 0.05</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $power</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 0.8386379</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 0.7851902</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $icc</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 0.05</span>
@@ -391,7 +422,7 @@ Randomization Trials in Health Research</em>. Arnold: London.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 4</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $message</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "Assuming an acceptance probability of 70% in the reference group and 50% in the comparison group, with an intraclass correlation of 0.050 and an average of 4.0 calls per physician (VIF = 1.150), 100 participants per group are required before clustering adjustment and 115 per group after adjustment, yielding 83.9% power at a two-sided alpha of 0.050 (Donner &amp; Klar 2000)."</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "Assuming an acceptance probability of 70% in the reference group and 50% in the comparison group, with an intraclass correlation of 0.050 and an average of 4.0 calls per physician (design effect = 1.150), 86 participants per group are required before clustering adjustment and 100 per group after adjustment, yielding 78.5% power at a two-sided alpha of 0.050 (Donner &amp; Klar 2000)."</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 </code></pre></div>
     </div>

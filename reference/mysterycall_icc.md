@@ -1,10 +1,10 @@
 # Extract the intraclass correlation coefficient from a fitted model
 
-Computes the ICC for the physician random intercept using the
-latent-variable method (Nakagawa & Schielzeth 2010). The ICC quantifies
-what proportion of the total outcome variance is attributable to
-between-physician clustering, which justifies the use of a GLMM over a
-simple GLM.
+Computes the ICC for the physician random intercept on the log-link
+latent scale using the observation-level variances of Nakagawa, Johnson
+& Schielzeth (2017). The ICC quantifies what proportion of the total
+outcome variance is attributable to between-physician clustering, which
+justifies the use of a GLMM over a simple GLM.
 
 ## Usage
 
@@ -74,21 +74,25 @@ A list of class `mysterycall_icc` with elements:
 ## Details
 
 For **Poisson** models: \$\$\text{ICC} = \frac{\sigma^2_u}{\sigma^2_u +
-\pi^2/3}\$\$
+\log(1 + 1/\lambda)}\$\$
 
 For **negative binomial** models: \$\$\text{ICC} =
-\frac{\sigma^2_u}{\sigma^2_u + \psi_1(1/\theta) + \pi^2/3}\$\$
+\frac{\sigma^2_u}{\sigma^2_u + \log(1 + 1/\lambda + 1/\theta)}\$\$
 
 where \\\sigma^2_u\\ is the physician random-intercept variance,
-\\\pi^2/3\\ is the logistic-distribution variance (latent-variable
-approximation), and \\\psi_1\\ is the trigamma function.
+\\\lambda\\ is the mean count (the mean of the model's fitted values on
+the response scale) and \\\theta\\ is the NB dispersion. These are the
+lognormal approximations of the log-link observation-level variance; the
+trigamma forms in Nakagawa et al. (2017) give similar values. As
+\\\theta \to \infty\\ the NB ICC tends to the Poisson ICC.
 
 ## References
 
-Nakagawa S, Schielzeth H (2010). A general and simple method for
-obtaining R^2 from generalized linear mixed-effects models. *Methods in
-Ecology and Evolution* 4(2):133-142.
-[doi:10.1111/j.2041-210x.2012.00261.x](https://doi.org/10.1111/j.2041-210x.2012.00261.x)
+Nakagawa S, Johnson PCD, Schielzeth H (2017). The coefficient of
+determination R2 and intra-class correlation coefficient from
+generalized linear mixed-effects models revisited and expanded. *Journal
+of the Royal Society Interface* 14(134):20170213.
+[doi:10.1098/rsif.2017.0213](https://doi.org/10.1098/rsif.2017.0213)
 
 ## See also
 

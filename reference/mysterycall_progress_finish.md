@@ -70,9 +70,9 @@ Other logging:
 ``` r
 tr <- mysterycall:::mysterycall_progress_tracker(c("Geocode"), update_every = 1e9)
 mysterycall:::mysterycall_progress_start(tr, "Geocode")
-#> [04:56:54] Started Geocode
-#> [04:56:54] Progress: 0/1 steps complete (0.0%)
+#> [05:31:55] Started Geocode
+#> [05:31:55] Progress: 0/1 steps complete (0.0%)
 mysterycall:::mysterycall_progress_finish(tr, "Geocode", score = 0.92)
-#> [04:56:54] Completed Geocode (high)
-#> [04:56:54] Progress: 1/1 steps complete (100.0%)
+#> [05:31:55] Completed Geocode (high)
+#> [05:31:55] Progress: 1/1 steps complete (100.0%)
 ```

@@ -14,7 +14,8 @@ mysterycall_equation_figure(
   irr_seq = seq(1.1, 2, by = 0.05),
   alpha = 0.05,
   power = 0.8,
-  both_arms = TRUE
+  both_arms = TRUE,
+  theta = Inf
 )
 ```
 
@@ -43,6 +44,12 @@ mysterycall_equation_figure(
   Logical. If `TRUE` (default), each arm receives `n` patients; the
   total study size is `2n`.
 
+- theta:
+
+  Numeric. Negative binomial dispersion passed to
+  [`mysterycall_poisson_power()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_poisson_power.md).
+  Default `Inf` (Poisson, with a warning).
+
 ## Value
 
 A `ggplot` object. The x-axis is IRR, the y-axis is required sample size
@@ -59,6 +66,7 @@ Other power analysis:
 
 ``` r
 mysterycall_equation_figure(lambda0 = 14, irr_seq = seq(1.1, 1.8, 0.1))
+#> Warning: theta = Inf assumes Poisson variance; wait times are usually overdispersed, so supply a negative binomial theta.
 #> Poisson power: IRR=1.10, lambda_ref=14.0, lambda_trt=15.4 | n_per_arm=118, n_total=118, calls=236
 #> Poisson power: IRR=1.20, lambda_ref=14.0, lambda_trt=16.8 | n_per_arm=31, n_total=31, calls=62
 #> Poisson power: IRR=1.30, lambda_ref=14.0, lambda_trt=18.2 | n_per_arm=15, n_total=15, calls=30

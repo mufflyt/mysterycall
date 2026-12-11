@@ -246,13 +246,13 @@ mysterycall_adjusted_power(
   wait_urban = 20, wait_rural = 28, phi = 1.7,
   state_icc = 0.05, n_sim = 20, seed = 1
 )
-#> # A tibble: 1 × 14
+#> # A tibble: 1 × 15
 #>   n_total n_rural n_urban power mean_log_effect mean_se median_se
 #>     <dbl>   <dbl>   <dbl> <dbl>           <dbl>   <dbl>     <dbl>
-#> 1     400      60     340   0.8           0.343   0.122     0.123
-#> # ℹ 7 more variables: convergence_rate <dbl>, state_icc <dbl>,
+#> 1     400      60     340  0.95           0.330   0.115     0.116
+#> # ℹ 8 more variables: convergence_rate <dbl>, state_icc <dbl>,
 #> #   sigma_state <dbl>, n_states <dbl>, n_subspecs <dbl>, n_extra_covars <dbl>,
-#> #   n_sim <dbl>
+#> #   n_sim <dbl>, n_failed <int>
 ```
 
 ## 5. Cleaning raw call-log fields

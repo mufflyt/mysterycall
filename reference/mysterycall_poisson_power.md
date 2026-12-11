@@ -2,8 +2,7 @@
 
 Computes the number of providers per insurance arm needed to detect a
 specified Incidence Rate Ratio (IRR) in a mystery caller study with a
-Poisson count outcome (e.g. business days until appointment). Each
-provider is called once per insurance arm.
+count outcome (e.g. business days until appointment).
 
 ## Usage
 
@@ -15,7 +14,9 @@ mysterycall_poisson_power(
   power = 0.8,
   both_arms = TRUE,
   icc = 0,
-  calls_per_cluster = 2L
+  calls_per_cluster = 2L,
+  theta = Inf,
+  design = NULL
 )
 ```
 
@@ -42,20 +43,30 @@ mysterycall_poisson_power(
 - both_arms:
 
   Logical. When `TRUE`, each provider is called with **both** insurance
-  types (paired design), halving the total providers needed. Default
-  `TRUE`.
+  types (paired design, `design = "within"`). Default `TRUE`.
 
 - icc:
 
-  Numeric in \[0, 1). Intra-cluster correlation if providers are
-  clustered (e.g. same practice). Applied as a design-effect inflation:
-  `n * (1 + (m - 1) * icc)` where `m` is `calls_per_cluster`. Default
-  `0` (no clustering adjustment).
+  Numeric in \[0, 1). For `design = "between"`, the intraclass
+  correlation of providers within a cluster (e.g. same practice). For
+  `design = "within"`, the within-physician correlation between the two
+  insurance arms. Default `0`.
 
 - calls_per_cluster:
 
-  Integer. Average calls per cluster, used only when `icc > 0`. Default
-  `2L`.
+  Integer. Average calls per cluster, used only when
+  `design = "between"` and `icc > 0`. Default `2L`.
+
+- theta:
+
+  Numeric. Negative binomial dispersion (`size`). Default `Inf`
+  (Poisson), which warns because wait times are usually overdispersed.
+
+- design:
+
+  `"between"` or `"within"`. Default `NULL` takes `"within"` when
+  `both_arms = TRUE` and `"between"` otherwise; a value that contradicts
+  `both_arms` is an error.
 
 ## Value
 
@@ -84,21 +95,41 @@ A named list with elements:
 
 - `design_effect`:
 
-  Inflation factor when `icc > 0`.
+  Design effect applied (see Details).
+
+- `theta`, `design`:
+
+  Input dispersion and resolved design.
 
 ## Details
 
-The sample-size formula is derived from the score test for comparing two
-independent Poisson rates \\\lambda_0\\ (reference arm, e.g. BCBS) and
-\\\lambda_1 = \text{IRR} \times \lambda_0\\ (treatment arm, e.g.
-Medicaid):
+The per-arm variance of a log mean count is \\v_j = 1/\lambda_j +
+1/\theta\\ for a negative binomial outcome with dispersion \\\theta\\
+(Poisson when \\\theta = \infty\\). With \\\lambda_0\\ the reference arm
+(e.g. BCBS) and \\\lambda_1 = \text{IRR} \times \lambda_0\\:
 
-\$\$n = \frac{(z\_{\alpha/2} + z\_\beta)^2 \left(\frac{1}{\lambda_0} +
-\frac{1}{\lambda_1}\right)}{(\log \text{IRR})^2}\$\$
+\$\$n = \frac{(z\_{\alpha/2} + z\_\beta)^2 (v_0 + v_1)\\\text{DE}}{(\log
+\text{IRR})^2}\$\$
 
-This gives providers per arm. Total providers = `n * 2`. When each
-provider is called with both insurance types (`both_arms = TRUE`), only
-`n` providers are needed in total.
+The design effect DE depends on `design`:
+
+- `"between"`:
+
+  Each provider is called under one insurance (unpaired) and providers
+  cluster in groups of `calls_per_cluster` with intraclass correlation
+  `icc`: \\\text{DE} = 1 + (m - 1)\\\rho\\, the cluster-randomised
+  inflation.
+
+- `"within"`:
+
+  Each provider is called under both insurances (paired). `icc` is then
+  the within-physician correlation \\\rho\\ between a provider's two log
+  outcomes, and the paired contrast has variance \\v_0 + v_1 -
+  2\rho\sqrt{v_0 v_1}\\ (for equal variances \\2\sigma^2(1 - \rho)\\),
+  so \\\text{DE} = (v_0 + v_1 - 2\rho\sqrt{v_0 v_1}) / (v_0 + v_1) \le
+  1\\: clustering reduces the variance of the contrast.
+
+In the paired design `n_per_arm` is also the number of providers.
 
 ## See also
 
@@ -115,6 +146,7 @@ Other power analysis:
 ``` r
 # Detect IRR = 1.40 (Medicaid 40% longer waits) vs BCBS mean of 14 days
 mysterycall_poisson_power(irr = 1.40, lambda_ref = 14)
+#> Warning: theta = Inf assumes Poisson variance; wait times are usually overdispersed, so supply a negative binomial theta.
 #> Poisson power: IRR=1.40, lambda_ref=14.0, lambda_trt=19.6 | n_per_arm=9, n_total=9, calls=18
 #> $n_per_arm
 #> [1] 9
@@ -143,9 +175,16 @@ mysterycall_poisson_power(irr = 1.40, lambda_ref = 14)
 #> $design_effect
 #> [1] 1
 #> 
+#> $theta
+#> [1] Inf
+#> 
+#> $design
+#> [1] "within"
+#> 
 
 # Higher power
 mysterycall_poisson_power(irr = 1.40, lambda_ref = 14, power = 0.90)
+#> Warning: theta = Inf assumes Poisson variance; wait times are usually overdispersed, so supply a negative binomial theta.
 #> Poisson power: IRR=1.40, lambda_ref=14.0, lambda_trt=19.6 | n_per_arm=12, n_total=12, calls=24
 #> $n_per_arm
 #> [1] 12
@@ -174,9 +213,16 @@ mysterycall_poisson_power(irr = 1.40, lambda_ref = 14, power = 0.90)
 #> $design_effect
 #> [1] 1
 #> 
+#> $theta
+#> [1] Inf
+#> 
+#> $design
+#> [1] "within"
+#> 
 
 # Smaller effect (IRR = 1.20)
 mysterycall_poisson_power(irr = 1.20, lambda_ref = 14)
+#> Warning: theta = Inf assumes Poisson variance; wait times are usually overdispersed, so supply a negative binomial theta.
 #> Poisson power: IRR=1.20, lambda_ref=14.0, lambda_trt=16.8 | n_per_arm=31, n_total=31, calls=62
 #> $n_per_arm
 #> [1] 31
@@ -204,5 +250,11 @@ mysterycall_poisson_power(irr = 1.20, lambda_ref = 14)
 #> 
 #> $design_effect
 #> [1] 1
+#> 
+#> $theta
+#> [1] Inf
+#> 
+#> $design
+#> [1] "within"
 #> 
 ```

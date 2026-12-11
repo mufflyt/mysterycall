@@ -2023,12 +2023,18 @@ twice (paired with both insurance types):</p>
 <code class="sourceCode R"><span><span class="co"># Detect IRR = 1.40 (Medicaid 40% longer waits) with reference mean 14 days</span></span>
 <span><span class="va">pw_40</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/mysterycall_poisson_power.html">mysterycall_poisson_power</a></span><span class="op">(</span>irr <span class="op">=</span> <span class="fl">1.40</span>, lambda_ref <span class="op">=</span> <span class="fl">14</span>,</span>
 <span>                                    power <span class="op">=</span> <span class="fl">0.80</span>, both_arms <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span><span class="co">#&gt; Warning: theta = Inf assumes Poisson variance; wait times are usually</span></span>
+<span><span class="co">#&gt; overdispersed, so supply a negative binomial theta.</span></span>
 <span><span class="co">#&gt; Poisson power: IRR=1.40, lambda_ref=14.0, lambda_trt=19.6 | n_per_arm=9, n_total=9, calls=18</span></span>
 <span><span class="va">pw_90</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/mysterycall_poisson_power.html">mysterycall_poisson_power</a></span><span class="op">(</span>irr <span class="op">=</span> <span class="fl">1.40</span>, lambda_ref <span class="op">=</span> <span class="fl">14</span>,</span>
 <span>                                    power <span class="op">=</span> <span class="fl">0.90</span>, both_arms <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span><span class="co">#&gt; Warning: theta = Inf assumes Poisson variance; wait times are usually</span></span>
+<span><span class="co">#&gt; overdispersed, so supply a negative binomial theta.</span></span>
 <span><span class="co">#&gt; Poisson power: IRR=1.40, lambda_ref=14.0, lambda_trt=19.6 | n_per_arm=12, n_total=12, calls=24</span></span>
 <span><span class="va">pw_20</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/mysterycall_poisson_power.html">mysterycall_poisson_power</a></span><span class="op">(</span>irr <span class="op">=</span> <span class="fl">1.20</span>, lambda_ref <span class="op">=</span> <span class="fl">14</span>,</span>
 <span>                                    power <span class="op">=</span> <span class="fl">0.80</span>, both_arms <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span><span class="co">#&gt; Warning: theta = Inf assumes Poisson variance; wait times are usually</span></span>
+<span><span class="co">#&gt; overdispersed, so supply a negative binomial theta.</span></span>
 <span><span class="co">#&gt; Poisson power: IRR=1.20, lambda_ref=14.0, lambda_trt=16.8 | n_per_arm=31, n_total=31, calls=62</span></span>
 <span></span>
 <span><span class="va">power_tbl</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
@@ -2098,24 +2104,62 @@ lambda_ref = 14 days.</caption>
 <span>    error <span class="op">=</span> <span class="kw">function</span><span class="op">(</span><span class="va">e</span><span class="op">)</span> <span class="cn">NA_real_</span></span>
 <span>  <span class="op">)</span></span>
 <span><span class="op">}</span>, <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">numeric</a></span><span class="op">(</span><span class="fl">1L</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt; Warning: theta = Inf assumes Poisson variance; wait times are usually</span></span>
+<span><span class="co">#&gt; overdispersed, so supply a negative binomial theta.</span></span>
 <span><span class="co">#&gt; Poisson power: IRR=1.10, lambda_ref=14.0, lambda_trt=15.4 | n_per_arm=118, n_total=118, calls=236</span></span>
+<span><span class="co">#&gt; Warning: theta = Inf assumes Poisson variance; wait times are usually</span></span>
+<span><span class="co">#&gt; overdispersed, so supply a negative binomial theta.</span></span>
 <span><span class="co">#&gt; Poisson power: IRR=1.15, lambda_ref=14.0, lambda_trt=16.1 | n_per_arm=54, n_total=54, calls=108</span></span>
+<span><span class="co">#&gt; Warning: theta = Inf assumes Poisson variance; wait times are usually</span></span>
+<span><span class="co">#&gt; overdispersed, so supply a negative binomial theta.</span></span>
 <span><span class="co">#&gt; Poisson power: IRR=1.20, lambda_ref=14.0, lambda_trt=16.8 | n_per_arm=31, n_total=31, calls=62</span></span>
+<span><span class="co">#&gt; Warning: theta = Inf assumes Poisson variance; wait times are usually</span></span>
+<span><span class="co">#&gt; overdispersed, so supply a negative binomial theta.</span></span>
 <span><span class="co">#&gt; Poisson power: IRR=1.25, lambda_ref=14.0, lambda_trt=17.5 | n_per_arm=21, n_total=21, calls=42</span></span>
+<span><span class="co">#&gt; Warning: theta = Inf assumes Poisson variance; wait times are usually</span></span>
+<span><span class="co">#&gt; overdispersed, so supply a negative binomial theta.</span></span>
 <span><span class="co">#&gt; Poisson power: IRR=1.30, lambda_ref=14.0, lambda_trt=18.2 | n_per_arm=15, n_total=15, calls=30</span></span>
+<span><span class="co">#&gt; Warning: theta = Inf assumes Poisson variance; wait times are usually</span></span>
+<span><span class="co">#&gt; overdispersed, so supply a negative binomial theta.</span></span>
 <span><span class="co">#&gt; Poisson power: IRR=1.35, lambda_ref=14.0, lambda_trt=18.9 | n_per_arm=11, n_total=11, calls=22</span></span>
+<span><span class="co">#&gt; Warning: theta = Inf assumes Poisson variance; wait times are usually</span></span>
+<span><span class="co">#&gt; overdispersed, so supply a negative binomial theta.</span></span>
 <span><span class="co">#&gt; Poisson power: IRR=1.40, lambda_ref=14.0, lambda_trt=19.6 | n_per_arm=9, n_total=9, calls=18</span></span>
+<span><span class="co">#&gt; Warning: theta = Inf assumes Poisson variance; wait times are usually</span></span>
+<span><span class="co">#&gt; overdispersed, so supply a negative binomial theta.</span></span>
 <span><span class="co">#&gt; Poisson power: IRR=1.45, lambda_ref=14.0, lambda_trt=20.3 | n_per_arm=7, n_total=7, calls=14</span></span>
+<span><span class="co">#&gt; Warning: theta = Inf assumes Poisson variance; wait times are usually</span></span>
+<span><span class="co">#&gt; overdispersed, so supply a negative binomial theta.</span></span>
 <span><span class="co">#&gt; Poisson power: IRR=1.50, lambda_ref=14.0, lambda_trt=21.0 | n_per_arm=6, n_total=6, calls=12</span></span>
+<span><span class="co">#&gt; Warning: theta = Inf assumes Poisson variance; wait times are usually</span></span>
+<span><span class="co">#&gt; overdispersed, so supply a negative binomial theta.</span></span>
 <span><span class="co">#&gt; Poisson power: IRR=1.55, lambda_ref=14.0, lambda_trt=21.7 | n_per_arm=5, n_total=5, calls=10</span></span>
+<span><span class="co">#&gt; Warning: theta = Inf assumes Poisson variance; wait times are usually</span></span>
+<span><span class="co">#&gt; overdispersed, so supply a negative binomial theta.</span></span>
 <span><span class="co">#&gt; Poisson power: IRR=1.60, lambda_ref=14.0, lambda_trt=22.4 | n_per_arm=5, n_total=5, calls=10</span></span>
+<span><span class="co">#&gt; Warning: theta = Inf assumes Poisson variance; wait times are usually</span></span>
+<span><span class="co">#&gt; overdispersed, so supply a negative binomial theta.</span></span>
 <span><span class="co">#&gt; Poisson power: IRR=1.65, lambda_ref=14.0, lambda_trt=23.1 | n_per_arm=4, n_total=4, calls=8</span></span>
+<span><span class="co">#&gt; Warning: theta = Inf assumes Poisson variance; wait times are usually</span></span>
+<span><span class="co">#&gt; overdispersed, so supply a negative binomial theta.</span></span>
 <span><span class="co">#&gt; Poisson power: IRR=1.70, lambda_ref=14.0, lambda_trt=23.8 | n_per_arm=4, n_total=4, calls=8</span></span>
+<span><span class="co">#&gt; Warning: theta = Inf assumes Poisson variance; wait times are usually</span></span>
+<span><span class="co">#&gt; overdispersed, so supply a negative binomial theta.</span></span>
 <span><span class="co">#&gt; Poisson power: IRR=1.75, lambda_ref=14.0, lambda_trt=24.5 | n_per_arm=3, n_total=3, calls=6</span></span>
+<span><span class="co">#&gt; Warning: theta = Inf assumes Poisson variance; wait times are usually</span></span>
+<span><span class="co">#&gt; overdispersed, so supply a negative binomial theta.</span></span>
 <span><span class="co">#&gt; Poisson power: IRR=1.80, lambda_ref=14.0, lambda_trt=25.2 | n_per_arm=3, n_total=3, calls=6</span></span>
+<span><span class="co">#&gt; Warning: theta = Inf assumes Poisson variance; wait times are usually</span></span>
+<span><span class="co">#&gt; overdispersed, so supply a negative binomial theta.</span></span>
 <span><span class="co">#&gt; Poisson power: IRR=1.85, lambda_ref=14.0, lambda_trt=25.9 | n_per_arm=3, n_total=3, calls=6</span></span>
+<span><span class="co">#&gt; Warning: theta = Inf assumes Poisson variance; wait times are usually</span></span>
+<span><span class="co">#&gt; overdispersed, so supply a negative binomial theta.</span></span>
 <span><span class="co">#&gt; Poisson power: IRR=1.90, lambda_ref=14.0, lambda_trt=26.6 | n_per_arm=3, n_total=3, calls=6</span></span>
+<span><span class="co">#&gt; Warning: theta = Inf assumes Poisson variance; wait times are usually</span></span>
+<span><span class="co">#&gt; overdispersed, so supply a negative binomial theta.</span></span>
 <span><span class="co">#&gt; Poisson power: IRR=1.95, lambda_ref=14.0, lambda_trt=27.3 | n_per_arm=2, n_total=2, calls=4</span></span>
+<span><span class="co">#&gt; Warning: theta = Inf assumes Poisson variance; wait times are usually</span></span>
+<span><span class="co">#&gt; overdispersed, so supply a negative binomial theta.</span></span>
 <span><span class="co">#&gt; Poisson power: IRR=2.00, lambda_ref=14.0, lambda_trt=28.0 | n_per_arm=2, n_total=2, calls=4</span></span>
 <span></span>
 <span><span class="va">curve_df</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>irr <span class="op">=</span> <span class="va">irr_seq</span>, n_per_arm <span class="op">=</span> <span class="va">n_seq</span><span class="op">)</span></span>

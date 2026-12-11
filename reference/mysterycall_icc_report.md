@@ -1,9 +1,12 @@
-# Inter-caller reliability report for STROBE item 22
+# Caller-effect ICC report
 
-Computes a comprehensive inter-rater reliability report focused on the
-**callers** in a mystery-caller study (not model random effects).
-Satisfies STROBE reporting item 22 by providing ICC, Cohen's kappa,
-confidence intervals, and a manuscript-ready sentence.
+Measures how much of the variation in a binary call outcome is
+attributable to **which caller** placed the call (a caller effect, or
+caller bias). This is not inter-rater reliability: the callers do not
+rate the same calls, so the ICC is not an agreement statistic. A
+**higher** value means **more** of the outcome variance is explained by
+callers, which is undesirable in a mystery-caller study; a value near 0
+means callers obtained similar results.
 
 ## Usage
 
@@ -50,14 +53,9 @@ A list of class `mysterycall_icc_report` containing:
 
 - `icc`:
 
-  Numeric. ICC point estimate (one-way random effects, single measures),
-  clamped to \\\[0, 1\]\\.
-
-- `kappa`:
-
-  Numeric. Cohen's kappa (numerically equal to ICC for binary outcomes
-  in the one-way random-effects model; Fleiss 1971). Landis &
-  Koch (1977) thresholds are used for the interpretation label.
+  Numeric. Caller-effect ICC point estimate (one-way random effects,
+  single measures), clamped to \\\[0, 1\]\\. Higher values mean more
+  outcome variation attributable to callers.
 
 - `ci`:
 
@@ -79,7 +77,7 @@ A list of class `mysterycall_icc_report` containing:
 - `sentence`:
 
   Character. Manuscript-ready one-sentence summary, e.g.
-  `"Inter-caller reliability was ICC=0.82 (95% CI: 0.71 to 0.91), indicating excellent agreement (kappa=0.82)."`
+  `"The caller-effect ICC was 0.04 (95% CI: 0.00 to 0.21): 4.0% of the variation in the outcome was attributable to which caller placed the call."`
 
 - `table`:
 
@@ -108,23 +106,10 @@ which simplifies to
 \$\$\text{ICC} = \frac{MS_B - MS_W}{MS_B + (n_0 - 1)\\MS_W}\$\$
 
 where \\n_0 = (N - \sum n_i^2 / N) / (k - 1)\\ is the effective group
-size for unbalanced designs (Shrout & Fleiss, 1979).
-
-For a binary outcome, the intraclass kappa equals the ICC in the one-way
-random-effects model (Fleiss, 1971), so both statistics are reported
-from the same ANOVA decomposition. Confidence intervals use the exact
-F-distribution method (Shrout & Fleiss, 1979). Kappa is interpreted
-using Landis & Koch (1977) thresholds.
+size for unbalanced designs (Shrout & Fleiss, 1979). Confidence
+intervals use the exact F-distribution method (Shrout & Fleiss, 1979).
 
 ## References
-
-Fleiss JL (1971). Measuring nominal scale agreement among many raters.
-*Psychological Bulletin* 76(5):378-382.
-[doi:10.1037/h0031619](https://doi.org/10.1037/h0031619)
-
-Landis JR, Koch GG (1977). The measurement of observer agreement for
-categorical data. *Biometrics* 33(1):159-174.
-[doi:10.2307/2529310](https://doi.org/10.2307/2529310)
 
 Shrout PE, Fleiss JL (1979). Intraclass correlations: uses in assessing
 rater reliability. *Psychological Bulletin* 86(2):420-428.
@@ -236,9 +221,9 @@ df <- data.frame(
 ## Basic report
 rpt <- mysterycall_icc_report(df)
 print(rpt)
-#> Inter-Rater Reliability Report (STROBE Item 22)
-#> ================================================
-#> Inter-caller reliability was ICC=0.00 (95% CI: 0.00 to 0.63), indicating poor agreement (kappa=0.00). 
+#> Caller-Effect ICC Report
+#> ========================
+#> The caller-effect ICC was 0.00 (95% CI: 0.00 to 0.63): 0.0% of the variation in the outcome was attributable to which caller placed the call. 
 #> 
 #>   Callers : 3
 #>   Calls   : 60
@@ -249,17 +234,17 @@ print(rpt)
 #>     Bob      20        10        0.50
 #>   Carol      20        14        0.70
 cat(rpt$sentence, "\n")
-#> Inter-caller reliability was ICC=0.00 (95% CI: 0.00 to 0.63), indicating poor agreement (kappa=0.00). 
+#> The caller-effect ICC was 0.00 (95% CI: 0.00 to 0.63): 0.0% of the variation in the outcome was attributable to which caller placed the call. 
 
 ## Stratified by insurance type
 rpt2 <- mysterycall_icc_report(df, group_col = "insurance")
 cat(rpt2$sentence, "\n")
-#> Inter-caller reliability was ICC=0.00 (95% CI: 0.00 to 0.63), indicating poor agreement (kappa=0.00). 
+#> The caller-effect ICC was 0.00 (95% CI: 0.00 to 0.63): 0.0% of the variation in the outcome was attributable to which caller placed the call. 
 lapply(rpt2$group_results, function(x) x$sentence)
 #> $BCBS
-#> [1] "Inter-caller reliability was ICC=0.00 (95% CI: 0.00 to 0.58), indicating poor agreement (kappa=0.00)."
+#> [1] "The caller-effect ICC was 0.00 (95% CI: 0.00 to 0.58): 0.0% of the variation in the outcome was attributable to which caller placed the call."
 #> 
 #> $Medicaid
-#> [1] "Inter-caller reliability was ICC=0.00 (95% CI: 0.00 to 0.68), indicating poor agreement (kappa=0.00)."
+#> [1] "The caller-effect ICC was 0.00 (95% CI: 0.00 to 0.68): 0.0% of the variation in the outcome was attributable to which caller placed the call."
 #> 
 ```
