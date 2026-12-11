@@ -13,7 +13,8 @@ mysterycall_format_pct(x, digits = 1, n = NULL, d = NULL)
 
 \item{n, d}{Optional integer numerator and denominator vectors. When given,
 \code{x} is ignored and the result reads \code{"59/324 (18\%)"}, so the counts and
-the percentage cannot drift apart. Default \code{NULL} keeps the old output.}
+the percentage cannot drift apart. Default \code{NULL} keeps the old output.
+\code{n} greater than \code{d} is an error.}
 }
 \value{
 A character vector representing the formatted percentage(s) with the specified number of decimal places.

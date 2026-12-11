@@ -23,6 +23,9 @@ NULL
 #'   specialty (default `"specialty_primary"`).
 #' @param generalist_level Character scalar. The value in `specialty_col` that
 #'   identifies generalist providers who will receive scenario assignments.
+#'   It must match at least one row exactly (an error suggests the nearest
+#'   value otherwise); a `scenario_map` name that matches no row is warned
+#'   about.
 #' @param scenario_map Named character vector mapping subspecialty values in
 #'   `specialty_col` to scenario labels. Example:
 #'   `c("Neurotology" = "Neurotology", "Pediatric Otolaryngology" = "Pediatric Otolaryngology")`.
@@ -90,6 +93,12 @@ mysterycall_assign_scenarios <- function(data,
   }
 
   subspecialty_values <- names(scenario_map)
+  # A label that matches no row would silently assign nothing.
+  .mc_assert_values_present(data[[specialty_col]], generalist_level, specialty_col)
+  unseen <- setdiff(subspecialty_values, as.character(data[[specialty_col]]))
+  if (length(unseen))
+    warning(sprintf("scenario_map name(s) match no row in '%s' and will never be assigned: %s.",
+                    specialty_col, paste(unseen, collapse = ", ")), call. = FALSE)
 
   # -- Process each location group ---------------------------------------------
   data[[scenario_col]] <- NA_character_
@@ -133,6 +142,10 @@ mysterycall_assign_scenarios <- function(data,
     for (rank_i in seq_along(gen_mask)) {
       data[[scenario_col]][gen_mask[[rank_i]]] <- scenario_labels[[(rank_i - 1L) %% n_scenarios + 1L]]
     }
+    # Balance is within this location group, across its available scenarios.
+    got <- table(factor(data[[scenario_col]][gen_mask], levels = scenario_labels))
+    if (max(got) - min(got) > 1L)
+      stop("Scenario assignment is imbalanced within a location group.", call. = FALSE)
   }
 
   n_assigned <- sum(!is.na(data[[scenario_col]][data[[specialty_col]] == generalist_level]))

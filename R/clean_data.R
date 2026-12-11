@@ -21,6 +21,9 @@ NULL
 #' @keywords   internal
 .mc_apply_recode <- function(x, map) {
   if (!length(map)) return(x)
+  if (anyNA(names(map)) || any(names(map) %in% c("", "NA")))
+    stop("A recode map cannot map a missing value (NA, \"NA\" or \"\") to a category; ",
+         "missing stays missing.", call. = FALSE)
   x_chr <- as.character(x)
   idx   <- match(x_chr, names(map))
   hit   <- !is.na(idx)
@@ -40,37 +43,6 @@ NULL
   if (is.null(old) || is.na(old) || !nzchar(old)) return(data)
   pos <- match(old, names(data))
   if (!is.na(pos)) names(data)[pos] <- new
-  data
-}
-
-#' Fill a column downward with the last non-NA value
-#'
-#' Uses `tidyr::fill()` when available, falls back to `zoo::na.locf()`, then
-#' a pure-base-R forward-fill loop.
-#'
-#' @param data  A data frame.
-#' @param col   Column name to fill.
-#' @return      `data` with `col` forward-filled.
-#' @keywords    internal
-.mc_fill_col <- function(data, col) {
-  if (!col %in% names(data)) return(data)
-
-  if (requireNamespace("tidyr", quietly = TRUE)) {
-    data <- tidyr::fill(data, dplyr::all_of(col), .direction = "down")
-    return(data)
-  }
-
-  if (requireNamespace("zoo", quietly = TRUE)) {
-    data[[col]] <- zoo::na.locf(data[[col]], na.rm = FALSE)
-    return(data)
-  }
-
-  # Pure base R forward fill
-  v <- data[[col]]
-  for (i in seq_along(v)) {
-    if (is.na(v[i]) && i > 1L) v[i] <- v[i - 1L]
-  }
-  data[[col]] <- v
   data
 }
 
@@ -127,7 +99,10 @@ NULL
     recode_central,
     drop_pii,
     fill_cols,
-    keep_all) {
+    keep_all,
+    exclusion_col = NULL,
+    contact_value = "Able to contact",
+    on_contradiction = "error") {
 
   # ------------------------------------------------------------------
   # 1. Validate input
@@ -136,6 +111,40 @@ NULL
   n_in <- nrow(data)
   message(sprintf("mysterycall_clean_data: %d row(s), %d column(s) received.",
                   n_in, ncol(data)))
+
+  # ------------------------------------------------------------------
+  # 1b. Exclusion labels must agree with the outcome
+  # ------------------------------------------------------------------
+  if (!is.null(exclusion_col) && !is.null(wait_col) &&
+      all(c(exclusion_col, wait_col) %in% names(data))) {
+    found <- .mc_exclusion_contradictions(data, wait_col, exclusion_col, contact_value,
+                                          arm_col = insurance_col)
+    if (nrow(found)) {
+      msg <- sprintf("%d exclusion label(s) contradict the outcome (%s). See mysterycall_flag_exclusion_discrepancy().",
+                     nrow(found), .mc_contradiction_summary(found))
+      if (identical(on_contradiction, "error")) stop(msg, call. = FALSE)
+      flag <- rep(NA_character_, nrow(data))
+      for (i in seq_len(nrow(found))) flag[found$row[i]] <- paste(stats::na.omit(c(flag[found$row[i]], found$rule[i])), collapse = "; ")
+      data[[".exclusion_contradiction"]] <- flag
+      warning(msg, call. = FALSE)
+    }
+  }
+
+  # ------------------------------------------------------------------
+  # 1c. Fill within each physician (id_col) only, before deduplication
+  # ------------------------------------------------------------------
+  fill_present <- intersect(fill_cols, names(data))
+  if (length(fill_present)) {
+    if (is.null(id_col) || !id_col %in% names(data)) {
+      warning("No id_col to fill within; fill_cols left as-is rather than copied across physicians.",
+              call. = FALSE)
+    } else {
+      data <- mysterycall_fill_within(data, fill_present, by = id_col, arm_col = insurance_col,
+                                     direction = "downup")
+      message(sprintf("  Filled column(s) within '%s': %s.", id_col,
+                      paste(fill_present, collapse = ", ")))
+    }
+  }
 
   # ------------------------------------------------------------------
   # 2. Deduplicate by id_col (keep first occurrence)
@@ -153,17 +162,6 @@ NULL
         "id_col '%s' not found in data; skipping deduplication.", id_col),
         call. = FALSE)
     }
-  }
-
-  # ------------------------------------------------------------------
-  # 3. Fill specified columns downward (while still using original names)
-  # ------------------------------------------------------------------
-  fill_present <- intersect(fill_cols, names(data))
-  if (length(fill_present)) {
-    for (fc in fill_present) {
-      data <- .mc_fill_col(data, fc)
-    }
-    message(sprintf("  Forward-filled column(s): %s.", paste(fill_present, collapse = ", ")))
   }
 
   # ------------------------------------------------------------------
@@ -355,11 +353,23 @@ NULL
 #' @param drop_pii        Logical.  When `TRUE` (default), columns named
 #'   `first`, `last`, `middle`, `phone`, `address`, `notes`, `record_id`,
 #'   `npi`, and `zip` (case-insensitive) are removed from the output.
-#' @param fill_cols       Character vector of column names to forward-fill
-#'   (last-observation-carried-forward) before any recoding or renaming. Uses
-#'   `tidyr::fill()` when the package is installed, then `zoo::na.locf()`, then
-#'   a pure-base-R loop. Columns absent from `data` are silently ignored.
-#'   Default `c("academic_affiliation", "cbsatype10")`.
+#' @param fill_cols       Character vector of column names to fill (down,
+#'   then up) within each physician (`id_col`) before deduplication, via
+#'   [mysterycall_fill_within()]. Values are never copied from one physician to
+#'   the next, and `insurance_col` and `id_col` cannot be filled. Without an
+#'   `id_col` in the data nothing is filled (with a warning). Columns absent
+#'   from `data` are ignored. Default `c("academic_affiliation", "cbsatype10")`.
+#' @param exclusion_col   Character scalar or `NULL`. Exclusion-reason column.
+#'   When it and `wait_col` are both present, rows whose exclusion label
+#'   contradicts the outcome are found (see
+#'   [mysterycall_flag_exclusion_discrepancy()]): a reason on a call with a
+#'   wait time, `contact_value` with no wait time, or a Medicaid reason on a
+#'   non-Medicaid `insurance_col` arm. Default `"reason_for_exclusions"`.
+#' @param contact_value   The `exclusion_col` value meaning the call reached
+#'   the office. Default `"Able to contact"`.
+#' @param on_contradiction `"error"` (default) stops on any contradiction;
+#'   `"flag"` warns and adds a `.exclusion_contradiction` column naming the
+#'   rule(s) broken (`NA` on clean rows).
 #'
 #' @return A cleaned `data.frame` with:
 #' \itemize{
@@ -377,10 +387,14 @@ NULL
 #'   Non-matching values are left unchanged.  Pass an empty vector (`character(0)`)
 #'   to suppress recoding for a particular column.
 #'
+#' @section Missing values:
+#'   A missing outcome stays missing: the wait-time column is never recoded,
+#'   and a `recode_*` map whose names include `NA`, `"NA"` or `""` is an
+#'   error.
+#'
 #' @section Optional dependencies:
-#'   `tidyr` (in `Suggests`) is used for forward-filling; `zoo` and `forcats`
-#'   are used opportunistically when installed.  All three are optional: the
-#'   function degrades gracefully to built-in fallbacks when they are absent.
+#'   `forcats` is used opportunistically when installed; without it the
+#'   function falls back to [mysterycall_reorder_by_freq()].
 #'
 #' @family data utilities
 #' @seealso [mysterycall_clean_data_keep_identifiers()] for a variant that
@@ -444,7 +458,10 @@ mysterycall_clean_data <- function(
                           "Micro" = "Rural area"),
     recode_central    = c("Yes" = "Yes, central scheduling"),
     drop_pii          = TRUE,
-    fill_cols         = c("academic_affiliation", "cbsatype10")) {
+    fill_cols         = c("academic_affiliation", "cbsatype10"),
+    exclusion_col     = "reason_for_exclusions",
+    contact_value     = "Able to contact",
+    on_contradiction  = c("error", "flag")) {
 
   .mc_clean_core(
     data              = data,
@@ -467,7 +484,10 @@ mysterycall_clean_data <- function(
     recode_central    = recode_central,
     drop_pii          = drop_pii,
     fill_cols         = fill_cols,
-    keep_all          = TRUE
+    keep_all          = TRUE,
+    exclusion_col     = exclusion_col,
+    contact_value     = contact_value,
+    on_contradiction  = match.arg(on_contradiction)
   )
 }
 
@@ -541,7 +561,10 @@ mysterycall_clean_data_keep_identifiers <- function(
                           "Micro" = "Rural area"),
     recode_central    = c("Yes" = "Yes, central scheduling"),
     drop_pii          = FALSE,
-    fill_cols         = c("academic_affiliation", "cbsatype10")) {
+    fill_cols         = c("academic_affiliation", "cbsatype10"),
+    exclusion_col     = "reason_for_exclusions",
+    contact_value     = "Able to contact",
+    on_contradiction  = c("error", "flag")) {
 
   result <- .mc_clean_core(
     data              = data,
@@ -564,7 +587,10 @@ mysterycall_clean_data_keep_identifiers <- function(
     recode_central    = recode_central,
     drop_pii          = drop_pii,
     fill_cols         = fill_cols,
-    keep_all          = TRUE
+    keep_all          = TRUE,
+    exclusion_col     = exclusion_col,
+    contact_value     = contact_value,
+    on_contradiction  = match.arg(on_contradiction)
   )
 
   # Guarantee id_col survives even when it was already present

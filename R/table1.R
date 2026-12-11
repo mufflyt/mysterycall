@@ -49,8 +49,11 @@ NULL
 #' @return Formatted character string.
 #' @family table
 #' @keywords internal
-.t1_fmt_pct <- function(k, n, digits) {
+.t1_fmt_pct <- function(k, n, digits, show_n = FALSE) {
   if (n == 0L) return("0 (--%)")
+  # When missing values make the denominator smaller than the column's stated
+  # N, print it, so the header N and the percentage base cannot be confused.
+  if (show_n) return(sprintf(paste0("%d/%d (%.", digits, "f%%)"), k, n, k / n * 100))
   sprintf(paste0("%d (%.", digits, "f%%)"), k, k / n * 100)
 }
 
@@ -239,7 +242,8 @@ NULL
     if (include_overall) {
       n_nonmiss <- sum(!is.na(x_chr))
       k         <- sum(!is.na(x_chr) & x_chr == lv)
-      row[["Overall"]] <- .t1_fmt_pct(k, n_nonmiss, digits)
+      row[["Overall"]] <- .t1_fmt_pct(k, n_nonmiss, digits,
+                                      show_n = n_nonmiss != length(x_chr))
     }
 
     if (!is.null(group_vec)) {
@@ -248,7 +252,8 @@ NULL
         xg     <- x_chr[mask]
         n_nm   <- sum(!is.na(xg))
         k_g    <- sum(!is.na(xg) & xg == lv)
-        row[[group_col_names[[i]]]] <- .t1_fmt_pct(k_g, n_nm, digits)
+        row[[group_col_names[[i]]]] <- .t1_fmt_pct(k_g, n_nm, digits,
+                                                   show_n = n_nm != length(xg))
       }
     }
 
@@ -296,6 +301,11 @@ NULL
 #'   abbreviations, e.g. "District I (CT, ME, MA, NH, RI, VT)". A
 #'   `variable_labels` entry for the same column takes precedence over the
 #'   auto-generated label.
+#' @param unit_col Optional character. Column identifying the physician or
+#'   practice. The p-values are independent-samples tests, so when `unit_col`
+#'   is given and some unit appears in more than one `stratify_by` group (see
+#'   [mysterycall_check_design()]) an error is raised unless
+#'   `p_value = FALSE`. Without it the strata are assumed independent.
 #'
 #' @return A list of class `mysterycall_table1` with:
 #' \describe{
@@ -341,7 +351,8 @@ mysterycall_table1 <- function(data,
                                 min_cell         = 5L,
                                 variable_labels  = NULL,
                                 output_path      = NULL,
-                                acog_district_col = NULL) {
+                                acog_district_col = NULL,
+                                unit_col         = NULL) {
 
   # -- Validate ---------------------------------------------------------------
   validate_dataframe(data, name = "data", allow_zero_rows = FALSE)
@@ -368,6 +379,9 @@ mysterycall_table1 <- function(data,
   }
 
   emit_pvalue <- isTRUE(p_value) && !is.null(stratify_by)
+  if (emit_pvalue)
+    .mc_refuse_paired(data, unit_col, stratify_by, "mysterycall_table1",
+                      "p_value = FALSE (or a paired test)")
 
   # -- Group setup ------------------------------------------------------------
   if (!is.null(stratify_by)) {

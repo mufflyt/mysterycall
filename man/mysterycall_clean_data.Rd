@@ -24,7 +24,10 @@ mysterycall_clean_data(
   recode_rurality = c(Metro = "Metropolitan area", Micro = "Rural area"),
   recode_central = c(Yes = "Yes, central scheduling"),
   drop_pii = TRUE,
-  fill_cols = c("academic_affiliation", "cbsatype10")
+  fill_cols = c("academic_affiliation", "cbsatype10"),
+  exclusion_col = "reason_for_exclusions",
+  contact_value = "Able to contact",
+  on_contradiction = c("error", "flag")
 )
 }
 \arguments{
@@ -97,11 +100,26 @@ values. Default \code{c("Yes" = "Yes, central scheduling")}.}
 \code{first}, \code{last}, \code{middle}, \code{phone}, \code{address}, \code{notes}, \code{record_id},
 \code{npi}, and \code{zip} (case-insensitive) are removed from the output.}
 
-\item{fill_cols}{Character vector of column names to forward-fill
-(last-observation-carried-forward) before any recoding or renaming. Uses
-\code{tidyr::fill()} when the package is installed, then \code{zoo::na.locf()}, then
-a pure-base-R loop. Columns absent from \code{data} are silently ignored.
-Default \code{c("academic_affiliation", "cbsatype10")}.}
+\item{fill_cols}{Character vector of column names to fill downward
+within each physician (\code{id_col}) before deduplication, via
+\code{\link[=mysterycall_fill_within]{mysterycall_fill_within()}}. Values are never copied from one physician to
+the next, and \code{insurance_col} and \code{id_col} cannot be filled. Without an
+\code{id_col} in the data nothing is filled (with a warning). Columns absent
+from \code{data} are ignored. Default \code{c("academic_affiliation", "cbsatype10")}.}
+
+\item{exclusion_col}{Character scalar or \code{NULL}. Exclusion-reason column.
+When it and \code{wait_col} are both present, rows whose exclusion label
+contradicts the outcome are found (see
+\code{\link[=mysterycall_flag_exclusion_discrepancy]{mysterycall_flag_exclusion_discrepancy()}}): a reason on a call with a
+wait time, \code{contact_value} with no wait time, or a Medicaid reason on a
+non-Medicaid \code{insurance_col} arm. Default \code{"reason_for_exclusions"}.}
+
+\item{contact_value}{The \code{exclusion_col} value meaning the call reached
+the office. Default \code{"Able to contact"}.}
+
+\item{on_contradiction}{\code{"error"} (default) stops on any contradiction;
+\code{"flag"} warns and adds a \code{.exclusion_contradiction} column naming the
+rule(s) broken (\code{NA} on clean rows).}
 }
 \value{
 A cleaned \code{data.frame} with:
@@ -129,11 +147,17 @@ Non-matching values are left unchanged.  Pass an empty vector (\code{character(0
 to suppress recoding for a particular column.
 }
 
+\section{Missing values}{
+
+A missing outcome stays missing: the wait-time column is never recoded,
+and a \verb{recode_*} map whose names include \code{NA}, \code{"NA"} or \code{""} is an
+error.
+}
+
 \section{Optional dependencies}{
 
-\code{tidyr} (in \code{Suggests}) is used for forward-filling; \code{zoo} and \code{forcats}
-are used opportunistically when installed.  All three are optional: the
-function degrades gracefully to built-in fallbacks when they are absent.
+\code{forcats} is used opportunistically when installed; without it the
+function falls back to \code{\link[=mysterycall_reorder_by_freq]{mysterycall_reorder_by_freq()}}.
 }
 
 \examples{

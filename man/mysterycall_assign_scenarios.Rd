@@ -25,7 +25,10 @@ all columns together.}
 specialty (default \code{"specialty_primary"}).}
 
 \item{generalist_level}{Character scalar. The value in \code{specialty_col} that
-identifies generalist providers who will receive scenario assignments.}
+identifies generalist providers who will receive scenario assignments.
+It must match at least one row exactly (an error suggests the nearest
+value otherwise); a \code{scenario_map} name that matches no row is warned
+about.}
 
 \item{scenario_map}{Named character vector mapping subspecialty values in
 \code{specialty_col} to scenario labels. Example:

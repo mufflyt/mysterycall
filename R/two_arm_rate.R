@@ -13,6 +13,11 @@
 #' @param denominator_col Character. Logical column; `TRUE` rows form the
 #'   denominator in both arms.
 #' @param digits Integer. Decimal places for the percentage label.
+#' @param unit_col Optional character. Column identifying the physician or
+#'   practice. When given, a paired or mixed design (any unit called in both
+#'   arms; see [mysterycall_check_design()]) is an error, because Fisher's
+#'   test assumes the arms hold different units. Without it the function
+#'   assumes the arms are independent: it is for unpaired designs only.
 #'
 #' @return A data frame with one row per arm: `arm`, `events`, `denominator`,
 #'   `proportion`, `label` (for example `"59/324 (18.2%)"`), and the two-sided
@@ -26,14 +31,17 @@
 #' @family table helpers
 #' @export
 mysterycall_two_arm_rate <- function(data, arm_col, event_col, denominator_col,
-                                     digits = 1) {
+                                     digits = 1, unit_col = NULL) {
   checkmate::assert_data_frame(data)
+  checkmate::assert_string(unit_col, null.ok = TRUE)
   checkmate::assert_names(names(data), must.include = c(arm_col, event_col, denominator_col))
   ev <- data[[event_col]]; den <- data[[denominator_col]]
   checkmate::assert_logical(ev, .var.name = event_col)
   checkmate::assert_logical(den, any.missing = FALSE, .var.name = denominator_col)
   arm <- factor(data[[arm_col]])
   if (nlevels(arm) != 2L) stop("`", arm_col, "` must have exactly two arms.", call. = FALSE)
+  .mc_refuse_paired(data, unit_col, arm_col, "mysterycall_two_arm_rate",
+                    "mysterycall_paired_acceptance_mcnemar()")
   if (any(ev & !den, na.rm = TRUE))
     stop("Some events fall outside the denominator (", event_col, " TRUE where ",
          denominator_col, " is FALSE); the arms' denominators are not defined alike.",

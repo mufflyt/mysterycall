@@ -26,8 +26,11 @@ to \code{"appointment_date"}.}
 \code{"business_days_until_appointment"}, which matches the outcome name used
 throughout the package.}
 
-\item{calendar}{A \code{bizdays} calendar from \code{\link[=mysterycall_us_federal_calendar]{mysterycall_us_federal_calendar()}}.
-Built automatically when \code{NULL} (default). Pass a pre-built calendar when
+\item{calendar}{A \code{bizdays} calendar from \code{\link[=mysterycall_us_federal_calendar]{mysterycall_us_federal_calendar()}},
+or the name of a registered \code{bizdays} calendar (an unregistered name is
+an error). The US federal holiday calendar is built automatically when
+\code{NULL} (default). Negative intervals and weekend call dates are flagged
+as in \code{\link[=mysterycall_count_business_days]{mysterycall_count_business_days()}}. Pass a pre-built calendar when
 calling this function many times to avoid rebuilding it on each call.}
 }
 \value{
