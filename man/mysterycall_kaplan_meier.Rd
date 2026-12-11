@@ -38,7 +38,9 @@ censoring. When \code{event_col = 0} and \code{time_col = NA}, time is
 imputed as \code{max_days}. A time beyond \code{max_days} is
 administratively censored there (time set to \code{max_days}, event set
 to 0) with a message giving the count. A negative time is an error:
-it is a data-entry fault, not a short wait. Default \code{90}.}
+it is a data-entry fault, not a short wait. A censored row (event 0)
+with a time below \code{max_days} is censored at \code{max_days}, since a
+refusal was followed for the whole window. Default \code{90}.}
 
 \item{conf_level}{Numeric scalar in \code{(0, 1)}. Confidence level for
 survival confidence intervals. Default \code{0.95}.}

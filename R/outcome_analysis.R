@@ -97,6 +97,12 @@ NULL
 #'   full dataset and no test is run.
 #' @param conf_level Confidence level used by the Wilcoxon test. Default
 #'   `0.95`.
+#' @param id_col Optional character scalar naming the unit column (physician
+#'   NPI, practice ID). With `NULL` (default) the between-group test assumes
+#'   independent groups only. When given and any unit appears under more
+#'   than one `group_by` level, a paired test replaces it (Wilcoxon
+#'   signed-rank for two groups, Friedman for more; one wait per unit and
+#'   group) and `test` is `NULL`; a mixed design is an error.
 #'
 #' @return A named list with:
 #' \describe{
@@ -135,7 +141,8 @@ NULL
 mysterycall_wait_time_summary <- function(data,
                                           wait_col   = "wait_days",
                                           group_by   = NULL,
-                                          conf_level = 0.95) {
+                                          conf_level = 0.95,
+                                          id_col     = NULL) {
   validate_dataframe(data, name = "data", allow_zero_rows = FALSE)
   validate_required_columns(data, wait_col, name = "data")
   if (!is.null(group_by)) {
@@ -231,6 +238,16 @@ mysterycall_wait_time_summary <- function(data,
       }
     }
   }
+  if (!is.null(id_col)) {
+    validate_required_columns(data, id_col, name = "data")
+    pt <- .mc_paired_test(data[[id_col]], group_vec, wait_vec, "continuous",
+                          id_col, group_by)
+    if (!is.null(pt)) {
+      test_obj  <- NULL
+      p_value   <- pt$p_value
+      test_name <- pt$method
+    }
+  }
 
   # -- Interpretation sentence ------------------------------------------------
   parts <- vapply(groups, function(g) {
@@ -279,8 +296,15 @@ mysterycall_wait_time_summary <- function(data,
 #'   dataset and no test is run.
 #' @param conf_level Confidence level for Wilson confidence intervals.
 #'   Default `0.95`.
-#' @param min_cell Minimum expected cell count; cells below this threshold
-#'   trigger Fisher's exact test instead of chi-square. Default `5`.
+#' @param min_cell Minimum expected cell count; when any expected count is
+#'   below it, a 2-group table uses Fisher's exact test and a larger table a
+#'   Monte Carlo chi-square p-value (`simulate.p.value = TRUE`, B = 10000).
+#'   Default `5`.
+#' @param id_col Optional character scalar naming the unit column (physician
+#'   NPI, practice ID). With `NULL` (default) the between-group test assumes
+#'   independent groups only. When given and any unit appears under more
+#'   than one `group_by` level, a paired test replaces it (McNemar for two groups, else a Cochran-Mantel-Haenszel test stratified by unit) and `test` is
+#'   `NULL`; a mixed design (some units in one group only) is an error.
 #'
 #' @return A named list with:
 #' \describe{
@@ -295,7 +319,8 @@ mysterycall_wait_time_summary <- function(data,
 #'   \item{`p_value`}{Numeric p-value extracted from `test`, or `NA_real_`
 #'     when no test was run.}
 #'   \item{`test_name`}{Character. One of `"Fisher's exact"`,
-#'     `"chi-square"`, `"chi-square (small cells)"`, or `"none"`.}
+#'     `"chi-square"`, `"chi-square (Monte Carlo p, small expected cells)"`,
+#'     `"none"`, or the paired test's name when `id_col` routes to one.}
 #'   \item{`interpretation`}{Character. One-sentence plain-language summary
 #'     suitable for pasting into a Results section.}
 #' }
@@ -317,7 +342,8 @@ mysterycall_acceptance_rate <- function(data,
                                         accepted_col = "contact_office",
                                         group_by     = NULL,
                                         conf_level   = 0.95,
-                                        min_cell     = 5L) {
+                                        min_cell     = 5L,
+                                        id_col       = NULL) {
   validate_dataframe(data, name = "data", allow_zero_rows = FALSE)
   validate_required_columns(data, accepted_col, name = "data")
   if (!is.null(group_by)) {
@@ -416,25 +442,41 @@ mysterycall_acceptance_rate <- function(data,
   test_name <- "none"
 
   if (n_groups >= 2L) {
-    use_fisher <- any(ct < min_cell) && n_groups == 2L
-    if (use_fisher) {
+    # The small-cell rule is on EXPECTED counts, not observed ones.
+    expected <- suppressWarnings(stats::chisq.test(ct, correct = FALSE)$expected)
+    small <- any(expected < min_cell, na.rm = TRUE)
+    if (small && n_groups == 2L) {
       test_obj  <- tryCatch(
         stats::fisher.test(ct, conf.level = conf_level),
         error = function(e) NULL
       )
       test_name <- "Fisher's exact"
+    } else if (small) {
+      test_obj  <- tryCatch(
+        suppressWarnings(stats::chisq.test(ct, simulate.p.value = TRUE, B = 10000)),
+        error = function(e) NULL
+      )
+      test_name <- "chi-square (Monte Carlo p, small expected cells)"
     } else {
       test_obj  <- tryCatch(
         suppressWarnings(stats::chisq.test(ct, correct = FALSE)),
         error = function(e) NULL
       )
-      test_name <- if (any(ct < min_cell)) {
-        "chi-square (small cells -- interpret cautiously)"
-      } else {
-        "chi-square"
-      }
+      test_name <- "chi-square"
     }
     if (!is.null(test_obj)) p_value <- test_obj$p.value
+  }
+  if (!is.null(id_col)) {
+    validate_required_columns(data, id_col, name = "data")
+    y_acc <- rep(NA, length(raw_col))
+    y_acc[non_na_mask] <- accepted_lgl
+    pt <- .mc_paired_test(data[[id_col]], group_vec, y_acc, "categorical",
+                          id_col, group_by)
+    if (!is.null(pt)) {
+      test_obj  <- NULL
+      p_value   <- pt$p_value
+      test_name <- pt$method
+    }
   }
 
   # -- Interpretation sentence ------------------------------------------------

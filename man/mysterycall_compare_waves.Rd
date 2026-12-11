@@ -10,7 +10,8 @@ mysterycall_compare_waves(
   outcome_col,
   group_col = NULL,
   type = c("auto", "proportion", "continuous"),
-  ref_wave = NULL
+  ref_wave = NULL,
+  id_col = NULL
 )
 }
 \arguments{
@@ -31,6 +32,14 @@ non-missing outcome values are in \{0, 1\}.}
 \item{ref_wave}{Scalar or NULL. The reference wave against which other
 waves are compared. When NULL, the first wave (sorted
 alphabetically/numerically) is used.}
+
+\item{id_col}{Character scalar or NULL (default). Unit column (physician
+NPI, practice ID). With NULL, \code{p_vs_ref} comes from a two-proportion
+test or Wilcoxon rank-sum test, which assume independent waves only (no
+physician called in both). When given and units are re-called in both
+waves of a comparison, a paired test is used instead (McNemar for a
+proportion, Wilcoxon signed-rank for a continuous outcome); a mixed
+design (some units in one wave only) is an error.}
 }
 \value{
 A data frame. For proportion outcomes: columns \code{wave},
