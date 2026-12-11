@@ -62,7 +62,8 @@ fit.}
 \item{\code{lmm_shapiro_p}}{Numeric. Shapiro-Wilk p-value on LMM residuals,
 or \code{NA}.}
 \item{\code{lmm_defensible}}{Logical. \code{TRUE} when LMM residuals pass
-normality \strong{and} outcome range exceeds 30 days.}
+normality, outcome range exceeds 30 days, \strong{and} the LMM converged
+without a singular fit.}
 \item{\code{lmm_recommendation}}{Character. Plain-language guidance on
 whether and how to use the LMM.}
 \item{\code{recommendation}}{Character. Overall one-paragraph guidance

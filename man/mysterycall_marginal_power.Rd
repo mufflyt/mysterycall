@@ -59,8 +59,11 @@ Default \code{1.5}.}
 An object of class \code{"mysterycall_marginal_power"}: a list with \code{table}
 (a tibble: \code{n_subject}, \code{n_calls}, \code{pow_cond_interaction},
 \code{pow_marg_unweighted}, \code{pow_marg_popweighted}, mean marginal estimates,
-\code{convergence_rate}, \code{family_summary}, \code{n_sim}) and \code{truth}
+\code{convergence_rate}, \code{n_failed}, \code{family_summary}, \code{n_sim}) and \code{truth}
 (the true population-marginal condition effect in outcome units).
+A replicate counts as converged only when its fit converged and all three
+tests were computed; the three power columns share that one denominator,
+\code{n_failed} counts the rest, and a warning is issued above 5\%.
 \code{\link[=as.data.frame]{as.data.frame()}} returns the table. Requires the \pkg{glmmTMB} and
 \pkg{marginaleffects} packages.
 }

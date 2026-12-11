@@ -65,7 +65,8 @@ test_that("mysterycall_power_curve() returns correct structure", {
   expect_true(is.data.frame(result$data))
   expect_named(
     result$data,
-    c("n_physicians", "irr_label", "irr", "power", "ci_lower", "ci_upper")
+    c("n_physicians", "irr_label", "irr", "power", "ci_lower", "ci_upper",
+      "n_failed", "power_failures_as_nonrejections")
   )
   expect_true(is.numeric(result$min_n))
   expect_true(is.list(result$params))

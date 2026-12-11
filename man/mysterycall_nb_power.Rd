@@ -53,8 +53,13 @@ A list of class \code{mysterycall_nb_power} with elements:
 \item{\code{theta}}{Numeric. Dispersion parameter used.}
 \item{\code{alpha}}{Numeric. Type I error rate used.}
 \item{\code{n_sim}}{Integer. Number of simulations run.}
-\item{\code{n_failed}}{Integer. Simulations whose glmmTMB fit failed or gave
-no p-value. They are excluded; a warning is issued above 5\%.}
+\item{\code{n_failed}}{Integer. Simulations whose glmmTMB fit failed, did not
+converge (optimizer code, non-positive-definite Hessian, non-finite or
+separation-sized standard error) or gave no p-value. They are excluded;
+a warning is issued above 5\%.}
+\item{\code{power_failures_as_nonrejections}}{Numeric. Rejections divided by
+\code{n_sim}: the unconditional power, counting every failed fit as a
+non-rejection. Report it beside \code{power} when \code{n_failed > 0}.}
 \item{\code{ci}}{Numeric vector length 2. 95\% Wilson CI around the power estimate.}
 }
 }

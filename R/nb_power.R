@@ -32,8 +32,13 @@
 #'   \item{`theta`}{Numeric. Dispersion parameter used.}
 #'   \item{`alpha`}{Numeric. Type I error rate used.}
 #'   \item{`n_sim`}{Integer. Number of simulations run.}
-#'   \item{`n_failed`}{Integer. Simulations whose glmmTMB fit failed or gave
-#'     no p-value. They are excluded; a warning is issued above 5%.}
+#'   \item{`n_failed`}{Integer. Simulations whose glmmTMB fit failed, did not
+#'     converge (optimizer code, non-positive-definite Hessian, non-finite or
+#'     separation-sized standard error) or gave no p-value. They are excluded;
+#'     a warning is issued above 5%.}
+#'   \item{`power_failures_as_nonrejections`}{Numeric. Rejections divided by
+#'     `n_sim`: the unconditional power, counting every failed fit as a
+#'     non-rejection. Report it beside `power` when `n_failed > 0`.}
 #'   \item{`ci`}{Numeric vector length 2. 95% Wilson CI around the power estimate.}
 #' }
 #'
@@ -126,7 +131,8 @@ mysterycall_nb_power <- function(n_physicians,
       error = function(e) NULL
     )
 
-    if (!is.null(fit)) {
+    # a fit that did not converge is a failed fit, same as one that errored
+    if (!is.null(fit) && .mc_fit_ok(fit)$ok) {
       p_val <- tryCatch({
         coefs <- coef(summary(fit))$cond
         coefs["instrt", "Pr(>|z|)"]
@@ -167,6 +173,8 @@ mysterycall_nb_power <- function(n_physicians,
       alpha        = alpha,
       n_sim        = n_sim,
       n_failed     = n_failed,
+      # unconditional: failed fits counted as non-rejections
+      power_failures_as_nonrejections = sig_count / n_sim,
       ci           = ci
     ),
     class = "mysterycall_nb_power"

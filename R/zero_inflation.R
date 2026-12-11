@@ -51,6 +51,10 @@ mysterycall_check_zero_inflation <- function(model, n_sim = 500L, plot = TRUE) {
   }
 
   fit <- if (inherits(model, c("mysterycall_poisson_model", "mysterycall_nb_model"))) {
+    if (isFALSE(model$convergence$converged)) {
+      warning("mysterycall_check_zero_inflation(): the supplied model did not converge; the zero-inflation test comes from a non-converged fit.",
+              call. = FALSE)
+    }
     model$model
   } else if (inherits(model, c("glmerMod", "glmmTMB", "glm", "lm"))) {
     model

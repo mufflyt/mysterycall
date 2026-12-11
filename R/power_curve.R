@@ -33,7 +33,8 @@ NULL
 #' \describe{
 #'   \item{`plot`}{ggplot2 object.}
 #'   \item{`data`}{Data frame with columns `n_physicians`, `irr_label`,
-#'     `irr`, `power`, `ci_lower`, `ci_upper`.}
+#'     `irr`, `power`, `ci_lower`, `ci_upper`, `n_failed`,
+#'     `power_failures_as_nonrejections` (see [mysterycall_nb_power()]).}
 #'   \item{`min_n`}{Named numeric. Minimum N achieving `target_power` for
 #'     each IRR scenario; `NA` when never achieved across `n_range`.}
 #'   \item{`params`}{List of input parameters.}
@@ -103,6 +104,8 @@ mysterycall_power_curve <- function(n_range             = seq(20, 100, by = 10),
         power        = res$power,
         ci_lower     = res$ci[1L],
         ci_upper     = res$ci[2L],
+        n_failed     = res$n_failed,
+        power_failures_as_nonrejections = res$power_failures_as_nonrejections,
         stringsAsFactors = FALSE
       )
     }

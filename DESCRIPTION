@@ -1,6 +1,6 @@
 Package: mysterycall
 Title: Mystery Caller Study Tools for Healthcare Access Research
-Version: 1.7.0
+Version: 1.7.1
 Authors@R:
     person("Tyler", "Muffly", email = "tyler.muffly@dhha.org", role = c("aut", "cre"),
            comment = c(ORCID = "0000-0002-2044-1693"))
@@ -118,6 +118,6 @@ Remotes:
     mufflyt/mysterynpi
 Config/testthat/edition: 3
 Config/testthat/parallel: true
-Config/roxygen2/version: 8.1.1
+Config/roxygen2/version: 8.1.2
 Config/Needs/website: pkgdown
 Config/Needs/coverage: covr

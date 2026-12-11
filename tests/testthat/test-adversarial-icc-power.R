@@ -194,8 +194,10 @@ test_that("nb_power reports n_failed and computes power over successful fits", {
   )
   # huge effect: every successful fit is significant, so power over
   # successes is 1 (counting failures as non-significant would give 0.5)
+  # theta = 2 (was 50): near-Poisson draws leave some of the 10 non-erroring
+  # fits non-converged, and those now count as failed too
   expect_warning(
-    r <- mysterycall_nb_power(30, irr = 0.2, theta = 50, n_sim = 20, seed = 1),
+    r <- mysterycall_nb_power(30, irr = 0.2, theta = 2, n_sim = 20, seed = 1),
     "fits failed"
   )
   expect_equal(r$n_failed, 10L)

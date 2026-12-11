@@ -577,3 +577,40 @@ validate_outcome_finite <- function(x, name) {
 
   invisible(TRUE)
 }
+
+
+# Fixed-effect SE above this on the link scale signals (quasi-)separation.
+.mc_separation_se <- 100
+
+#' Did a glmmTMB fit converge to something usable?
+#'
+#' glmmTMB returning without an error is not success: a fit whose optimizer
+#' stopped early, or whose Hessian is not positive definite, still prints
+#' finite standard errors and p-values.
+#'
+#' @param fit A `glmmTMB` fit.
+#' @return A list: `ok` (logical) and `reason` (character; `""` when ok).
+#' @keywords internal
+#' @noRd
+.mc_fit_ok <- function(fit) {
+  reason <- character(0L)
+  code <- fit$fit$convergence
+  if (!isTRUE(code == 0L)) {
+    reason <- c(reason, sprintf(
+      "optimizer code %s",
+      if (length(code)) as.character(code) else "unreported"))
+  }
+  if (!isTRUE(fit$sdr$pdHess)) {
+    reason <- c(reason, "non-positive-definite Hessian")
+  }
+  se <- tryCatch(
+    suppressWarnings(summary(fit)$coefficients$cond[, "Std. Error"]),
+    error = function(e) NA_real_)
+  if (any(!is.finite(se))) {
+    reason <- c(reason, "non-finite fixed-effect standard error")
+  } else if (any(se > .mc_separation_se)) {
+    reason <- c(reason, sprintf(
+      "fixed-effect standard error above %s (separation)", .mc_separation_se))
+  }
+  list(ok = !length(reason), reason = paste(reason, collapse = "; "))
+}

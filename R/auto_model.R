@@ -58,7 +58,8 @@
 #'   \item{`lmm_shapiro_p`}{Numeric. Shapiro-Wilk p-value on LMM residuals,
 #'     or `NA`.}
 #'   \item{`lmm_defensible`}{Logical. `TRUE` when LMM residuals pass
-#'     normality **and** outcome range exceeds 30 days.}
+#'     normality, outcome range exceeds 30 days, **and** the LMM converged
+#'     without a singular fit.}
 #'   \item{`lmm_recommendation`}{Character. Plain-language guidance on
 #'     whether and how to use the LMM.}
 #'   \item{`recommendation`}{Character. Overall one-paragraph guidance
@@ -206,7 +207,10 @@ mysterycall_auto_model <- function(data,
     if (!is.null(lmm_result)) {
       lmm_shapiro_p  <- lmm_result$normality$p_value
       normal_ok      <- !is.na(lmm_shapiro_p) && lmm_shapiro_p >= lmm_normality_threshold
-      lmm_defensible <- range_ok && normal_ok
+      # mysterycall_lmm() records what the suppressed warnings said
+      lmm_fit_ok     <- isTRUE(lmm_result$convergence$converged) &&
+        !isTRUE(lmm_result$convergence$singular)
+      lmm_defensible <- range_ok && normal_ok && lmm_fit_ok
 
       lmm_recommendation <- if (lmm_defensible) {
         sprintf(
@@ -218,6 +222,13 @@ mysterycall_auto_model <- function(data,
           ),
           lmm_shapiro_p, lmm_normality_threshold, y_range,
           if (model_chosen == "negative_binomial") "NB" else "Poisson"
+        )
+      } else if (!lmm_fit_ok) {
+        sprintf(
+          "LMM is not recommended: the LMM %s. Stick with the %s GLMM.",
+          if (isTRUE(lmm_result$convergence$singular)) "fit is singular"
+          else "did not converge",
+          if (model_chosen == "negative_binomial") "negative binomial" else "Poisson"
         )
       } else if (!range_ok) {
         sprintf(

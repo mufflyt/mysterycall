@@ -40,8 +40,11 @@
 #' @return An object of class `"mysterycall_marginal_power"`: a list with `table`
 #'   (a tibble: `n_subject`, `n_calls`, `pow_cond_interaction`,
 #'   `pow_marg_unweighted`, `pow_marg_popweighted`, mean marginal estimates,
-#'   `convergence_rate`, `family_summary`, `n_sim`) and `truth`
+#'   `convergence_rate`, `n_failed`, `family_summary`, `n_sim`) and `truth`
 #'   (the true population-marginal condition effect in outcome units).
+#'   A replicate counts as converged only when its fit converged and all three
+#'   tests were computed; the three power columns share that one denominator,
+#'   `n_failed` counts the rest, and a warning is issued above 5%.
 #'   [as.data.frame()] returns the table. Requires the \pkg{glmmTMB} and
 #'   \pkg{marginaleffects} packages.
 #'
@@ -187,13 +190,16 @@ mysterycall_marginal_power <- function(n_subject, cell_means, sigma_subject, phi
       fit, variables = "condition", wts = "popwt", type = "response",
       re.form = NA))), error = function(e) NULL)
 
+  unw_p <- if (is.null(me_unw)) NA_real_ else me_unw$p.value[1]
+  pop_p <- if (is.null(me_pop)) NA_real_ else me_pop$p.value[1]
   list(
-    cond_p = cond_p,
-    unw_p = if (is.null(me_unw)) NA_real_ else me_unw$p.value[1],
-    pop_p = if (is.null(me_pop)) NA_real_ else me_pop$p.value[1],
+    cond_p = cond_p, unw_p = unw_p, pop_p = pop_p,
     unw_est = if (is.null(me_unw)) NA_real_ else me_unw$estimate[1],
     pop_est = if (is.null(me_pop)) NA_real_ else me_pop$estimate[1],
-    converged = TRUE, family = fam_used
+    # usable only if the fit converged AND all three tests were computed, so
+    # the three power columns share one denominator
+    converged = .mc_fit_ok(fit)$ok && !anyNA(c(cond_p, unw_p, pop_p)),
+    family = fam_used
   )
 }
 
@@ -206,10 +212,17 @@ mysterycall_marginal_power <- function(n_subject, cell_means, sigma_subject, phi
     .mc_marginal_one(dat, fix, int_term, sigma_subject, phi, family,
                      disp_threshold)
   })
-  pw <- function(k) mean(vapply(reps, function(r) r[[k]], numeric(1)) < alpha,
-                         na.rm = TRUE)
-  mn <- function(k) mean(vapply(reps, function(r) r[[k]], numeric(1)),
-                         na.rm = TRUE)
+  ok <- vapply(reps, function(r) r$converged, logical(1))
+  n_failed <- n_sim - sum(ok)
+  if (n_failed > 0.05 * n_sim) {
+    warning(sprintf(
+      "%d of %d fits failed or did not converge at n_subject = %d (%.1f%%); power is computed over the %d usable fits.",
+      n_failed, n_sim, n_subject, 100 * n_failed / n_sim, sum(ok)
+    ), call. = FALSE)
+  }
+  # failed fits are excluded from numerator and denominator of every column
+  pw <- function(k) mean(vapply(reps[ok], function(r) r[[k]], numeric(1)) < alpha)
+  mn <- function(k) mean(vapply(reps[ok], function(r) r[[k]], numeric(1)))
   fams <- vapply(reps, function(r) r$family, character(1))
   data.frame(
     n_subject = n_subject,
@@ -219,7 +232,8 @@ mysterycall_marginal_power <- function(n_subject, cell_means, sigma_subject, phi
     pow_marg_popweighted = pw("pop_p"),
     mean_marg_unw_est = mn("unw_est"),
     mean_marg_pop_est = mn("pop_est"),
-    convergence_rate = mean(vapply(reps, function(r) r$converged, logical(1))),
+    convergence_rate = mean(ok),
+    n_failed = n_failed,
     family_summary = paste(sprintf("%s: %d", names(table(fams)),
                                    as.integer(table(fams))), collapse = "; "),
     n_sim = n_sim,

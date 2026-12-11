@@ -75,7 +75,10 @@ mysterycall_leave_one_out <- function(model, data, group, term,
                      error = function(e) NA_real_)
     }
     .mc_loo_row(lv, nrow(sub), tt[["est"]], tt[["se"]], tt[["p"]],
-                joint_predictor, jp, TRUE, exponentiate)
+                joint_predictor, jp,
+                # shortcut: only glmmTMB refits are checked; glm / glmer refits
+                # are still reported TRUE. Extend when those need checking.
+                !inherits(rf, "glmmTMB") || .mc_fit_ok(rf)$ok, exponentiate)
   })
   tab <- tibble::as_tibble(do.call(rbind, rows))
 
