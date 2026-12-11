@@ -31,7 +31,10 @@
 #' @param truncate_zero If `TRUE` (default) model the wait with a **zero-
 #'   truncated** count distribution fit on waits `> 0` (the hurdle already
 #'   carries the not-obtained cases); if `FALSE` keep same-day (0-day) waits and
-#'   fit an untruncated count model.
+#'   fit an untruncated count model. With `truncate_zero = TRUE` the
+#'   exponentiated count coefficient is the ratio of the untruncated mean
+#'   parameters, not the ratio of expected positive waits; the two differ
+#'   (for example 1.523 against 1.500 in a synthetic check).
 #' @param conf_level Confidence level for the reported intervals. Default `0.95`.
 #'
 #' @return An object of class `"mysterycall_hurdle_wait"`: a list with `hurdle`

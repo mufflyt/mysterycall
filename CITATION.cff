@@ -1,7 +1,7 @@
 cff-version: 1.2.0
 message: "If you use this package, please cite it as below."
 title: "mysterycall: Mystery Caller Study Tools for Healthcare Access Research"
-version: "1.7.0"
+version: "1.7.1"
 date-released: 2026-08-02
 abstract: >
   mysterycall provides a complete workflow toolkit for mystery caller and audit

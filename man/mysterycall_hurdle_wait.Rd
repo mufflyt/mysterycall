@@ -36,7 +36,10 @@ or \code{"poisson"}.}
 \item{truncate_zero}{If \code{TRUE} (default) model the wait with a \strong{zero-
 truncated} count distribution fit on waits \verb{> 0} (the hurdle already
 carries the not-obtained cases); if \code{FALSE} keep same-day (0-day) waits and
-fit an untruncated count model.}
+fit an untruncated count model. With \code{truncate_zero = TRUE} the
+exponentiated count coefficient is the ratio of the untruncated mean
+parameters, not the ratio of expected positive waits; the two differ
+(for example 1.523 against 1.500 in a synthetic check).}
 
 \item{conf_level}{Confidence level for the reported intervals. Default \code{0.95}.}
 }
