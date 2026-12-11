@@ -28,6 +28,13 @@
 #'   `c(mild = 1.2, moderate = 1.5, severe = 2.0)`.
 #' @param digits Integer.  Number of decimal places for phi and the p-value
 #'   in formatted output.  Default `3L`.
+#' @param unit_id Optional, binomial GLMs only. A vector with one value per
+#'   observation (or the name of a column in the model frame or the model's
+#'   data) identifying the unit each row belongs to (e.g. physician). When a
+#'   unit has more than one row, residuals are summed within unit and the
+#'   dispersion is computed across units (df = units minus coefficients), which
+#'   detects between-unit extra-binomial variation that row-level residuals
+#'   miss.
 #'
 #' @return A list of class `"mysterycall_overdispersion_test"` with elements:
 #' \describe{
@@ -51,6 +58,17 @@
 #'   \item{1.5 <= phi < 2.0}{Moderate overdispersion.}
 #'   \item{phi >= 2.0}{Severe overdispersion.}
 #' }
+#'
+#' @section Binomial GLMs:
+#' For a binomial [stats::glm()] fitted to grouped counts
+#' (`cbind(successes, failures)` or proportions with `weights`), phi is the
+#' Pearson chi-square over residual df, and values above 1 indicate
+#' extra-binomial variation (standard errors too small). The recommendation is
+#' `family = quasibinomial()` or a random intercept for the clustering unit.
+#' For ungrouped 0/1 data the row-level statistic is not informative, so
+#' `category` is `"not_identifiable"` unless `unit_id` is supplied, in which
+#' case the unit-level aggregated statistic is used. The extra element
+#' `binomial` records `grouped`, `n_units` and `n_repeated_units`.
 #'
 #' @section Mixed-effects caveat:
 #' For mixed-effects models (`glmmTMB`, `merMod`), [df.residual()] counts only
@@ -87,7 +105,8 @@
 mysterycall_overdispersion_test <- function(
     model,
     phi_thresholds = c(mild = 1.2, moderate = 1.5, severe = 2.0),
-    digits = 3L
+    digits = 3L,
+    unit_id = NULL
 ) {
 
   # ---- validate phi_thresholds -----------------------------------------------
@@ -152,13 +171,32 @@ mysterycall_overdispersion_test <- function(
   phi           <- pearson_chisq / rdf
   p_value       <- pchisq(pearson_chisq, df = rdf, lower.tail = FALSE)
 
+  is_binom <- inherits(model, "glm") &&
+    identical(stats::family(model)$family, "binomial")
+  binom <- NULL
+  if (is_binom) {
+    binom <- .mc_binomial_dispersion(model, unit_id)
+    if (!is.null(binom$chisq)) {
+      pearson_chisq <- binom$chisq
+      rdf           <- binom$df
+      phi           <- pearson_chisq / rdf
+      p_value       <- pchisq(pearson_chisq, df = rdf, lower.tail = FALSE)
+    }
+  }
+
   # ---- formatted p-value -----------------------------------------------------
   p_fmt <- .mc_format_p(p_value, digits = digits)
 
   phi_fmt <- sprintf(paste0("%.", digits, "f"), phi)
 
   # ---- verbal interpretation -------------------------------------------------
-  if (phi < 1.0) {
+  if (is_binom) {
+    txt <- .mc_binomial_dispersion_text(phi, phi_fmt, p_fmt, binom,
+                                        mild_t, moderate_t, severe_t)
+    interpretation <- txt$interpretation
+    recommendation <- txt$recommendation
+    category       <- txt$category
+  } else if (phi < 1.0) {
     # Detect if the model is Negative Binomial or mixed-effects (GLMM)
     is_nb <- inherits(model, "mysterycall_nb_model") ||
              (inherits(model, "glmmTMB") && grepl("nbinom", tryCatch(stats::family(model)$family, error = function(e) ""))) ||
@@ -255,7 +293,8 @@ mysterycall_overdispersion_test <- function(
       interpretation = interpretation,
       recommendation = recommendation,
       sentence      = sentence,
-      category      = category
+      category      = category,
+      binomial      = binom
     ),
     class = "mysterycall_overdispersion_test"
   )
@@ -273,4 +312,83 @@ print.mysterycall_overdispersion_test <- function(x, ...) {
   cat(x$sentence, "\n")
   cat(x$recommendation, "\n")
   invisible(x)
+}
+
+# Binomial-specific dispersion pieces. Returns grouped (any trials > 1),
+# unit counts, and (when unit_id has repeats) a unit-aggregated Pearson
+# chi-square and df; chisq NULL means keep the row-level statistic.
+.mc_binomial_dispersion <- function(model, unit_id) {
+  n_trials <- model$prior.weights
+  grouped  <- any(n_trials > 1)
+  out <- list(grouped = grouped, n_units = NA_integer_,
+              n_repeated_units = NA_integer_, chisq = NULL, df = NULL)
+  if (is.null(unit_id)) return(out)
+  if (is.character(unit_id) && length(unit_id) == 1L) {
+    mf <- stats::model.frame(model)
+    src <- if (unit_id %in% names(mf)) mf else model$data
+    if (is.null(src) || !unit_id %in% names(src))
+      stop("`unit_id` column '", unit_id, "' not found in the model data.",
+           call. = FALSE)
+    unit_id <- src[[unit_id]]
+  }
+  mu <- stats::fitted(model)
+  if (length(unit_id) != length(mu))
+    stop("`unit_id` must have one value per observation used in the fit (",
+         length(mu), "), not ", length(unit_id), ".", call. = FALSE)
+  if (anyNA(unit_id)) stop("`unit_id` must not contain NA.", call. = FALSE)
+  tab <- table(unit_id)
+  out$n_units <- length(tab)
+  out$n_repeated_units <- sum(tab > 1L)
+  if (out$n_repeated_units == 0L) return(out)
+  # raw count residual and binomial variance per row, summed within unit
+  r <- (model$y - mu) * n_trials
+  v <- n_trials * mu * (1 - mu)
+  rs <- tapply(r, unit_id, sum)
+  vs <- tapply(v, unit_id, sum)
+  df <- length(rs) - sum(!is.na(stats::coef(model)))
+  if (df <= 0)
+    stop("Too few units for a unit-level dispersion statistic ",
+         "(units must exceed the number of coefficients).", call. = FALSE)
+  out$chisq <- sum(rs^2 / vs)
+  out$df <- df
+  out
+}
+
+.mc_binomial_dispersion_text <- function(phi, phi_fmt, p_fmt, binom,
+                                         mild_t, moderate_t, severe_t) {
+  fix <- paste(
+    "Refit with family = quasibinomial() to inflate standard errors, or add",
+    "a random intercept for the clustering unit (lme4::glmer(... + (1 | unit),",
+    "family = binomial))."
+  )
+  if (!binom$grouped && is.null(binom$chisq)) {
+    return(list(
+      category = "not_identifiable",
+      interpretation = sprintf(paste(
+        "Dispersion is not identifiable from ungrouped 0/1 data (row-level",
+        "phi=%s is not informative)."), phi_fmt),
+      recommendation = paste(
+        "Supply `unit_id` (e.g. physician) to test for between-unit",
+        "extra-binomial variation, or aggregate to cbind(successes, failures).")
+    ))
+  }
+  if (phi < mild_t) {
+    list(category = if (phi < 1) "underdispersion" else "none",
+         interpretation = sprintf(
+           "No meaningful extra-binomial variation (phi=%s, p=%s).",
+           phi_fmt, p_fmt),
+         recommendation = "No action required; the binomial model appears adequate.")
+  } else if (phi < moderate_t) {
+    list(category = "mild",
+         interpretation = sprintf("Mild extra-binomial variation (phi=%s).", phi_fmt),
+         recommendation = paste("The binomial model is likely adequate; monitor.",
+                                "If in doubt:", fix))
+  } else {
+    list(category = if (phi < severe_t) "moderate" else "severe",
+         interpretation = sprintf(paste(
+           "%s extra-binomial variation (phi=%s); binomial standard errors",
+           "are too small."), if (phi < severe_t) "Moderate" else "Severe",
+           phi_fmt),
+         recommendation = fix)
+  }
 }

@@ -10,9 +10,14 @@ NULL
 #' `family = poisson(link = "log")`. Predictors with only one unique value are
 #' skipped with a message.
 #'
-#' Direction of association is determined from the sign of the predictor
-#' coefficient: positive estimates are labelled `"Higher"` and negative
-#' estimates `"Lower"`.
+#' The p-value is a term-level Wald chi-square test of every contrast of the
+#' predictor jointly (`Term_DF` df), so a factor with three or more levels is
+#' kept or dropped on the whole factor and relevelling cannot change the
+#' decision. For a one-df predictor it equals the coefficient z-test p-value.
+#'
+#' Direction is descriptive: for a one-df predictor, positive estimates are
+#' labelled `"Higher"` and negative `"Lower"`; a multi-df factor has no single
+#' direction and is labelled `"Joint"`.
 #'
 #' @param data A data frame.
 #' @param outcome_col Character scalar. The count or binary outcome column.
@@ -32,8 +37,9 @@ NULL
 #'
 #' @return A named list with four elements:
 #' \describe{
-#'   \item{`results`}{[tibble::tibble()] with columns `Variable`, `P_Value`,
-#'     `Formatted_P_Value`, `Direction` for every predictor attempted.}
+#'   \item{`results`}{[tibble::tibble()] with columns `Variable`, `Term_DF`,
+#'     `P_Value` (term-level), `Formatted_P_Value`, `Direction` for every
+#'     predictor attempted.}
 #'   \item{`significant`}{Subset of `results` where `P_Value < alpha`, sorted
 #'     ascending by `P_Value`.}
 #'   \item{`sentence`}{Character scalar summarising significant predictors.}
@@ -94,12 +100,18 @@ mysterycall_univariate_poisson_screen <- function(
       coef_tbl <- summary(model)$coefficients
       if (nrow(coef_tbl) < 2L) return(NULL)
 
-      p_value    <- coef_tbl[2L, 4L]
+      # Wald joint test over every contrast of the term, so a 3+ level
+      # factor's decision cannot depend on the reference level. For one df
+      # this is z^2 and gives the same p as the coefficient z-test.
+      wald       <- .mc_wald_term(model)
+      p_value    <- wald[["p"]]
       coef_value <- stats::coef(model)[2L]
-      direction  <- if (coef_value > 0) "Higher" else "Lower"
+      direction  <- if (wald[["df"]] > 1L) "Joint" else
+        if (coef_value > 0) "Higher" else "Lower"
 
       data.frame(
         Variable        = var,
+        Term_DF         = as.integer(wald[["df"]]),
         P_Value         = p_value,
         Formatted_P_Value = ifelse(p_value < 0.01, "<0.01",
                                    as.character(round(p_value, 2))),
@@ -118,6 +130,7 @@ mysterycall_univariate_poisson_screen <- function(
   if (length(rows) == 0L) {
     results <- tibble::tibble(
       Variable          = character(),
+      Term_DF           = integer(),
       P_Value           = numeric(),
       Formatted_P_Value = character(),
       Direction         = character()
@@ -175,4 +188,16 @@ mysterycall_univariate_poisson_screen <- function(
     sentence    = sentence,
     alpha       = alpha
   )
+}
+
+# Wald chi-square test of every coefficient of the first model term jointly.
+# Invariant to the factor's reference level (a linear reparameterisation).
+.mc_wald_term <- function(fit) {
+  asg  <- attr(stats::model.matrix(fit), "assign")
+  b    <- stats::coef(fit)
+  keep <- asg == 1L & !is.na(b)
+  b    <- b[keep]
+  V    <- stats::vcov(fit)[names(b), names(b), drop = FALSE]
+  chisq <- as.numeric(crossprod(b, solve(V, b)))
+  c(df = length(b), p = stats::pchisq(chisq, length(b), lower.tail = FALSE))
 }
