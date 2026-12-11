@@ -3,11 +3,17 @@
 removes records without a call date, applies exclusion-code filtering,
 resolves second-call contacts, standardizes caller names to title case,
 and creates ready-to-model outcome columns for both the logistic model
-(appointment offered: yes/no) and the wait-time model (calendar days)."><meta property="og:description" content="Applies the standard filtering pipeline for mystery-caller studies:
+(appointment offered: yes/no) and the wait-time model. The canonical wait
+outcome is business_days_until_appointment, computed with
+mysterycall_count_business_days(); calendar_days is also returned, for
+calendar-vs-business sensitivity only."><meta property="og:description" content="Applies the standard filtering pipeline for mystery-caller studies:
 removes records without a call date, applies exclusion-code filtering,
 resolves second-call contacts, standardizes caller names to title case,
 and creates ready-to-model outcome columns for both the logistic model
-(appointment offered: yes/no) and the wait-time model (calendar days)."><meta property="og:image" content="https://github.com/mufflyt/mysterycall/assets/44621942/3c4faeb4-7fe5-42e8-b2bf-7832588c6f57"><meta property="og:image:alt" content="mysterycall hex logo"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:creator" content="@mufflyt"><meta name="twitter:site" content="@mufflyt"></head><body>
+(appointment offered: yes/no) and the wait-time model. The canonical wait
+outcome is business_days_until_appointment, computed with
+mysterycall_count_business_days(); calendar_days is also returned, for
+calendar-vs-business sensitivity only."><meta property="og:image" content="https://github.com/mufflyt/mysterycall/assets/44621942/3c4faeb4-7fe5-42e8-b2bf-7832588c6f57"><meta property="og:image:alt" content="mysterycall hex logo"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:creator" content="@mufflyt"><meta name="twitter:site" content="@mufflyt"></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
@@ -123,7 +129,10 @@ and creates ready-to-model outcome columns for both the logistic model
 removes records without a call date, applies exclusion-code filtering,
 resolves second-call contacts, standardizes caller names to title case,
 and creates ready-to-model outcome columns for both the logistic model
-(appointment offered: yes/no) and the wait-time model (calendar days).</p>
+(appointment offered: yes/no) and the wait-time model. The canonical wait
+outcome is <code>business_days_until_appointment</code>, computed with
+<code><a href="mysterycall_count_business_days.html">mysterycall_count_business_days()</a></code>; <code>calendar_days</code> is also returned, for
+calendar-vs-business sensitivity only.</p>
     </div>
 
     <div class="section level2">

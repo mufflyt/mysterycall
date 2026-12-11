@@ -141,11 +141,14 @@ access research:</p>
 
 <dl><dt id="arg-ruca-code">ruca_code<a class="anchor" aria-label="anchor" href="#arg-ruca-code"></a></dt>
 <dd><p>Numeric vector of RUCA codes (typically integer or decimal,
-e.g. 1, 2, 3.1, 10.6). <code>NA</code> values are returned as <code>na_label</code>.</p></dd>
+e.g. 1, 2, 3.1, 10.6). Secondary codes are classified by their primary
+code (<code><a href="https://rdrr.io/r/base/Round.html" class="external-link">floor()</a></code>), so 6.1 is classified like 6. <code>NA</code>, 99 ("not coded") and
+any code whose primary code is outside 1-10 are returned as <code>na_label</code>.</p></dd>
 
 
 <dt id="arg-urban-max">urban_max<a class="anchor" aria-label="anchor" href="#arg-urban-max"></a></dt>
-<dd><p>Numeric. RUCA codes <code>&lt;= urban_max</code> are classified as Urban.
+<dd><p>Numeric. Primary RUCA codes <code>&lt;= urban_max</code> are classified
+as Urban.
 Default <code>3</code>.</p></dd>
 
 
@@ -174,7 +177,7 @@ factor with levels <code>c(labels, na_label)</code>. Default <code>FALSE</code>.
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>Character vector the same length as <code>ruca_code</code> with values from
 <code>labels</code> (<code>"Urban"</code>, <code>"Suburban"</code>, <code>"Rural"</code> by default) or <code>na_label</code>
-(<code>"Unknown"</code> by default) for <code>NA</code> inputs.  When <code>as_factor = TRUE</code>,
+(<code>"Unknown"</code> by default) for <code>NA</code>, 99 and out-of-range inputs.  When <code>as_factor = TRUE</code>,
 returns an ordered factor with levels <code>c(labels, na_label)</code>.</p>
     </div>
     <div class="section level2">

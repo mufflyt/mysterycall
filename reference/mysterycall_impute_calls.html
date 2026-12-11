@@ -228,7 +228,14 @@ objects, one per imputed dataset.</p></dd>
 <li><p>\(\bar{U} = \frac{1}{m} \sum_{i=1}^{m} \hat{\text{SE}}_i^2\) (within-imputation variance)</p></li>
 <li><p>\(B = \frac{1}{m-1} \sum_{i=1}^{m} (\hat{\beta}_i - \bar{Q})^2\) (between-imputation variance)</p></li>
 <li><p>\(T = \bar{U} + \left(1 + \frac{1}{m}\right) B\) (total variance)</p></li>
-<li><p>Degrees of freedom: \(\nu = (m-1) \left(1 + \frac{\bar{U}}{(1+1/m) B}\right)^2\)</p></li>
+<li><p>Degrees of freedom (Barnard &amp; Rubin 1999 small-sample adjustment):
+with \(\lambda = (1+1/m) B / T\), \(\nu_{old} = (m-1)/\lambda^2\),
+complete-data df \(\nu_{com} = n - p\) (observations minus fixed
+effects, as <code><a href="https://amices.org/mice/reference/pool.html" class="external-link">mice::pool()</a></code> uses for a GLM) and
+\(\nu_{obs} = \frac{\nu_{com}+1}{\nu_{com}+3}\nu_{com}(1-\lambda)\),
+\(\nu = \nu_{old}\nu_{obs}/(\nu_{old}+\nu_{obs})\). It never exceeds
+\(\nu_{com}\) and reduces to Rubin's (1987) \(\nu_{old}\) as
+\(\nu_{com} \to \infty\).</p></li>
 <li><p>Fraction of missing information: \(\text{FMI} = \frac{B + B/m}{T}\)</p></li>
 </ol></div>
     <div class="section level2">

@@ -13,7 +13,8 @@ against a chi-square distribution.
 mysterycall_overdispersion_test(
   model,
   phi_thresholds = c(mild = 1.2, moderate = 1.5, severe = 2),
-  digits = 3L
+  digits = 3L,
+  unit_id = NULL
 )
 ```
 
@@ -52,6 +53,16 @@ mysterycall_overdispersion_test(
 
   Integer. Number of decimal places for phi and the p-value in formatted
   output. Default `3L`.
+
+- unit_id:
+
+  Optional, binomial GLMs only. A vector with one value per observation
+  (or the name of a column in the model frame or the model's data)
+  identifying the unit each row belongs to (e.g. physician). When a unit
+  has more than one row, residuals are summed within unit and the
+  dispersion is computed across units (df = units minus coefficients),
+  which detects between-unit extra-binomial variation that row-level
+  residuals miss.
 
 ## Value
 
@@ -118,6 +129,19 @@ confirms that the dispersion was adequately absorbed.
 - phi \>= 2.0:
 
   Severe overdispersion.
+
+## Binomial GLMs
+
+For a binomial [`stats::glm()`](https://rdrr.io/r/stats/glm.html) fitted
+to grouped counts (`cbind(successes, failures)` or proportions with
+`weights`), phi is the Pearson chi-square over residual df, and values
+above 1 indicate extra-binomial variation (standard errors too small).
+The recommendation is `family = quasibinomial()` or a random intercept
+for the clustering unit. For ungrouped 0/1 data the row-level statistic
+is not informative, so `category` is `"not_identifiable"` unless
+`unit_id` is supplied, in which case the unit-level aggregated statistic
+is used. The extra element `binomial` records `grouped`, `n_units` and
+`n_repeated_units`.
 
 ## Mixed-effects caveat
 

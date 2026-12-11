@@ -23,12 +23,15 @@ mysterycall_classify_ruca(
 - ruca_code:
 
   Numeric vector of RUCA codes (typically integer or decimal, e.g. 1, 2,
-  3.1, 10.6). `NA` values are returned as `na_label`.
+  3.1, 10.6). Secondary codes are classified by their primary code
+  ([`floor()`](https://rdrr.io/r/base/Round.html)), so 6.1 is classified
+  like 6. `NA`, 99 ("not coded") and any code whose primary code is
+  outside 1-10 are returned as `na_label`.
 
 - urban_max:
 
-  Numeric. RUCA codes `<= urban_max` are classified as Urban. Default
-  `3`.
+  Numeric. Primary RUCA codes `<= urban_max` are classified as Urban.
+  Default `3`.
 
 - suburban_max:
 
@@ -54,8 +57,9 @@ mysterycall_classify_ruca(
 
 Character vector the same length as `ruca_code` with values from
 `labels` (`"Urban"`, `"Suburban"`, `"Rural"` by default) or `na_label`
-(`"Unknown"` by default) for `NA` inputs. When `as_factor = TRUE`,
-returns an ordered factor with levels `c(labels, na_label)`.
+(`"Unknown"` by default) for `NA`, 99 and out-of-range inputs. When
+`as_factor = TRUE`, returns an ordered factor with levels
+`c(labels, na_label)`.
 
 ## Details
 

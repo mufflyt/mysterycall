@@ -417,13 +417,13 @@ V:</p>
 <p>Offer prevalence with Wilson intervals, by scenario:</p>
 <div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/mysterycall_prevalence_ci.html">mysterycall_prevalence_ci</a></span><span class="op">(</span><span class="va">d</span>, var <span class="op">=</span> <span class="st">"appointment_offered"</span>, group_var <span class="op">=</span> <span class="st">"scenario"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 4 × 8</span></span></span>
-<span><span class="co">#&gt;   group      category     n total proportion ci_lower ci_upper method</span></span>
-<span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;int&gt;</span> <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> Commercial FALSE       51   140      0.364    0.289    0.447 wilson</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> Commercial TRUE        89   140      0.636    0.553    0.711 wilson</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span> Medicaid   FALSE       71   140      0.507    0.425    0.589 wilson</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span> Medicaid   TRUE        69   140      0.493    0.411    0.575 wilson</span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 4 × 9</span></span></span>
+<span><span class="co">#&gt;   group      category     n total n_missing proportion ci_lower ci_upper method</span></span>
+<span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;int&gt;</span> <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> Commercial FALSE       51   140         0      0.364    0.289    0.447 wilson</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> Commercial TRUE        89   140         0      0.636    0.553    0.711 wilson</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span> Medicaid   FALSE       71   140         0      0.507    0.425    0.589 wilson</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span> Medicaid   TRUE        69   140         0      0.493    0.411    0.575 wilson</span></span></code></pre></div>
 <p>A Cochran–Mantel–Haenszel test holds region constant while comparing
 scenarios:</p>
 <div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">

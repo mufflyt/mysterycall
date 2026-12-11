@@ -134,7 +134,8 @@ a chi-square distribution.</p>
     <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">mysterycall_overdispersion_test</span><span class="op">(</span></span>
 <span>  <span class="va">model</span>,</span>
 <span>  phi_thresholds <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>mild <span class="op">=</span> <span class="fl">1.2</span>, moderate <span class="op">=</span> <span class="fl">1.5</span>, severe <span class="op">=</span> <span class="fl">2</span><span class="op">)</span>,</span>
-<span>  digits <span class="op">=</span> <span class="fl">3L</span></span>
+<span>  digits <span class="op">=</span> <span class="fl">3L</span>,</span>
+<span>  unit_id <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -168,6 +169,16 @@ and <code>"severe"</code> and must satisfy
 <dt id="arg-digits">digits<a class="anchor" aria-label="anchor" href="#arg-digits"></a></dt>
 <dd><p>Integer.  Number of decimal places for phi and the p-value
 in formatted output.  Default <code>3L</code>.</p></dd>
+
+
+<dt id="arg-unit-id">unit_id<a class="anchor" aria-label="anchor" href="#arg-unit-id"></a></dt>
+<dd><p>Optional, binomial GLMs only. A vector with one value per
+observation (or the name of a column in the model frame or the model's
+data) identifying the unit each row belongs to (e.g. physician). When a
+unit has more than one row, residuals are summed within unit and the
+dispersion is computed across units (df = units minus coefficients), which
+detects between-unit extra-binomial variation that row-level residuals
+miss.</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -229,6 +240,20 @@ absorbed.</p>
 
 
 </dl></div>
+    <div class="section level2">
+    <h2 id="binomial-glms">Binomial GLMs<a class="anchor" aria-label="anchor" href="#binomial-glms"></a></h2>
+
+
+<p>For a binomial <code><a href="https://rdrr.io/r/stats/glm.html" class="external-link">stats::glm()</a></code> fitted to grouped counts
+(<code>cbind(successes, failures)</code> or proportions with <code>weights</code>), phi is the
+Pearson chi-square over residual df, and values above 1 indicate
+extra-binomial variation (standard errors too small). The recommendation is
+<code>family = quasibinomial()</code> or a random intercept for the clustering unit.
+For ungrouped 0/1 data the row-level statistic is not informative, so
+<code>category</code> is <code>"not_identifiable"</code> unless <code>unit_id</code> is supplied, in which
+case the unit-level aggregated statistic is used. The extra element
+<code>binomial</code> records <code>grouped</code>, <code>n_units</code> and <code>n_repeated_units</code>.</p>
+    </div>
     <div class="section level2">
     <h2 id="mixed-effects-caveat">Mixed-effects caveat<a class="anchor" aria-label="anchor" href="#mixed-effects-caveat"></a></h2>
 

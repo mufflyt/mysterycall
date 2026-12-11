@@ -186,7 +186,11 @@ predictions when CIs are not needed.</p></dd>
 <code>NA</code> when <code>ci = FALSE</code>.</p></dd>
 
 
-</dl></div>
+</dl><p>The result has one row per <code>newdata</code> row, in the same order. Rows with a
+missing (or unseen) covariate value get <code>NA</code> in <code>prob</code> and/or the interval,
+and a warning is raised whenever an interval cannot be computed. The
+attribute <code>"ci_basis"</code> states what the interval reflects.</p>
+    </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
     <p><strong>Delta method CIs:</strong> Standard errors are computed by propagating the
@@ -199,7 +203,11 @@ is small.</p>
 predictions represent the average practice. With <code>re.form = NULL</code>, the
 function uses estimated random intercepts for practices seen during
 training; new practice names require <code>allow_new_levels = TRUE</code> (which
-sets the random intercept to zero, equivalent to an average practice).</p>
+sets the random intercept to zero, equivalent to an average practice).
+The interval is still the fixed-effect delta-method interval: the
+estimated random effects are treated as known, so it is narrower than a
+full prediction interval. A message says so and <code>attr(, "ci_basis")</code>
+records it.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>

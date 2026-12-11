@@ -179,8 +179,9 @@ Default <code>"univariate_poisson_screen.csv"</code>.</p></dd>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>A named list with four elements:</p><dl><dt><code>results</code></dt>
-<dd><p><code><a href="https://tibble.tidyverse.org/reference/tibble.html" class="external-link">tibble::tibble()</a></code> with columns <code>Variable</code>, <code>P_Value</code>,
-<code>Formatted_P_Value</code>, <code>Direction</code> for every predictor attempted.</p></dd>
+<dd><p><code><a href="https://tibble.tidyverse.org/reference/tibble.html" class="external-link">tibble::tibble()</a></code> with columns <code>Variable</code>, <code>Term_DF</code>,
+<code>P_Value</code> (term-level), <code>Formatted_P_Value</code>, <code>Direction</code> for every
+predictor attempted.</p></dd>
 
 <dt><code>significant</code></dt>
 <dd><p>Subset of <code>results</code> where <code>P_Value &lt; alpha</code>, sorted
@@ -196,9 +197,13 @@ ascending by <code>P_Value</code>.</p></dd>
 </dl></div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-    <p>Direction of association is determined from the sign of the predictor
-coefficient: positive estimates are labelled <code>"Higher"</code> and negative
-estimates <code>"Lower"</code>.</p>
+    <p>The p-value is a term-level Wald chi-square test of every contrast of the
+predictor jointly (<code>Term_DF</code> df), so a factor with three or more levels is
+kept or dropped on the whole factor and relevelling cannot change the
+decision. For a one-df predictor it equals the coefficient z-test p-value.</p>
+<p>Direction is descriptive: for a one-df predictor, positive estimates are
+labelled <code>"Higher"</code> and negative <code>"Lower"</code>; a multi-df factor has no single
+direction and is labelled <code>"Joint"</code>.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>

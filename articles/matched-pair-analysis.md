@@ -312,13 +312,13 @@ Offer prevalence with Wilson intervals, by scenario:
 ``` r
 
 mysterycall_prevalence_ci(d, var = "appointment_offered", group_var = "scenario")
-#> # A tibble: 4 × 8
-#>   group      category     n total proportion ci_lower ci_upper method
-#>   <chr>      <chr>    <int> <int>      <dbl>    <dbl>    <dbl> <chr> 
-#> 1 Commercial FALSE       51   140      0.364    0.289    0.447 wilson
-#> 2 Commercial TRUE        89   140      0.636    0.553    0.711 wilson
-#> 3 Medicaid   FALSE       71   140      0.507    0.425    0.589 wilson
-#> 4 Medicaid   TRUE        69   140      0.493    0.411    0.575 wilson
+#> # A tibble: 4 × 9
+#>   group      category     n total n_missing proportion ci_lower ci_upper method
+#>   <chr>      <chr>    <int> <int>     <int>      <dbl>    <dbl>    <dbl> <chr> 
+#> 1 Commercial FALSE       51   140         0      0.364    0.289    0.447 wilson
+#> 2 Commercial TRUE        89   140         0      0.636    0.553    0.711 wilson
+#> 3 Medicaid   FALSE       71   140         0      0.507    0.425    0.589 wilson
+#> 4 Medicaid   TRUE        69   140         0      0.493    0.411    0.575 wilson
 ```
 
 A Cochran–Mantel–Haenszel test holds region constant while comparing

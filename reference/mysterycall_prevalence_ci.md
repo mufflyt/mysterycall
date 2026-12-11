@@ -44,8 +44,19 @@ mysterycall_prevalence_ci(
 
 A
 [`tibble::tibble()`](https://tibble.tidyverse.org/reference/tibble.html)
-with columns (optional `group`), `category`, `n`, `total`, `proportion`,
-`ci_lower`, `ci_upper`, `method`.
+with columns (optional `group`), `category`, `n`, `total`, `n_missing`,
+`proportion`, `ci_lower`, `ci_upper`, `method`. Every category gets a
+row even with zero events: a logical `var` always yields `FALSE` and
+`TRUE` rows, a factor yields all of its levels, and in the grouped path
+every group lists every category seen in the column.
+
+## Details
+
+Missing values in `var` are excluded from `total` (the denominator) and
+counted in `n_missing`, so the proportions are among non-missing
+responses. Rows with a missing `group_var` are dropped from the grouped
+output. A block whose `total` is 0 (all missing) gets `NA` proportions
+and intervals.
 
 ## See also
 
@@ -61,10 +72,10 @@ df <- data.frame(
   staff = c(rep("pharmacist", 55), rep("technician", 30), rep("other", 15))
 )
 mysterycall_prevalence_ci(df, "staff")
-#> # A tibble: 3 × 7
-#>   category       n total proportion ci_lower ci_upper method
-#>   <chr>      <int> <int>      <dbl>    <dbl>    <dbl> <chr> 
-#> 1 other         15   100       0.15    0.093    0.233 wilson
-#> 2 pharmacist    55   100       0.55    0.452    0.644 wilson
-#> 3 technician    30   100       0.3     0.219    0.396 wilson
+#> # A tibble: 3 × 8
+#>   category       n total n_missing proportion ci_lower ci_upper method
+#>   <chr>      <int> <int>     <int>      <dbl>    <dbl>    <dbl> <chr> 
+#> 1 other         15   100         0       0.15    0.093    0.233 wilson
+#> 2 pharmacist    55   100         0       0.55    0.452    0.644 wilson
+#> 3 technician    30   100         0       0.3     0.219    0.396 wilson
 ```

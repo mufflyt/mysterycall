@@ -4,6 +4,57 @@
 
 ### Behaviour changes
 
+- [`mysterycall_classify_ruca()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_classify_ruca.md)
+  classifies secondary codes by their primary code
+  ([`floor()`](https://rdrr.io/r/base/Round.html)), so 3.1 is now Urban
+  (was Suburban) and 6.1 is Suburban (was Rural), matching codes 3
+  and 6. 99 (“not coded”) and any primary code outside 1-10 now return
+  `na_label` instead of “Rural”.
+
+- [`mysterycall_prevalence_ci()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_prevalence_ci.md)
+  returns a row for every category even with zero events: a logical
+  variable always gives `FALSE` and `TRUE` rows (a zero-event `TRUE` row
+  used to vanish together with its upper bound), factors keep unused
+  levels, and in the grouped path every group lists every category. New
+  column `n_missing`; `NA` values are still excluded from `total` and an
+  all-`NA` block gives `NA` proportions.
+
+- [`mysterycall_bootstrap_predictor_stability()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_bootstrap_predictor_stability.md)
+  matches coefficients to predictors through the model’s term mapping
+  (`"age"` no longer matches `"age_cat"` or `"language"`), divides by
+  the number of successful fits instead of `n_boot` (new column
+  `N_Success`, warning when none succeed), and gains `cluster = NULL`
+  (resample whole clusters) and `seed = NULL` (reproducible, caller RNG
+  untouched). Retention frequencies can change.
+
+- [`mysterycall_predict_appointment()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_predict_appointment.md)
+  keeps rows with a missing covariate in place (`NA` prediction and
+  interval) instead of recycling standard errors onto the wrong rows,
+  warns when an interval cannot be computed, messages when `re.form`
+  includes random effects (the interval still reflects only fixed-effect
+  uncertainty) and records this in `attr(, "ci_basis")`.
+
+- [`mysterycall_recalibration_assessment()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_recalibration_assessment.md)
+  errors on a `family` other than `"binomial"` or `"poisson"` (it used
+  to fall back to Poisson silently), requires a 0/1 outcome for
+  `"binomial"`, and gains
+  `basis = c("apparent", "held_out", "external")`. The default
+  `"apparent"` warns, because calibration on the fitting data is
+  intercept 0 / slope 1 by construction; the basis is returned in the
+  result. Pass the real basis to silence the warning.
+
+- [`mysterycall_impute_calls()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_impute_calls.md)
+  now uses the Barnard and Rubin (1999) small-sample degrees of freedom
+  (complete-data df = observations minus fixed effects) that its
+  documentation already claimed; it computed Rubin’s
+
+  1987. formula before. Pooled intervals and p-values are slightly wider
+        in small samples, and the df is finite when the
+        between-imputation variance is 0.
+
+- `withr` moved from Suggests to Imports: package code calls it
+  unconditionally (seeded resampling, slot assignment, bootstrap CIs).
+
 - [`mysterycall_clean_data()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_clean_data.md)
   and
   [`mysterycall_clean_data_keep_identifiers()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_clean_data_keep_identifiers.md)
@@ -15,6 +66,7 @@
   `transfers_coding = c("redcap", "count")`; pass `"count"` for the old
   behaviour. Callers that never set `transfers_col` (the default) are
   unaffected.
+
 - [`mysterycall_strip_suite()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_strip_suite.md)
   (and so
   [`mysterycall_street_addresses_agree()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_street_address_agreement.md)
@@ -28,6 +80,7 @@
   [`mysterycall_normalize_units()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_normalize_units.md)
   and the `DEPT` stripper in the address comparison had the same flaw
   and are fixed the same way.
+
 - [`mysterycall_strip_suite()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_strip_suite.md)
   removes multi-number unit designators whole: `"Ste 110&115"`,
   `"Suite 110/115"`, `"Ste 110-115"`, `"Ste 110, 115"` and
@@ -35,6 +88,7 @@
   (`"STE &110&115"` keyed to `"STE 110 115"`). Only 1-4 digit unit
   numbers after the separator are taken, so a following city or
   five-digit ZIP is kept.
+
 - [`mysterycall_geocode_city_state()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_geocode_city_state.md)
   returns `NA` coordinates for a missing, blank, whitespace-only or
   literal `"NA"` city. The bundled table has one New Jersey row with no
@@ -215,6 +269,26 @@ unchanged.
 - Adversarial tests (`tests/testthat/test-adversarial-*.R`) for every
   function above, and one vignette per function in a new “Reporting
   Safeguards” article group.
+
+### Documentation
+
+- [`mysterycall_prepare_calls()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_prepare_calls.md)
+  described its wait-time output as “(calendar days)”. The function has
+  not behaved that way since the canonical outcome was introduced: it
+  returns `business_days_until_appointment`, computed with
+  [`mysterycall_count_business_days()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_count_business_days.md),
+  and keeps `calendar_days` alongside only for the calendar-vs-business
+  sensitivity analysis. The `@param` text for `business_days_col`
+  already said “canonical”, so the summary line contradicted the
+  documentation two screens below it.
+
+  This matters more than a typo. A reader checking which outcome the
+  pipeline produces reads the one-line description, not the parameter
+  list, and calendar days are not interchangeable with business days: in
+  a study of 578 completed encounters the two agreed on 48, and calendar
+  days overstated the wait by a median of 11 days. Someone trusting the
+  summary would either mis-specify a prespecified business-day analysis
+  or re-derive an outcome the package already computes correctly.
 
 ### Data integrity
 

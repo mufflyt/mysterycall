@@ -125,8 +125,16 @@ A list of class `mysterycall_impute_calls` containing:
 
 4.  \\T = \bar{U} + \left(1 + \frac{1}{m}\right) B\\ (total variance)
 
-5.  Degrees of freedom: \\\nu = (m-1) \left(1 + \frac{\bar{U}}{(1+1/m)
-    B}\right)^2\\
+5.  Degrees of freedom (Barnard & Rubin 1999 small-sample adjustment):
+    with \\\lambda = (1+1/m) B / T\\, \\\nu\_{old} = (m-1)/\lambda^2\\,
+    complete-data df \\\nu\_{com} = n - p\\ (observations minus fixed
+    effects, as
+    [`mice::pool()`](https://amices.org/mice/reference/pool.html) uses
+    for a GLM) and \\\nu\_{obs} =
+    \frac{\nu\_{com}+1}{\nu\_{com}+3}\nu\_{com}(1-\lambda)\\, \\\nu =
+    \nu\_{old}\nu\_{obs}/(\nu\_{old}+\nu\_{obs})\\. It never exceeds
+    \\\nu\_{com}\\ and reduces to Rubin's (1987) \\\nu\_{old}\\ as
+    \\\nu\_{com} \to \infty\\.
 
 6.  Fraction of missing information: \\\text{FMI} = \frac{B + B/m}{T}\\
 

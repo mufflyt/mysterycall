@@ -1100,6 +1100,8 @@ and flow and call-grid accounting.
 - [`mysterycall_verify_documents()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_verify_documents.md)
   : Check that printed numbers appear in every document and match the
   analysis
+- [`mysterycall_use_verify_documents_ci()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_use_verify_documents_ci.md)
+  : Add a CI check that manuscript numbers match the declared results
 - [`mysterycall_agrees_at_precision()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_agrees_at_precision.md)
   : Does a printed number agree with the computed value at its printed
   precision?

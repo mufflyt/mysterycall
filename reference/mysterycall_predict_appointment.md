@@ -73,6 +73,11 @@ The input `newdata` data frame with three columns appended:
   Upper confidence bound on the probability scale. `NA` when
   `ci = FALSE`.
 
+The result has one row per `newdata` row, in the same order. Rows with a
+missing (or unseen) covariate value get `NA` in `prob` and/or the
+interval, and a warning is raised whenever an interval cannot be
+computed. The attribute `"ci_basis"` states what the interval reflects.
+
 ## Details
 
 **Delta method CIs:** Standard errors are computed by propagating the
@@ -88,6 +93,10 @@ predictions represent the average practice. With `re.form = NULL`, the
 function uses estimated random intercepts for practices seen during
 training; new practice names require `allow_new_levels = TRUE` (which
 sets the random intercept to zero, equivalent to an average practice).
+The interval is still the fixed-effect delta-method interval: the
+estimated random effects are treated as known, so it is narrower than a
+full prediction interval. A message says so and `attr(, "ci_basis")`
+records it.
 
 ## See also
 

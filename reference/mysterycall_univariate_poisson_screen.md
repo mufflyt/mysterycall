@@ -67,8 +67,8 @@ A named list with four elements:
 - `results`:
 
   [`tibble::tibble()`](https://tibble.tidyverse.org/reference/tibble.html)
-  with columns `Variable`, `P_Value`, `Formatted_P_Value`, `Direction`
-  for every predictor attempted.
+  with columns `Variable`, `Term_DF`, `P_Value` (term-level),
+  `Formatted_P_Value`, `Direction` for every predictor attempted.
 
 - `significant`:
 
@@ -85,9 +85,15 @@ A named list with four elements:
 
 ## Details
 
-Direction of association is determined from the sign of the predictor
-coefficient: positive estimates are labelled `"Higher"` and negative
-estimates `"Lower"`.
+The p-value is a term-level Wald chi-square test of every contrast of
+the predictor jointly (`Term_DF` df), so a factor with three or more
+levels is kept or dropped on the whole factor and relevelling cannot
+change the decision. For a one-df predictor it equals the coefficient
+z-test p-value.
+
+Direction is descriptive: for a one-df predictor, positive estimates are
+labelled `"Higher"` and negative `"Lower"`; a multi-df factor has no
+single direction and is labelled `"Joint"`.
 
 ## See also
 

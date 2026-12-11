@@ -13,7 +13,9 @@ mysterycall_bootstrap_predictor_stability(
   predictors,
   n_boot = 100,
   p_threshold = 0.05,
-  family = "binomial"
+  family = "binomial",
+  cluster = NULL,
+  seed = NULL
 )
 ```
 
@@ -42,10 +44,30 @@ mysterycall_bootstrap_predictor_stability(
 
 - family:
 
-  Character. Model family: `"poisson"`, `"nbinom"`, or `"binomial"`.
-  Default is `"binomial"`.
+  Character. Model family: `"binomial"` (default) or `"poisson"`.
+
+- cluster:
+
+  Character or `NULL`. Optional cluster column (e.g. practice or
+  physician ID). When given, whole clusters are resampled with
+  replacement instead of individual rows, so within-cluster correlation
+  is preserved.
+
+- seed:
+
+  Integer or `NULL`. When given, the resampling is reproducible and the
+  caller's random-number state is left untouched.
 
 ## Value
 
-A data frame containing the retention frequency (percentage) for each
-predictor.
+A data frame with `Predictor`, `Retention_Count`, `Retention_Frequency`
+(percent of successful fits) and `N_Success`.
+
+## Details
+
+A predictor is "retained" in a replicate when its smallest coefficient
+p-value is below `p_threshold`. Coefficients are matched to predictors
+through the model's term mapping, so a factor's level coefficients count
+for that factor only (`"age"` never matches `"age_cat"`). Replicates
+whose fit fails are dropped, and retention is a percentage of the
+successful fits (`N_Success`), not of `n_boot`.

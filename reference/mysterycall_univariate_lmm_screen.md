@@ -3,10 +3,16 @@
 For each predictor (excluding `outcome_col`, `random_effect`, and any
 `exclude_cols`), fits a linear mixed model using
 [`lmerTest::lmer()`](https://rdrr.io/pkg/lmerTest/man/lmer.html) with
-`REML = FALSE`, then extracts the fixed-effect estimate, standard error,
-and p-value from the second row of the coefficient table (the predictor
-row). Predictors with only one unique non-NA value are skipped with a
-message.
+`REML = FALSE`. The p-value is a term-level test: the Satterthwaite
+F-test from [`stats::anova()`](https://rdrr.io/r/stats/anova.html) on
+the lmerTest fit, which tests every contrast of the predictor jointly
+(`Term_DF` numerator df). A factor with three or more levels is
+therefore kept or dropped on the whole factor, not on one contrast, and
+relevelling cannot change the decision. For a one-df predictor the
+p-value equals the coefficient t-test p-value. `Estimate` and its CI
+describe only the first contrast (named in `Contrast`) and are
+descriptive. Predictors with only one unique non-NA value are skipped
+with a message.
 
 ## Usage
 
@@ -78,9 +84,10 @@ A named list with four elements:
 - `results`:
 
   [`tibble::tibble()`](https://tibble.tidyverse.org/reference/tibble.html)
-  with columns `Predictor`, `P_Value`, `P_Formatted`, `Estimate`
-  (additive mean difference in outcome units), `CI_Lower`, `CI_Upper`
-  for every predictor attempted.
+  with columns `Predictor`, `Term_DF`, `P_Value` (term-level),
+  `P_Formatted`, `Contrast`, `Estimate` (additive mean difference for
+  `Contrast`, in outcome units), `CI_Lower`, `CI_Upper` for every
+  predictor attempted.
 
 - `significant`:
 
