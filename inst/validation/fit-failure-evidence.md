@@ -958,3 +958,5 @@ No. Each research analysis that calls a corrected function was run twice, once a
 | private_equity, simulated power curve (10 cells, 120 simulations each) | `mysterycall_power_curve` | Power and interval identical in all 10 cells; `n_valid` = 120 and `n_failed` = 0 in every cell, so the two power definitions coincide |
 
 The defects are real but were not triggered by these analyses: none of their fits failed to converge. Study values are not reproduced here; the comparison logs are held with the study records.
+
+This section is a record of comparisons run separately; it is not produced by the script that generates the rest of this file.
