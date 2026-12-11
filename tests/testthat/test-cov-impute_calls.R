@@ -52,7 +52,7 @@ test_that("mysterycall_impute_calls: happy path with missing outcome values", {
   expect_s3_class(result, "mysterycall_impute_calls")
   expect_true(is.list(result))
   expect_named(result, c("pooled_table", "m", "n_missing", "pct_missing",
-                          "individual_fits", "sentence"))
+                          "individual_fits", "n_singular_fits", "sentence"))
   expect_equal(result$m, 5L)
   expect_equal(result$n_missing, 2L)
   expect_equal(result$pct_missing, 20.0)
