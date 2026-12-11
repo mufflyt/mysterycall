@@ -17,6 +17,7 @@ mysterycall_logistic_model(
   random_intercept,
   conf_level = 0.95,
   nAGQ = 0L,
+  leakage_check = TRUE,
   ...
 )
 ```
@@ -57,6 +58,14 @@ mysterycall_logistic_model(
   [`lme4::glmer()`](https://rdrr.io/pkg/lme4/man/glmer.html). `0`
   (default) uses the fastest approximation; `1` uses the Laplace
   approximation.
+
+- leakage_check:
+
+  Logical. When `TRUE` (default) and the outcome is binary, run
+  [`mysterycall_leakage_scan()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_leakage_scan.md)
+  on the predictors and warn (never error) about any that may encode the
+  outcome. Set `FALSE` to silence it once the flagged predictors have
+  been checked.
 
 - ...:
 

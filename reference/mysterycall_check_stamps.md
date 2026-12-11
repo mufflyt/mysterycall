@@ -17,7 +17,10 @@ mysterycall_check_stamps(...)
 ## Value
 
 Invisibly, the shared hash. Errors when any value is unstamped or when
-the stamps differ, naming the values and what differs.
+the stamps differ, naming the values and what differs. Stamps that carry
+a `data_fingerprint` (see the `data` argument of
+[`mysterycall_stamp()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_stamp.md))
+must also agree on it; stamps without one are not compared on data.
 
 ## See also
 

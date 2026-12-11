@@ -137,6 +137,7 @@ count model with a structured recommendation attached.</p>
 <span>  conf_level <span class="op">=</span> <span class="fl">0.95</span>,</span>
 <span>  include_lmm <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  lmm_normality_threshold <span class="op">=</span> <span class="fl">0.05</span>,</span>
+<span>  leakage_check <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  <span class="va">...</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
@@ -183,6 +184,13 @@ a secondary communication/sensitivity check.</p></dd>
 <dd><p>Numeric. Shapiro-Wilk p-value threshold
 above which LMM residuals are considered approximately normal.
 Default <code>0.05</code>.</p></dd>
+
+
+<dt id="arg-leakage-check">leakage_check<a class="anchor" aria-label="anchor" href="#arg-leakage-check"></a></dt>
+<dd><p>Logical. When <code>TRUE</code> (default) and the outcome is
+binary, run <code><a href="mysterycall_leakage_scan.html">mysterycall_leakage_scan()</a></code> on the predictors and warn (never
+error) about any that may encode the outcome. Set <code>FALSE</code> to silence it
+once the flagged predictors have been checked.</p></dd>
 
 
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>

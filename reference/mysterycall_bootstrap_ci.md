@@ -14,7 +14,8 @@ mysterycall_bootstrap_ci(
   n_boot = 2000L,
   seed = NULL,
   alpha = 0.05,
-  stat = c("proportion", "mean", "median")
+  stat = c("proportion", "mean", "median"),
+  cluster = NULL
 )
 ```
 
@@ -54,6 +55,18 @@ mysterycall_bootstrap_ci(
 
   Character. Statistic to bootstrap. One of `"proportion"` (mean of a
   0/1 variable), `"mean"`, or `"median"`.
+
+- cluster:
+
+  Character scalar or NULL. Name of a cluster id column (for example the
+  physician NPI or practice id). When supplied, each replicate resamples
+  whole clusters with replacement (see
+  [`mysterycall_cluster_resample()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_cluster_resample.md))
+  instead of individual rows, so the interval reflects calls being
+  correlated within a cluster. Within a `group_col` level only that
+  level's clusters are resampled. Rows whose outcome is `NA` are dropped
+  first; the remaining rows must have no `NA` cluster id. Default `NULL`
+  (row-level bootstrap, unchanged behaviour).
 
 ## Value
 
@@ -192,4 +205,8 @@ mysterycall_bootstrap_ci(df, "accepted", group_col = "insurance", seed = 1)
 #>      group   n  estimate  lower_ci  upper_ci n_boot
 #> 1 Medicaid  89 0.6179775 0.5168539 0.7191011   2000
 #> 2  Private 111 0.7387387 0.6576577 0.8198198   2000
+df$npi <- rep(sprintf("npi%02d", 1:40), each = 5)
+mysterycall_bootstrap_ci(df, "accepted", cluster = "npi", seed = 1)
+#>     group   n estimate lower_ci upper_ci n_boot
+#> 1 Overall 200    0.685     0.62     0.75   2000
 ```

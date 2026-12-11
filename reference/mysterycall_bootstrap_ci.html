@@ -129,7 +129,8 @@ summary statistic, and returns percentile confidence intervals.</p>
 <span>  n_boot <span class="op">=</span> <span class="fl">2000L</span>,</span>
 <span>  seed <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  alpha <span class="op">=</span> <span class="fl">0.05</span>,</span>
-<span>  stat <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"proportion"</span>, <span class="st">"mean"</span>, <span class="st">"median"</span><span class="op">)</span></span>
+<span>  stat <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"proportion"</span>, <span class="st">"mean"</span>, <span class="st">"median"</span><span class="op">)</span>,</span>
+<span>  cluster <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -169,6 +170,17 @@ before bootstrapping to make results reproducible.</p></dd>
 <dt id="arg-stat">stat<a class="anchor" aria-label="anchor" href="#arg-stat"></a></dt>
 <dd><p>Character. Statistic to bootstrap. One of
 <code>"proportion"</code> (mean of a 0/1 variable), <code>"mean"</code>, or <code>"median"</code>.</p></dd>
+
+
+<dt id="arg-cluster">cluster<a class="anchor" aria-label="anchor" href="#arg-cluster"></a></dt>
+<dd><p>Character scalar or NULL. Name of a cluster id column (for
+example the physician NPI or practice id). When supplied, each replicate
+resamples whole clusters with replacement (see
+<code><a href="mysterycall_cluster_resample.html">mysterycall_cluster_resample()</a></code>) instead of individual rows, so the
+interval reflects calls being correlated within a cluster. Within a
+<code>group_col</code> level only that level's clusters are resampled. Rows whose
+outcome is <code>NA</code> are dropped first; the remaining rows must have no <code>NA</code>
+cluster id. Default <code>NULL</code> (row-level bootstrap, unchanged behaviour).</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -300,6 +312,10 @@ cross-wave significance testing.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span>      group   n  estimate  lower_ci  upper_ci n_boot</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 1 Medicaid  89 0.6179775 0.5168539 0.7191011   2000</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 2  Private 111 0.7387387 0.6576577 0.8198198   2000</span>
+<span class="r-in"><span><span class="va">df</span><span class="op">$</span><span class="va">npi</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"npi%02d"</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">40</span><span class="op">)</span>, each <span class="op">=</span> <span class="fl">5</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">mysterycall_bootstrap_ci</span><span class="op">(</span><span class="va">df</span>, <span class="st">"accepted"</span>, cluster <span class="op">=</span> <span class="st">"npi"</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     group   n estimate lower_ci upper_ci n_boot</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1 Overall 200    0.685     0.62     0.75   2000</span>
 <span class="r-in"><span></span></span>
 </code></pre></div>
     </div>

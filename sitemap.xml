@@ -253,6 +253,7 @@
 <url><loc>https://mufflyt.github.io/mysterycall/reference/mysterycall_age.html</loc></url>
 <url><loc>https://mufflyt.github.io/mysterycall/reference/mysterycall_age_category.html</loc></url>
 <url><loc>https://mufflyt.github.io/mysterycall/reference/mysterycall_agrees_at_precision.html</loc></url>
+<url><loc>https://mufflyt.github.io/mysterycall/reference/mysterycall_apply_exclusion_crosswalk.html</loc></url>
 <url><loc>https://mufflyt.github.io/mysterycall/reference/mysterycall_appointment_obtained.html</loc></url>
 <url><loc>https://mufflyt.github.io/mysterycall/reference/mysterycall_as_logical_flag.html</loc></url>
 <url><loc>https://mufflyt.github.io/mysterycall/reference/mysterycall_ascii_norm.html</loc></url>
@@ -292,6 +293,7 @@
 <url><loc>https://mufflyt.github.io/mysterycall/reference/mysterycall_check_no_limits.html</loc></url>
 <url><loc>https://mufflyt.github.io/mysterycall/reference/mysterycall_check_normality.html</loc></url>
 <url><loc>https://mufflyt.github.io/mysterycall/reference/mysterycall_check_ratio_ci.html</loc></url>
+<url><loc>https://mufflyt.github.io/mysterycall/reference/mysterycall_check_resamples.html</loc></url>
 <url><loc>https://mufflyt.github.io/mysterycall/reference/mysterycall_check_stamps.html</loc></url>
 <url><loc>https://mufflyt.github.io/mysterycall/reference/mysterycall_check_zero_inflation.html</loc></url>
 <url><loc>https://mufflyt.github.io/mysterycall/reference/mysterycall_classify_academic_affiliation.html</loc></url>
@@ -306,6 +308,7 @@
 <url><loc>https://mufflyt.github.io/mysterycall/reference/mysterycall_clean_phase2.html</loc></url>
 <url><loc>https://mufflyt.github.io/mysterycall/reference/mysterycall_clean_zip.html</loc></url>
 <url><loc>https://mufflyt.github.io/mysterycall/reference/mysterycall_cluster_id.html</loc></url>
+<url><loc>https://mufflyt.github.io/mysterycall/reference/mysterycall_cluster_resample.html</loc></url>
 <url><loc>https://mufflyt.github.io/mysterycall/reference/mysterycall_clustering_sensitivity.html</loc></url>
 <url><loc>https://mufflyt.github.io/mysterycall/reference/mysterycall_cmh_test.html</loc></url>
 <url><loc>https://mufflyt.github.io/mysterycall/reference/mysterycall_cochran_n.html</loc></url>
@@ -325,6 +328,7 @@
 <url><loc>https://mufflyt.github.io/mysterycall/reference/mysterycall_crisp_checklist.html</loc></url>
 <url><loc>https://mufflyt.github.io/mysterycall/reference/mysterycall_crs_albers_conus.html</loc></url>
 <url><loc>https://mufflyt.github.io/mysterycall/reference/mysterycall_cumulative_access_curve.html</loc></url>
+<url><loc>https://mufflyt.github.io/mysterycall/reference/mysterycall_data_fingerprint.html</loc></url>
 <url><loc>https://mufflyt.github.io/mysterycall/reference/mysterycall_decode_redcap_transfers.html</loc></url>
 <url><loc>https://mufflyt.github.io/mysterycall/reference/mysterycall_dedup_by_insurance.html</loc></url>
 <url><loc>https://mufflyt.github.io/mysterycall/reference/mysterycall_default_consistency_rules.html</loc></url>
@@ -401,6 +405,7 @@
 <url><loc>https://mufflyt.github.io/mysterycall/reference/mysterycall_is_po_box.html</loc></url>
 <url><loc>https://mufflyt.github.io/mysterycall/reference/mysterycall_joint_test.html</loc></url>
 <url><loc>https://mufflyt.github.io/mysterycall/reference/mysterycall_kaplan_meier.html</loc></url>
+<url><loc>https://mufflyt.github.io/mysterycall/reference/mysterycall_leakage_scan.html</loc></url>
 <url><loc>https://mufflyt.github.io/mysterycall/reference/mysterycall_leave_one_out.html</loc></url>
 <url><loc>https://mufflyt.github.io/mysterycall/reference/mysterycall_link_physicians.html</loc></url>
 <url><loc>https://mufflyt.github.io/mysterycall/reference/mysterycall_literature_table.html</loc></url>
@@ -479,6 +484,7 @@
 <url><loc>https://mufflyt.github.io/mysterycall/reference/mysterycall_parse_duration.html</loc></url>
 <url><loc>https://mufflyt.github.io/mysterycall/reference/mysterycall_parse_physician_name.html</loc></url>
 <url><loc>https://mufflyt.github.io/mysterycall/reference/mysterycall_parse_redcap_labels.html</loc></url>
+<url><loc>https://mufflyt.github.io/mysterycall/reference/mysterycall_phone_key.html</loc></url>
 <url><loc>https://mufflyt.github.io/mysterycall/reference/mysterycall_physician_age.html</loc></url>
 <url><loc>https://mufflyt.github.io/mysterycall/reference/mysterycall_physicians_with_detail.html</loc></url>
 <url><loc>https://mufflyt.github.io/mysterycall/reference/mysterycall_plot_census_age.html</loc></url>
@@ -568,6 +574,7 @@
 <url><loc>https://mufflyt.github.io/mysterycall/reference/mysterycall_search_and_process_npi.html</loc></url>
 <url><loc>https://mufflyt.github.io/mysterycall/reference/mysterycall_search_taxonomy.html</loc></url>
 <url><loc>https://mufflyt.github.io/mysterycall/reference/mysterycall_select_best_model.html</loc></url>
+<url><loc>https://mufflyt.github.io/mysterycall/reference/mysterycall_select_primary_call.html</loc></url>
 <url><loc>https://mufflyt.github.io/mysterycall/reference/mysterycall_sensitivity.html</loc></url>
 <url><loc>https://mufflyt.github.io/mysterycall/reference/mysterycall_sensitivity_both_insurance.html</loc></url>
 <url><loc>https://mufflyt.github.io/mysterycall/reference/mysterycall_sensitivity_table.html</loc></url>
@@ -636,6 +643,7 @@
 <url><loc>https://mufflyt.github.io/mysterycall/reference/mysterycall_wait_time_sentence.html</loc></url>
 <url><loc>https://mufflyt.github.io/mysterycall/reference/mysterycall_wait_time_summary.html</loc></url>
 <url><loc>https://mufflyt.github.io/mysterycall/reference/mysterycall_weighted_token_similarity.html</loc></url>
+<url><loc>https://mufflyt.github.io/mysterycall/reference/mysterycall_wilson_ci.html</loc></url>
 <url><loc>https://mufflyt.github.io/mysterycall/reference/mysterycall_winsorize.html</loc></url>
 <url><loc>https://mufflyt.github.io/mysterycall/reference/mysterycall_within_unit_difference.html</loc></url>
 <url><loc>https://mufflyt.github.io/mysterycall/reference/mysterycall_workflow_end.html</loc></url>

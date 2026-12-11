@@ -18,6 +18,7 @@ mysterycall_auto_model(
   conf_level = 0.95,
   include_lmm = TRUE,
   lmm_normality_threshold = 0.05,
+  leakage_check = TRUE,
   ...
 )
 ```
@@ -61,6 +62,14 @@ mysterycall_auto_model(
 
   Numeric. Shapiro-Wilk p-value threshold above which LMM residuals are
   considered approximately normal. Default `0.05`.
+
+- leakage_check:
+
+  Logical. When `TRUE` (default) and the outcome is binary, run
+  [`mysterycall_leakage_scan()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_leakage_scan.md)
+  on the predictors and warn (never error) about any that may encode the
+  outcome. Set `FALSE` to silence it once the flagged predictors have
+  been checked.
 
 - ...:
 

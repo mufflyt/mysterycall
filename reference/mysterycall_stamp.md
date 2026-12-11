@@ -11,7 +11,13 @@ regenerated from an older model.
 ## Usage
 
 ``` r
-mysterycall_stamp(value, model_formula, data_date, calendar = NULL)
+mysterycall_stamp(
+  value,
+  model_formula,
+  data_date,
+  calendar = NULL,
+  data = NULL
+)
 ```
 
 ## Arguments
@@ -32,10 +38,21 @@ mysterycall_stamp(value, model_formula, data_date, calendar = NULL)
 
   Character name of the business-day calendar, or `NULL`.
 
+- data:
+
+  Optional analysis data frame. When supplied, its
+  [`mysterycall_data_fingerprint()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_data_fingerprint.md)
+  is recorded as `data_fingerprint`, so
+  [`mysterycall_check_stamps()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_check_stamps.md)
+  can tell two runs on the same snapshot date but different rows apart.
+  The `hash` itself does not change, so stamps made before this argument
+  existed still compare equal.
+
 ## Value
 
 `value`, unchanged, with attribute `"mysterycall_stamp"`: a list of
-`model_formula`, `data_date`, `calendar` and `hash` (12 hex characters).
+`model_formula`, `data_date`, `calendar`, `hash` (12 hex characters)
+and, when `data` is given, `data_fingerprint` (64 hex characters).
 
 ## See also
 

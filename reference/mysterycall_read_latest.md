@@ -169,6 +169,6 @@ Sys.setFileTime(old_file, Sys.time() - 3600)
 
 # Return just the path to the newest match
 mysterycall_read_latest(dir, "\\.csv$", read = FALSE)
-#> mysterycall_read_latest: chose 'export_2026-07-20.csv' (modified 2026-12-11 03:00, 0.0 days ago); beat 1 other candidate(s).
-#> [1] "/tmp/RtmptiDfbK/redcap_241d6485e13d/export_2026-07-20.csv"
+#> mysterycall_read_latest: chose 'export_2026-07-20.csv' (modified 2026-12-11 03:28, 0.0 days ago); beat 1 other candidate(s).
+#> [1] "/tmp/RtmpB7JMzN/redcap_24a47dc781fe/export_2026-07-20.csv"
 ```

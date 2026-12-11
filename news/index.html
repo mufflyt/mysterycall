@@ -112,6 +112,27 @@
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="1.7.0" id="mysterycall-170">mysterycall 1.7.0<a class="anchor" aria-label="anchor" href="#mysterycall-170"></a></h2>
 <div class="section level3">
+<h3 id="shared-helpers-from-the-cross-project-survey-1-7-0">Shared helpers from the cross-project survey<a class="anchor" aria-label="anchor" href="#shared-helpers-from-the-cross-project-survey-1-7-0"></a></h3>
+<ul><li>New <code>mysterycall_wilson_ci(x, n, conf_level = 0.95)</code>: vectorized Wilson score interval returning <code>x</code>, <code>n</code>, <code>proportion</code>, <code>lower</code>, <code>upper</code>. <code>n = 0</code> or <code>NA</code> gives an <code>NA</code> row; bounds are exactly 0 at <code>x = 0</code> and 1 at <code>x = n</code>; values are not rounded.</li>
+<li>New <code>mysterycall_phone_key(x)</code>: one NANP normalizer to a 10-digit matching key or <code>NA</code>. Strips <code>+1</code>/<code>1</code> and punctuation, removes extensions (<code>x12</code>, <code>ext. 12</code>, <code>#12</code>) instead of merging them, and refuses wrong lengths, area codes or exchanges starting 0/1, N11 codes, the 555-01xx fictional range and repeated-digit numbers. <code><a href="../reference/mysterycall_validate_phone.html">mysterycall_validate_phone()</a></code> and <code>mysterycall_cluster_id(phone_cols =)</code> keep their looser rules.</li>
+<li>New <code>mysterycall_cluster_resample(data, cluster, seed = NULL)</code>: one cluster bootstrap draw with a <code>.boot_cluster</code> id per drawn copy; refuses <code>NA</code> cluster ids; a <code>seed</code> leaves the caller’s RNG untouched.</li>
+<li>
+<code><a href="../reference/mysterycall_bootstrap_ci.html">mysterycall_bootstrap_ci()</a></code> gains <code>cluster = NULL</code> to resample whole clusters (within each <code>group_col</code> level) instead of rows.</li>
+<li>New <code>mysterycall_data_fingerprint(data, cols = NULL)</code>: SHA-256 of the analysis columns, sensitive to values, row and column order, names and types, and stable across sessions.</li>
+<li>
+<code><a href="../reference/mysterycall_stamp.html">mysterycall_stamp()</a></code> gains <code>data = NULL</code> and records <code>data_fingerprint</code>; <code><a href="../reference/mysterycall_check_stamps.html">mysterycall_check_stamps()</a></code> errors when stamps carrying a fingerprint disagree. The stamp <code>hash</code> is unchanged.</li>
+<li>New <code>mysterycall_check_resamples(n_requested, n_success, min_fraction = 0.8, strict = FALSE)</code>: refuses impossible counts and warns (or errors) when too few resamples succeeded.</li>
+<li>New <code>mysterycall_leakage_scan(data, outcome, predictors = NULL, min_n = 10)</code>: flags predictors that copy a binary outcome, perfectly separate it, or are missing exactly when it is one class.</li>
+<li>
+<code><a href="../reference/mysterycall_logistic_model.html">mysterycall_logistic_model()</a></code> and <code><a href="../reference/mysterycall_auto_model.html">mysterycall_auto_model()</a></code> gain <code>leakage_check = TRUE</code>: when the outcome is binary they warn (never error) about predictors the scan flags.</li>
+<li>New <code>mysterycall_select_primary_call(data, unit, cell, valid_col, order_col = NULL, rule = c("first_valid", "first"))</code>: one row per unit x cell that keeps failed-only cells (flagged <code>.failed_only</code>) instead of dropping them, with <code>.n_attempts</code>.</li>
+<li>New <code>mysterycall_apply_exclusion_crosswalk(codes, crosswalk)</code>: maps raw exclusion codes to categories and errors on <code>NA</code> or unmapped codes.</li>
+<li>
+<code><a href="../reference/mysterycall_stratified_sample.html">mysterycall_stratified_sample()</a></code> accepts several <code>group_col</code> columns and a <code>dedup_col</code>, samples uniformly within each stratum, records strata that fell short in a <code>"shortfall"</code> attribute, and warns when rows with <code>NA</code> strata are dropped. A single <code>group_col</code> draws exactly as before.</li>
+<li>
+<code>digest</code> moves from Suggests to Imports.</li>
+</ul></div>
+<div class="section level3">
 <h3 id="behaviour-changes-1-7-0">Behaviour changes<a class="anchor" aria-label="anchor" href="#behaviour-changes-1-7-0"></a></h3>
 <ul><li><p><code><a href="../reference/mysterycall_classify_ruca.html">mysterycall_classify_ruca()</a></code> classifies secondary codes by their primary code (<code><a href="https://rdrr.io/r/base/Round.html" class="external-link">floor()</a></code>), so 3.1 is now Urban (was Suburban) and 6.1 is Suburban (was Rural), matching codes 3 and 6. 99 (“not coded”) and any primary code outside 1-10 now return <code>na_label</code> instead of “Rural”.</p></li>
 <li><p><code><a href="../reference/mysterycall_prevalence_ci.html">mysterycall_prevalence_ci()</a></code> returns a row for every category even with zero events: a logical variable always gives <code>FALSE</code> and <code>TRUE</code> rows (a zero-event <code>TRUE</code> row used to vanish together with its upper bound), factors keep unused levels, and in the grouped path every group lists every category. New column <code>n_missing</code>; <code>NA</code> values are still excluded from <code>total</code> and an all-<code>NA</code> block gives <code>NA</code> proportions.</p></li>

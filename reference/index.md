@@ -1123,6 +1123,31 @@ and flow and call-grid accounting.
 - [`mysterycall_us_federal_holidays()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_us_federal_holidays.md)
   : US federal holidays as observed, in base R
 
+## Shared Analysis Helpers
+
+Small building blocks shared across mystery-caller projects: Wilson
+intervals, a phone-number matching key, cluster bootstrap draws, data
+fingerprints, resample success checks, an outcome-leakage scan, primary
+call selection that keeps failed-only cells, and an exclusion-code
+crosswalk that refuses unmapped codes.
+
+- [`mysterycall_wilson_ci()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_wilson_ci.md)
+  : Wilson score confidence interval for a binomial proportion
+- [`mysterycall_phone_key()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_phone_key.md)
+  : Normalize a North American phone number to a 10-digit matching key
+- [`mysterycall_cluster_resample()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_cluster_resample.md)
+  : Draw one cluster bootstrap resample
+- [`mysterycall_data_fingerprint()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_data_fingerprint.md)
+  : SHA-256 fingerprint of an analysis dataset
+- [`mysterycall_check_resamples()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_check_resamples.md)
+  : Check that enough bootstrap or simulation replicates succeeded
+- [`mysterycall_leakage_scan()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_leakage_scan.md)
+  : Scan predictors for outcome leakage
+- [`mysterycall_select_primary_call()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_select_primary_call.md)
+  : Keep one primary call per unit and design cell
+- [`mysterycall_apply_exclusion_crosswalk()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_apply_exclusion_crosswalk.md)
+  : Map raw exclusion codes to categories through an explicit crosswalk
+
 ## Medicaid Refusal and Clustered Designs
 
 Medicaid refusal classified from stable REDCap codes, on one or two

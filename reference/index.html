@@ -3159,6 +3159,71 @@
         </dt>
         <dd>US federal holidays as observed, in base R</dd>
       </dl></div><div class="section level2">
+      <h2 id="shared-analysis-helpers">Shared Analysis Helpers<a class="anchor" aria-label="anchor" href="#shared-analysis-helpers"></a></h2>
+
+      <div class="section-desc"><p>Small building blocks shared across mystery-caller projects: Wilson intervals, a phone-number matching key, cluster bootstrap draws, data fingerprints, resample success checks, an outcome-leakage scan, primary call selection that keeps failed-only cells, and an exclusion-code crosswalk that refuses unmapped codes.</p></div>
+
+      <dl></dl></div><div class="section level2">
+
+
+
+
+      <dl><dt>
+
+          <code><a href="mysterycall_wilson_ci.html">mysterycall_wilson_ci()</a></code>
+
+        </dt>
+        <dd>Wilson score confidence interval for a binomial proportion</dd>
+
+        <dt>
+
+          <code><a href="mysterycall_phone_key.html">mysterycall_phone_key()</a></code>
+
+        </dt>
+        <dd>Normalize a North American phone number to a 10-digit matching key</dd>
+
+        <dt>
+
+          <code><a href="mysterycall_cluster_resample.html">mysterycall_cluster_resample()</a></code>
+
+        </dt>
+        <dd>Draw one cluster bootstrap resample</dd>
+
+        <dt>
+
+          <code><a href="mysterycall_data_fingerprint.html">mysterycall_data_fingerprint()</a></code>
+
+        </dt>
+        <dd>SHA-256 fingerprint of an analysis dataset</dd>
+
+        <dt>
+
+          <code><a href="mysterycall_check_resamples.html">mysterycall_check_resamples()</a></code>
+
+        </dt>
+        <dd>Check that enough bootstrap or simulation replicates succeeded</dd>
+
+        <dt>
+
+          <code><a href="mysterycall_leakage_scan.html">mysterycall_leakage_scan()</a></code>
+
+        </dt>
+        <dd>Scan predictors for outcome leakage</dd>
+
+        <dt>
+
+          <code><a href="mysterycall_select_primary_call.html">mysterycall_select_primary_call()</a></code>
+
+        </dt>
+        <dd>Keep one primary call per unit and design cell</dd>
+
+        <dt>
+
+          <code><a href="mysterycall_apply_exclusion_crosswalk.html">mysterycall_apply_exclusion_crosswalk()</a></code>
+
+        </dt>
+        <dd>Map raw exclusion codes to categories through an explicit crosswalk</dd>
+      </dl></div><div class="section level2">
       <h2 id="medicaid-refusal-and-clustered-designs">Medicaid Refusal and Clustered Designs<a class="anchor" aria-label="anchor" href="#medicaid-refusal-and-clustered-designs"></a></h2>
 
       <div class="section-desc"><p>Medicaid refusal classified from stable REDCap codes, on one or two denominators; paired within-unit differences; and whether an interaction survives clustering of physicians within practices.</p></div>
