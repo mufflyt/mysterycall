@@ -393,6 +393,25 @@ Original (`-`, v1.7.0) and corrected (`+`) lines of `R/marginal_power.R`; each `
 +    n_failed = n_failed,
      family_summary = paste(sprintf("%s: %d", names(table(fams)),
                                     as.integer(table(fams))), collapse = "; "),
+@@ -239,4 +263,18 @@
+               nrow(x$table), x$n_sim, x$truth))
+   print(x$table, ...)
++  t <- x$table
++  if (!is.null(t$n_valid)) {
++    # the table can be too wide to show every column: state both powers with
++    # their denominators in full (interaction / unweighted / pop-weighted)
++    cat(sprintf(
++      "n_subject %d: %.1f%% / %.1f%% / %.1f%% of %d usable fits; counting the %d failed as non-rejections: %.1f%% / %.1f%% / %.1f%% of %d simulated\n",
++      as.integer(t$n_subject), 100 * t$pow_cond_interaction,
++      100 * t$pow_marg_unweighted, 100 * t$pow_marg_popweighted,
++      as.integer(t$n_valid), as.integer(t$n_failed),
++      100 * t$pow_cond_interaction_failures_as_nonrejections,
++      100 * t$pow_marg_unweighted_failures_as_nonrejections,
++      100 * t$pow_marg_popweighted_failures_as_nonrejections,
++      as.integer(t$n_sim)), sep = "")
++  }
+   invisible(x)
+ }
 ```
 
 Regression test `marginal power uses one denominator and reports both powers`: FAIL on v1.7.0, PASS after the fix.
@@ -745,12 +764,14 @@ Configuration: 60 calls, offer 0.70 against 0.50, waits 6 against 9, phi 50, 60 
 
 Discrepancy before: `convergence_rate` 1.000 against a true 0.567, no failure count, and each power column dropped its own NA values. After: `n_failed` 26, one denominator for both parts (replicates where both fits converged and both tests were computed), and both powers match the hand replica. Nearly all failures here are the negative binomial theta iteration hitting its limit on near-Poisson waits.
 
+Caution for users: with near-Poisson waits this is common, not rare. Here 26 of 60 replicates failed, so wait power is 0.824 over the 34 usable replicates but 0.467 counting the failures as non-rejections, and the usable replicates are a selected subset. Read the two values together. At phi 1.7 (the clean-input check below) no replicate failed and the output is identical to v1.7.0.
+
 Why existing tests missed it: `test-twopart-power.R` uses phi 1.5 to 1.7, where `MASS::glm.nb()` converges, and asserts ranges and monotonicity; `convergence_rate` was never compared with the fits.
 
 Original (`-`, v1.7.0) and corrected (`+`) lines of `R/twopart_power.R`; each `@@` header gives the v1.7.0 and corrected line numbers:
 
 ```diff
-@@ -30,6 +30,13 @@
+@@ -30,6 +30,24 @@
  #'
  #' @return An object of class `"mysterycall_twopart_power"`: a list with `table`
 -#'   (a tibble: `n_total`, `n_ref`, `n_trt`, `pow_offer`, `pow_wait`,
@@ -764,9 +785,20 @@ Original (`-`, v1.7.0) and corrected (`+`) lines of `R/twopart_power.R`; each `@
 +#'   `_failures_as_nonrejections` columns count every failed replicate as a
 +#'   non-rejection over `n_sim`, and a warning is issued when failures exceed
 +#'   5%.
++#'
++#' @section When many replicates fail:
++#' The wait part is fitted with [MASS::glm.nb()]. When the simulated waits are
++#' close to Poisson (large `phi`), `glm.nb()` often cannot estimate the
++#' dispersion and its theta iteration stops at the limit; such a replicate is
++#' counted as failed. This can be common: in a synthetic check with
++#' `n_total = 60`, `phi = 50` and 60 replicates, 26 failed, giving wait power
++#' 0.824 over the 34 usable replicates and 0.467 counting the 26 failures as
++#' non-rejections. At `phi = 1.7` none failed. When `n_failed` is not small,
++#' read the `_failures_as_nonrejections` columns alongside the conditional
++#' ones: the usable replicates are then a selected subset.
  #'   [as.data.frame()] returns the table.
  #'
-@@ -96,8 +103,9 @@
+@@ -96,8 +114,9 @@
  
      # offer part: logistic on the full sample
 +    of <- tryCatch(suppressWarnings(stats::glm(
@@ -779,7 +811,7 @@ Original (`-`, v1.7.0) and corrected (`+`) lines of `R/twopart_power.R`; each `@
 +      cf <- summary(of)$coefficients
        if ("group" %in% rownames(cf)) cf["group", "Pr(>|z|)"] else NA_real_
      }, error = function(e) NA_real_)
-@@ -106,23 +114,43 @@
+@@ -106,23 +125,43 @@
      sub <- dat[has & !is.na(dat$wait), , drop = FALSE]
      wp_ok <- length(unique(sub$group)) == 2L && nrow(sub) >= 6L
 -    wp <- if (wp_ok) tryCatch({
@@ -832,6 +864,22 @@ Original (`-`, v1.7.0) and corrected (`+`) lines of `R/twopart_power.R`; each `@
 +    n_failed = n_failed,
      n_sim = n_sim,
      stringsAsFactors = FALSE
+@@ -140,4 +179,15 @@
+               nrow(x$table), x$n_sim, x$alpha))
+   print(x$table, ...)
++  t <- x$table
++  if (!is.null(t$n_valid)) {
++    # the table can be too wide to show every column: state both powers with
++    # their denominators in full
++    cat(sprintf(
++      "n_total %d: offer %.1f%%, wait %.1f%% of %d usable replicates; counting the %d failed as non-rejections: offer %.1f%%, wait %.1f%% of %d simulated\n",
++      as.integer(t$n_total), 100 * t$pow_offer, 100 * t$pow_wait,
++      as.integer(t$n_valid), as.integer(t$n_failed),
++      100 * t$pow_offer_failures_as_nonrejections,
++      100 * t$pow_wait_failures_as_nonrejections, as.integer(t$n_sim)), sep = "")
++  }
+   invisible(x)
+ }
 ```
 
 Regression test `twopart_power counts non-converged replicates as failed and reports both powers`: FAIL on v1.7.0, PASS after the fix.

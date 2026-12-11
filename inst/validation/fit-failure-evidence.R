@@ -725,6 +725,9 @@ add("| Quantity | Independent (hand replica) | v1.7.0 | Fixed |\n|---|---|---|--
     60L - n$d11$indep$bad, fi(n$d11$n_valid), o$d11$n_warn, n$d11$n_warn)
 add("Discrepancy before: `convergence_rate` %s against a true %s, no failure count, and each power column dropped its own NA values. After: `n_failed` %s, one denominator for both parts (replicates where both fits converged and both tests were computed), and both powers match the hand replica. Nearly all failures here are the negative binomial theta iteration hitting its limit on near-Poisson waits.",
     f3(o$d11$rate), f3(1 - n$d11$indep$bad / 60), fi(n$d11$n_failed))
+add("Caution for users: with near-Poisson waits this is common, not rare. Here %d of 60 replicates failed, so wait power is %s over the %s usable replicates but %s counting the failures as non-rejections, and the usable replicates are a selected subset. Read the two values together. At phi 1.7 (the clean-input check below) no replicate failed and the output is identical to v1.7.0.",
+    n$d11$indep$bad, f3(n$d11$pow_wait), fi(n$d11$n_valid),
+    f3(n$d11$wait_uncond))
 why("`test-twopart-power.R` uses phi 1.5 to 1.7, where `MASS::glm.nb()` converges, and asserts ranges and monotonicity; `convergence_rate` was never compared with the fits.")
 src_diff("twopart_power.R")
 test_line("twopart_power counts non-converged replicates as failed and reports both powers")

@@ -281,6 +281,10 @@ mysterycall_icc(wait_model)
 mysterycall_random_effect_variance(wait_model$model)
 ```
 
+`mysterycall_icc()` warns if `wait_model` itself did not converge. With
+`n_boot > 0`, negative-binomial bootstrap refits that do not converge are
+dropped from the interval and counted in `n_boot_failed`.
+
 ## 12. A priori power
 
 Journals require the pre-specified power calculation.

@@ -1,5 +1,26 @@
 # mysterycall 1.7.1
 
+## What changes numerically, and when
+
+* Nothing changes when every fit converges: estimates, intervals, p-values and
+  power are identical to 1.7.0.
+* Power values change only where some simulated fits fail the validity check
+  (optimizer code, positive-definite Hessian, finite and not separation-sized
+  standard errors). Those fits used to count as successes; they now count as
+  failed, and both definitions of power are reported with their denominators:
+  over converged fits (`n_valid`) and counting failures as non-rejections
+  (`n_sim`).
+* `mysterycall_twopart_power()` counts a replicate as failed when
+  `MASS::glm.nb()` cannot estimate theta, which happens with near-Poisson
+  waits and can be common there: 26 of 60 replicates at `phi = 50` in a
+  synthetic check (wait power 0.824 over the 34 usable replicates, 0.467
+  counting failures as non-rejections), none at `phi = 1.7`. Read the
+  failures-as-non-rejections value alongside the conditional one.
+* Outside the power functions the numbers do not move; what changes is that a
+  non-converged fit is now flagged or warned about instead of being returned
+  as if it were sound. The one exception is the `mysterycall_icc()` bootstrap
+  interval, which now leaves out non-converged refits.
+
 ## Fit failures are no longer treated as successes
 
 Several functions treated "glmmTMB did not throw an error" as a successful fit.

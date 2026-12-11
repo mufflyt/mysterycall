@@ -38,6 +38,17 @@
 #'   `_failures_as_nonrejections` columns count every failed replicate as a
 #'   non-rejection over `n_sim`, and a warning is issued when failures exceed
 #'   5%.
+#'
+#' @section When many replicates fail:
+#' The wait part is fitted with [MASS::glm.nb()]. When the simulated waits are
+#' close to Poisson (large `phi`), `glm.nb()` often cannot estimate the
+#' dispersion and its theta iteration stops at the limit; such a replicate is
+#' counted as failed. This can be common: in a synthetic check with
+#' `n_total = 60`, `phi = 50` and 60 replicates, 26 failed, giving wait power
+#' 0.824 over the 34 usable replicates and 0.467 counting the 26 failures as
+#' non-rejections. At `phi = 1.7` none failed. When `n_failed` is not small,
+#' read the `_failures_as_nonrejections` columns alongside the conditional
+#' ones: the usable replicates are then a selected subset.
 #'   [as.data.frame()] returns the table.
 #'
 #' @examples
@@ -167,6 +178,17 @@ print.mysterycall_twopart_power <- function(x, ...) {
   cat(sprintf("<mysterycall two-part power: %d sample size(s), %d sims, alpha %.3f>\n",
               nrow(x$table), x$n_sim, x$alpha))
   print(x$table, ...)
+  t <- x$table
+  if (!is.null(t$n_valid)) {
+    # the table can be too wide to show every column: state both powers with
+    # their denominators in full
+    cat(sprintf(
+      "n_total %d: offer %.1f%%, wait %.1f%% of %d usable replicates; counting the %d failed as non-rejections: offer %.1f%%, wait %.1f%% of %d simulated\n",
+      as.integer(t$n_total), 100 * t$pow_offer, 100 * t$pow_wait,
+      as.integer(t$n_valid), as.integer(t$n_failed),
+      100 * t$pow_offer_failures_as_nonrejections,
+      100 * t$pow_wait_failures_as_nonrejections, as.integer(t$n_sim)), sep = "")
+  }
   invisible(x)
 }
 

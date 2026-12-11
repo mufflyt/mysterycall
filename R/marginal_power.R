@@ -262,6 +262,20 @@ print.mysterycall_marginal_power <- function(x, ...) {
                      "true marginal effect %.2f>\n"),
               nrow(x$table), x$n_sim, x$truth))
   print(x$table, ...)
+  t <- x$table
+  if (!is.null(t$n_valid)) {
+    # the table can be too wide to show every column: state both powers with
+    # their denominators in full (interaction / unweighted / pop-weighted)
+    cat(sprintf(
+      "n_subject %d: %.1f%% / %.1f%% / %.1f%% of %d usable fits; counting the %d failed as non-rejections: %.1f%% / %.1f%% / %.1f%% of %d simulated\n",
+      as.integer(t$n_subject), 100 * t$pow_cond_interaction,
+      100 * t$pow_marg_unweighted, 100 * t$pow_marg_popweighted,
+      as.integer(t$n_valid), as.integer(t$n_failed),
+      100 * t$pow_cond_interaction_failures_as_nonrejections,
+      100 * t$pow_marg_unweighted_failures_as_nonrejections,
+      100 * t$pow_marg_popweighted_failures_as_nonrejections,
+      as.integer(t$n_sim)), sep = "")
+  }
   invisible(x)
 }
 

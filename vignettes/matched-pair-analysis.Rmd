@@ -299,6 +299,10 @@ mysterycall_leave_one_out(fit, d, group = "caller", term = "scenarioMedicaid",
                           joint_predictor = "subspecialty")
 ```
 
+The `converged` column is `FALSE` for a refit that errored and, for glmmTMB
+models, for a refit whose optimizer or Hessian check failed; such a row still
+shows an estimate and a p-value, so read the flag before the numbers.
+
 ## 11. Power, for the next study
 
 Access audits have a two-part outcome — a binary offer on the full sample and a
@@ -310,6 +314,14 @@ mysterycall_twopart_power(
   n_total = c(200, 400), offer_ref = 0.75, offer_trt = 0.55,
   wait_ref = 14, wait_trt = 21, phi = 1.7, n_sim = 60, seed = 1)
 ```
+
+The table reports power two ways, each with its denominator. `pow_offer` and
+`pow_wait` are over the `n_valid` replicates in which both models converged and
+both tests were computed. The `_failures_as_nonrejections` columns are over all
+`n_sim` replicates, counting each of the `n_failed` failed replicates as a
+non-rejection. When every replicate converges the two agree. With near-Poisson
+waits (large `phi`) the negative-binomial fit often cannot estimate its
+dispersion and many replicates fail; read both values then.
 
 Any simulation-based power should be sanity-checked for calibration — the
 rejection rate under the null must sit near α. `mysterycall_type_i_check()` turns

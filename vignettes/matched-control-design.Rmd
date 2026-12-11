@@ -274,6 +274,14 @@ mysterycall_twopart_power(
   wait_ref = 18, wait_trt = 24, phi = 3, n_sim = 50, seed = 1)
 ```
 
+The table reports power two ways, each with its denominator. `pow_offer` and
+`pow_wait` are over the `n_valid` replicates in which both models converged and
+both tests were computed. The `_failures_as_nonrejections` columns are over all
+`n_sim` replicates, counting each of the `n_failed` failed replicates as a
+non-rejection. When every replicate converges the two agree. With near-Poisson
+waits (large `phi`) the negative-binomial fit often cannot estimate its
+dispersion and many replicates fail; read both values then.
+
 ## Assumptions and limitations
 
 - **Matching balances only *observed* covariates.** Unmeasured differences

@@ -49,7 +49,6 @@ both fits converged and both tests were computed; \code{pow_offer} and
 \verb{_failures_as_nonrejections} columns count every failed replicate as a
 non-rejection over \code{n_sim}, and a warning is issued when failures exceed
 5\%.
-\code{\link[=as.data.frame]{as.data.frame()}} returns the table.
 }
 \description{
 Mystery-caller access studies almost always have a two-part outcome: a binary
@@ -68,6 +67,20 @@ offer on the full sample and a negative-binomial model
 (\code{\link[MASS:glm.nb]{MASS::glm.nb()}}) for the wait on the offered subset, and reports the power
 for the group effect in each part.
 }
+\section{When many replicates fail}{
+
+The wait part is fitted with \code{\link[MASS:glm.nb]{MASS::glm.nb()}}. When the simulated waits are
+close to Poisson (large \code{phi}), \code{glm.nb()} often cannot estimate the
+dispersion and its theta iteration stops at the limit; such a replicate is
+counted as failed. This can be common: in a synthetic check with
+\code{n_total = 60}, \code{phi = 50} and 60 replicates, 26 failed, giving wait power
+0.824 over the 34 usable replicates and 0.467 counting the 26 failures as
+non-rejections. At \code{phi = 1.7} none failed. When \code{n_failed} is not small,
+read the \verb{_failures_as_nonrejections} columns alongside the conditional
+ones: the usable replicates are then a selected subset.
+\code{\link[=as.data.frame]{as.data.frame()}} returns the table.
+}
+
 \examples{
 \donttest{
 mysterycall_twopart_power(
