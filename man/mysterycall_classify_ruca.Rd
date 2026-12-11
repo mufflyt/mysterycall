@@ -15,9 +15,12 @@ mysterycall_classify_ruca(
 }
 \arguments{
 \item{ruca_code}{Numeric vector of RUCA codes (typically integer or decimal,
-e.g. 1, 2, 3.1, 10.6). \code{NA} values are returned as \code{na_label}.}
+e.g. 1, 2, 3.1, 10.6). Secondary codes are classified by their primary
+code (\code{floor()}), so 6.1 is classified like 6. \code{NA}, 99 ("not coded") and
+any code whose primary code is outside 1-10 are returned as \code{na_label}.}
 
-\item{urban_max}{Numeric. RUCA codes \verb{<= urban_max} are classified as Urban.
+\item{urban_max}{Numeric. Primary RUCA codes \verb{<= urban_max} are classified
+as Urban.
 Default \code{3}.}
 
 \item{suburban_max}{Numeric. RUCA codes \verb{> urban_max} and \verb{<= suburban_max}
@@ -36,7 +39,7 @@ factor with levels \code{c(labels, na_label)}. Default \code{FALSE}.}
 \value{
 Character vector the same length as \code{ruca_code} with values from
 \code{labels} (\code{"Urban"}, \code{"Suburban"}, \code{"Rural"} by default) or \code{na_label}
-(\code{"Unknown"} by default) for \code{NA} inputs.  When \code{as_factor = TRUE},
+(\code{"Unknown"} by default) for \code{NA}, 99 and out-of-range inputs.  When \code{as_factor = TRUE},
 returns an ordered factor with levels \code{c(labels, na_label)}.
 }
 \description{

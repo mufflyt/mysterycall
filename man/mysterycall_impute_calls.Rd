@@ -77,7 +77,14 @@ manually.
 \item \eqn{\bar{U} = \frac{1}{m} \sum_{i=1}^{m} \hat{\text{SE}}_i^2} (within-imputation variance)
 \item \eqn{B = \frac{1}{m-1} \sum_{i=1}^{m} (\hat{\beta}_i - \bar{Q})^2} (between-imputation variance)
 \item \eqn{T = \bar{U} + \left(1 + \frac{1}{m}\right) B} (total variance)
-\item Degrees of freedom: \eqn{\nu = (m-1) \left(1 + \frac{\bar{U}}{(1+1/m) B}\right)^2}
+\item Degrees of freedom (Barnard & Rubin 1999 small-sample adjustment):
+with \eqn{\lambda = (1+1/m) B / T}, \eqn{\nu_{old} = (m-1)/\lambda^2},
+complete-data df \eqn{\nu_{com} = n - p} (observations minus fixed
+effects, as \code{mice::pool()} uses for a GLM) and
+\eqn{\nu_{obs} = \frac{\nu_{com}+1}{\nu_{com}+3}\nu_{com}(1-\lambda)},
+\eqn{\nu = \nu_{old}\nu_{obs}/(\nu_{old}+\nu_{obs})}. It never exceeds
+\eqn{\nu_{com}} and reduces to Rubin's (1987) \eqn{\nu_{old}} as
+\eqn{\nu_{com} \to \infty}.
 \item Fraction of missing information: \eqn{\text{FMI} = \frac{B + B/m}{T}}
 }
 }

@@ -10,7 +10,9 @@ mysterycall_bootstrap_predictor_stability(
   predictors,
   n_boot = 100,
   p_threshold = 0.05,
-  family = "binomial"
+  family = "binomial",
+  cluster = NULL,
+  seed = NULL
 )
 }
 \arguments{
@@ -24,12 +26,28 @@ mysterycall_bootstrap_predictor_stability(
 
 \item{p_threshold}{Numeric. Alpha level to define significance/retention (default is 0.05).}
 
-\item{family}{Character. Model family: \code{"poisson"}, \code{"nbinom"}, or \code{"binomial"}. Default is \code{"binomial"}.}
+\item{family}{Character. Model family: \code{"binomial"} (default) or \code{"poisson"}.}
+
+\item{cluster}{Character or \code{NULL}. Optional cluster column (e.g. practice or
+physician ID). When given, whole clusters are resampled with replacement
+instead of individual rows, so within-cluster correlation is preserved.}
+
+\item{seed}{Integer or \code{NULL}. When given, the resampling is reproducible
+and the caller's random-number state is left untouched.}
 }
 \value{
-A data frame containing the retention frequency (percentage) for each predictor.
+A data frame with \code{Predictor}, \code{Retention_Count},
+\code{Retention_Frequency} (percent of successful fits) and \code{N_Success}.
 }
 \description{
 Draws bootstrap resamples from the data, fits a model, and calculates the percentage of times
 each predictor is retained as statistically significant to assess model stability.
+}
+\details{
+A predictor is "retained" in a replicate when its smallest
+coefficient p-value is below \code{p_threshold}. Coefficients are matched to
+predictors through the model's term mapping, so a factor's level
+coefficients count for that factor only (\code{"age"} never matches
+\code{"age_cat"}). Replicates whose fit fails are dropped, and retention is a
+percentage of the successful fits (\code{N_Success}), not of \code{n_boot}.
 }
