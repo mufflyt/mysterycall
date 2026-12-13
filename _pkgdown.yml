@@ -669,6 +669,7 @@ reference:
     contents:
       - mysterycall_simple_effects
       - mysterycall_two_arm_rate
+      - mysterycall_rate_table
       - mysterycall_verify_documents
       - mysterycall_use_verify_documents_ci
       - mysterycall_agrees_at_precision

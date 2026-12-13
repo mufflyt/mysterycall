@@ -37,6 +37,7 @@ Other table helpers:
 \code{\link[=mysterycall_format_pct]{mysterycall_format_pct()}},
 \code{\link[=mysterycall_max_table]{mysterycall_max_table()}},
 \code{\link[=mysterycall_model_table]{mysterycall_model_table()}},
+\code{\link[=mysterycall_rate_table]{mysterycall_rate_table()}},
 \code{\link[=mysterycall_table_percentages]{mysterycall_table_percentages()}},
 \code{\link[=mysterycall_table_proportion]{mysterycall_table_proportion()}},
 \code{\link[=mysterycall_two_arm_rate]{mysterycall_two_arm_rate()}},
