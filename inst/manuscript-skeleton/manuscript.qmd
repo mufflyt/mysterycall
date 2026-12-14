@@ -1,0 +1,62 @@
+---
+title: "Mystery-caller study"
+format: html
+execute:
+  error: false
+  cache: false
+params:
+  run_id: null
+  unit: null
+  ledger_path: null
+  expected_initial: null
+  expected_final: null
+  figure_dir: "figures"
+---
+
+```{r}
+#| label: participant-flow
+#| include: false
+flow <- mysterycall::mysterycall_participant_flow(
+  ledger_path = params$ledger_path,
+  run_id = params$run_id,
+  unit = params$unit,
+  expected_initial = params$expected_initial,
+  expected_final = params$expected_final,
+  save_dir = params$figure_dir
+)
+base::stopifnot(base::isTRUE(flow$spec$closed))
+```
+
+## Abstract
+
+TODO: Generate from validated analytical artifacts.
+
+## Introduction
+
+TODO: Rationale and prespecified objectives.
+
+## Methods
+
+TODO: Design, eligibility, sampling, recruitment, prospective power,
+analytical units, outcomes, missingness, statistical models, ethics.
+
+## Results
+
+```{r}
+#| label: fig-participant-flow
+#| fig-cap: "Audited participant flow."
+#| echo: false
+base::print(flow$plot)
+```
+
+TODO: Recruitment, denominators, descriptive and inferential estimates.
+
+## Discussion
+
+TODO: Interpretation, limitations, generalizability.
+
+## Certification
+
+This development template is **not scientifically certified**. Rendering
+does not constitute certification. See CERTIFICATION.md for required
+evidence and outstanding integration work.
