@@ -11,6 +11,7 @@ params:
   expected_initial: null
   expected_final: null
   figure_dir: "figures"
+  journal: "default"
 ---
 
 ```{r}
@@ -22,7 +23,8 @@ flow <- mysterycall::mysterycall_participant_flow(
   unit = params$unit,
   expected_initial = params$expected_initial,
   expected_final = params$expected_final,
-  save_dir = params$figure_dir
+  save_dir = params$figure_dir,
+  journal = params$journal
 )
 base::stopifnot(base::isTRUE(flow$spec$closed))
 ```
