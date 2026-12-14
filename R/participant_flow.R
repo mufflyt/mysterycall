@@ -12,6 +12,8 @@
 #' @param journal Figure profile; journal rules do not change counts.
 #' @param analysis_ids Optional named list of actual model-frame IDs.
 #' @param parent_ids Independently audited IDs of the terminal cohort.
+#' @param models Named fitted models with stable IDs as model-frame row names.
+#' @param exclusion_reasons Named list of ID-named reason vectors.
 #' @return Invisibly, a list containing the specification, plot and ledger.
 #' @export
 mysterycall_participant_flow <- function(
@@ -19,7 +21,8 @@ mysterycall_participant_flow <- function(
     save_dir = NULL, title = "Participant flow",
     width = 9, height = 11, dpi = 600,
     journal = c("default", "obstetrics_gynecology", "laryngoscope"),
-    analysis_ids = NULL, parent_ids = NULL) {
+    analysis_ids = NULL, parent_ids = NULL,
+    models = NULL, exclusion_reasons = NULL) {
   journal <- base::match.arg(journal)
   # Conservative internal export defaults, not mandated journal sizes.
   if (journal != "default") {
@@ -80,6 +83,14 @@ mysterycall_participant_flow <- function(
       plot.background = ggplot2::element_rect(fill = "white",
                                                colour = NA))
   }
+  if (!base::is.null(models)) {
+    if (!base::is.null(analysis_ids)) {
+      base::stop("Supply models or analysis IDs, not both.")
+    }
+    analysis_ids <- base::lapply(models, function(model) {
+      base::rownames(stats::model.frame(model))
+    })
+  }
   branches <- NULL
   if (!base::is.null(analysis_ids) || !base::is.null(parent_ids)) {
     valid_ids <- function(ids) {
@@ -103,6 +114,23 @@ mysterycall_participant_flow <- function(
       analysis = base::names(analysis_ids),
       included = base::lengths(analysis_ids),
       not_analyzed = expected_final - base::lengths(analysis_ids))
+    if (!base::is.null(exclusion_reasons)) {
+      if (!base::setequal(base::names(exclusion_reasons),
+                          base::names(analysis_ids))) {
+        base::stop("Missing outcome exclusion reasons.")
+      }
+      for (nm in base::names(analysis_ids)) {
+        reasons <- exclusion_reasons[[nm]]
+        omitted <- base::setdiff(parent_ids, analysis_ids[[nm]])
+        if (!base::is.character(reasons) ||
+            base::anyDuplicated(base::names(reasons)) ||
+            !base::setequal(base::names(reasons), omitted) ||
+            base::anyNA(reasons) ||
+            base::any(!base::nzchar(base::trimws(reasons)))) {
+          base::stop("Outcome exclusion reasons do not reconcile: ", nm)
+        }
+      }
+    }
     branch_labels <- base::sprintf(
       "%s: analyzed %s; not analyzed %s",
       branches$analysis, .fmt_count(branches$included),
@@ -111,6 +139,17 @@ mysterycall_participant_flow <- function(
       caption = base::paste(
         "Outcome-specific populations (may overlap):",
         base::paste(branch_labels, collapse = "\\n"), sep = "\\n"))
+    if (!base::is.null(exclusion_reasons)) {
+      detail <- base::vapply(base::names(analysis_ids), function(nm) {
+        counts <- base::table(exclusion_reasons[[nm]])
+        base::paste(base::paste0(base::names(counts), ": ",
+                                 base::as.integer(counts)), collapse = "; ")
+      }, character(1))
+      plot <- plot + ggplot2::labs(caption = base::paste(
+        "Outcome-specific populations (may overlap):",
+        base::paste(branch_labels, detail, sep = " — ",
+                    collapse = "\\n"), sep = "\\n"))
+    }
     base::message("Validated outcome-specific model-frame membership.")
   }
   paths <- character()
