@@ -1,3 +1,16 @@
+# mysterycall 1.7.1.9000 (development version)
+
+## Reporting safeguards
+
+- New `mysterycall_rate_table()`: event rates in every cell of a two-way layout
+  (for example, refusals by insurance and practice ownership) over ONE shared
+  logical denominator, with a required plain-language `denominator_label` that
+  is printed above the table. It refuses an unnamed denominator, an event
+  outside the denominator, missing values inside it, and an empty cell. It
+  closes the gap that `mysterycall_two_arm_rate()` leaves for more than two
+  arms: a rate printed for one group beside "none" for another, with no
+  denominator stated for the second. Additive; nothing existing changes.
+
 # mysterycall 1.7.1
 
 ## What changes numerically, and when
