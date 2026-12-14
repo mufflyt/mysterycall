@@ -22,6 +22,7 @@ Other data integrity:
 \code{\link[=.mc_geocode_point]{.mc_geocode_point()}},
 \code{\link[=.mc_state_to_abbr]{.mc_state_to_abbr()}},
 \code{\link{mc-census-vintage}},
+\code{\link[=mysterycall_apply_adjudication]{mysterycall_apply_adjudication()}},
 \code{\link[=mysterycall_assign_area_covariates]{mysterycall_assign_area_covariates()}},
 \code{\link[=mysterycall_categorize_wait]{mysterycall_categorize_wait()}},
 \code{\link[=mysterycall_clean_zip]{mysterycall_clean_zip()}},

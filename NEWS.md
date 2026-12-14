@@ -1,5 +1,30 @@
 # mysterycall 1.7.1.9000 (development version)
 
+## Fielding and analysis guards (lessons from a matched-pair audit)
+
+Each closes a gap that damaged, or nearly damaged, a completed study. All are
+additive.
+
+- New `mysterycall_protocol_deviations()`: for a two-call crossover audit,
+  flags per call whether the arm called first was the arm assigned to go first,
+  same-day calls, calls closer together than the minimum gap, a missing call
+  time, a missing caller, and calls outside the calling window, and returns a
+  ledger by arm and group. Run it during fielding. In the study it comes from,
+  the randomised order was never followed and that was found only at analysis.
+- New `mysterycall_eligible_pairs()`: the pairs in which every member is
+  eligible, decided on the complete data. `rows_per_pair` is required, so data
+  from which calls have already been excluded are refused; decided afterwards,
+  a pair whose ineligible member has no surviving row is let in (181 pairs
+  admitted where the plan declared 156).
+- New `mysterycall_apply_adjudication()`: retires a duplicate record or
+  excludes a call only on a signed ledger entry (reason, name, date), keeps the
+  original exclusion code, and refuses an unresolved duplicate or an unsigned
+  entry. It never chooses between records.
+- New `mysterycall_check_seeds()`: scans R, R Markdown and Quarto sources for
+  random draws not covered by a seed (no seed in the file, a top-level draw
+  before the seed, a test block without its own seed, a call to a function
+  whose seed defaults to `NULL`). Text scan; runs nothing.
+
 ## Reporting safeguards
 
 - New `mysterycall_rate_table()`: event rates in every cell of a two-way layout

@@ -690,6 +690,10 @@ reference:
       assignment, and combined fields that do not round-trip.
     contents:
       - mysterycall_check_design
+      - mysterycall_protocol_deviations
+      - mysterycall_eligible_pairs
+      - mysterycall_apply_adjudication
+      - mysterycall_check_seeds
       - mysterycall_report_effect
       - mysterycall_check_unit_ids
       - mysterycall_percent_table

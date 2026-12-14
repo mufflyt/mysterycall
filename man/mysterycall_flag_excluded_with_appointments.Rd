@@ -66,11 +66,14 @@ mysterycall_flag_excluded_with_appointments(df, output_dir = NA)
 complementary check.
 
 Other quality control:
+\code{\link[=mysterycall_check_seeds]{mysterycall_check_seeds()}},
 \code{\link[=mysterycall_clean_medicaid_col]{mysterycall_clean_medicaid_col()}},
 \code{\link[=mysterycall_dedup_by_insurance]{mysterycall_dedup_by_insurance()}},
+\code{\link[=mysterycall_eligible_pairs]{mysterycall_eligible_pairs()}},
 \code{\link[=mysterycall_flag_exclusion_discrepancy]{mysterycall_flag_exclusion_discrepancy()}},
 \code{\link[=mysterycall_flag_included_na_appointments]{mysterycall_flag_included_na_appointments()}},
 \code{\link[=mysterycall_flag_repeat_physicians]{mysterycall_flag_repeat_physicians()}},
-\code{\link[=mysterycall_guard_contaminated_wait]{mysterycall_guard_contaminated_wait()}}
+\code{\link[=mysterycall_guard_contaminated_wait]{mysterycall_guard_contaminated_wait()}},
+\code{\link[=mysterycall_protocol_deviations]{mysterycall_protocol_deviations()}}
 }
 \concept{quality control}

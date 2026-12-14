@@ -63,11 +63,14 @@ mysterycall_dedup_by_insurance(df, output_dir = NA)
 \code{\link[=mysterycall_preflight_check]{mysterycall_preflight_check()}} for broader pre-analysis validation.
 
 Other quality control:
+\code{\link[=mysterycall_check_seeds]{mysterycall_check_seeds()}},
 \code{\link[=mysterycall_clean_medicaid_col]{mysterycall_clean_medicaid_col()}},
+\code{\link[=mysterycall_eligible_pairs]{mysterycall_eligible_pairs()}},
 \code{\link[=mysterycall_flag_excluded_with_appointments]{mysterycall_flag_excluded_with_appointments()}},
 \code{\link[=mysterycall_flag_exclusion_discrepancy]{mysterycall_flag_exclusion_discrepancy()}},
 \code{\link[=mysterycall_flag_included_na_appointments]{mysterycall_flag_included_na_appointments()}},
 \code{\link[=mysterycall_flag_repeat_physicians]{mysterycall_flag_repeat_physicians()}},
-\code{\link[=mysterycall_guard_contaminated_wait]{mysterycall_guard_contaminated_wait()}}
+\code{\link[=mysterycall_guard_contaminated_wait]{mysterycall_guard_contaminated_wait()}},
+\code{\link[=mysterycall_protocol_deviations]{mysterycall_protocol_deviations()}}
 }
 \concept{quality control}
