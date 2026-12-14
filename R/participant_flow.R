@@ -1,0 +1,80 @@
+#' Render an audited participant flow from a study ledger
+#'
+#' @param ledger_path CSV with step, label, remaining, excluded, reason,
+#'   unit, and run_id columns. First row has zero exclusions.
+#' @param run_id Expected study run identifier.
+#' @param unit Expected single analytical unit for this diagram.
+#' @param expected_initial,expected_final Independent audited cohort counts.
+#' @param save_dir Optional directory for timestamped figure and CSV copies.
+#' @param title Plot title.
+#' @param width,height Figure dimensions in inches.
+#' @param dpi Raster resolution.
+#' @return Invisibly, a list containing the specification, plot and ledger.
+#' @export
+mysterycall_participant_flow <- function(
+    ledger_path, run_id, unit, expected_initial, expected_final,
+    save_dir = NULL, title = "Participant flow",
+    width = 9, height = 11, dpi = 600) {
+  base::message("Reading flow ledger: ", ledger_path, "; run: ", run_id)
+  ledger <- utils::read.csv(ledger_path, stringsAsFactors = FALSE,
+                            colClasses = "character")
+  required <- c("step", "label", "remaining", "excluded", "reason",
+                "unit", "run_id")
+  if (!base::all(required %in% base::names(ledger)) ||
+      base::nrow(ledger) < 2L) {
+    base::stop("Incomplete flow ledger.", call. = FALSE)
+  }
+  if (base::length(unit) != 1L || base::length(run_id) != 1L ||
+      base::anyNA(c(unit, run_id)) || !base::all(base::nzchar(c(unit, run_id))) ||
+      !base::isTRUE(base::all(ledger$unit == unit &
+                              ledger$run_id == run_id))) {
+    base::stop("Mixed or incorrect unit/run identifier.", call. = FALSE)
+  }
+  for (field in c("step", "remaining", "excluded")) {
+    vals <- base::suppressWarnings(base::as.numeric(ledger[[field]]))
+    if (base::any(!base::is.finite(vals) | vals < 0 |
+                  vals != base::trunc(vals))) {
+      base::stop("Invalid counts: ", field, call. = FALSE)
+    }
+    ledger[[field]] <- vals
+  }
+  ledger <- ledger[base::order(ledger$step), , drop = FALSE]
+  if (!base::all(ledger$step == base::seq_len(base::nrow(ledger))) ||
+      base::anyNA(ledger$label) ||
+      base::any(!base::nzchar(base::trimws(ledger$label))) ||
+      base::anyDuplicated(ledger$label) ||
+      ledger$excluded[1L] != 0 ||
+      !base::isTRUE(ledger$remaining[1L] == expected_initial) ||
+      !base::isTRUE(utils::tail(ledger$remaining, 1L) == expected_final)) {
+    base::stop("Ledger sequence or audited endpoints disagree.",
+               call. = FALSE)
+  }
+  if (base::anyNA(ledger$reason[-1L]) ||
+      base::any(!base::nzchar(base::trimws(ledger$reason[-1L])))) {
+    base::stop("Every transition needs an explicit reason.", call. = FALSE)
+  }
+  labels <- base::paste0(ledger$label, " (", unit, ")")
+  spine <- stats::setNames(ledger$remaining, labels)
+  exclusions <- base::lapply(base::seq.int(2L, base::nrow(ledger)),
+    function(i) stats::setNames(ledger$excluded[i], ledger$reason[i]))
+  base::names(exclusions) <- utils::head(labels, -1L)
+  spec <- mysterycall_flow_spec(spine, exclusions, assert = TRUE)
+  base::message("Validated all transitions and audited endpoints.")
+  plot <- mysterycall_strobe_diagram(spec, title = title)
+  paths <- character()
+  if (!base::is.null(save_dir)) {
+    base::dir.create(save_dir, recursive = TRUE, showWarnings = FALSE)
+    stamp <- base::format(base::Sys.time(), "%Y%m%d_%H%M%OS6")
+    stem <- base::file.path(save_dir, base::paste0("participant_flow_", stamp))
+    paths <- base::paste0(stem, c(".pdf", ".png", ".tiff", ".csv"))
+    for (path in paths[1:3]) {
+      ggplot2::ggsave(path, plot = plot, width = width, height = height,
+                      dpi = dpi, bg = "white")
+      base::message("Saved: ", base::normalizePath(path))
+    }
+    utils::write.csv(ledger, paths[4L], row.names = FALSE)
+    base::message("Saved: ", base::normalizePath(paths[4L]))
+  }
+  base::invisible(base::list(spec = spec, plot = plot, ledger = ledger,
+                            paths = paths))
+}
