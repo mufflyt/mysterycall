@@ -9,12 +9,22 @@
 #' @param title Plot title.
 #' @param width,height Figure dimensions in inches.
 #' @param dpi Raster resolution.
+#' @param journal Figure profile; journal rules do not change counts.
 #' @return Invisibly, a list containing the specification, plot and ledger.
 #' @export
 mysterycall_participant_flow <- function(
     ledger_path, run_id, unit, expected_initial, expected_final,
     save_dir = NULL, title = "Participant flow",
-    width = 9, height = 11, dpi = 600) {
+    width = 9, height = 11, dpi = 600,
+    journal = c("default", "obstetrics_gynecology", "laryngoscope")) {
+  journal <- base::match.arg(journal)
+  # Conservative internal export defaults, not mandated journal sizes.
+  if (journal != "default") {
+    if (base::missing(width)) width <- 7
+    if (base::missing(height)) height <- 9
+    if (base::missing(dpi)) dpi <- 1200
+  }
+  base::message("Figure journal profile: ", journal)
   base::message("Reading flow ledger: ", ledger_path, "; run: ", run_id)
   ledger <- utils::read.csv(ledger_path, stringsAsFactors = FALSE,
                             colClasses = "character")
@@ -61,11 +71,17 @@ mysterycall_participant_flow <- function(
   spec <- mysterycall_flow_spec(spine, exclusions, assert = TRUE)
   base::message("Validated all transitions and audited endpoints.")
   plot <- mysterycall_strobe_diagram(spec, title = title)
+  if (journal != "default") {
+    plot <- plot + ggplot2::theme(
+      text = ggplot2::element_text(family = "sans", colour = "black"),
+      plot.background = ggplot2::element_rect(fill = "white",
+                                               colour = NA))
+  }
   paths <- character()
   if (!base::is.null(save_dir)) {
     base::dir.create(save_dir, recursive = TRUE, showWarnings = FALSE)
     stamp <- base::format(base::Sys.time(), "%Y%m%d_%H%M%OS6")
-    stem <- base::file.path(save_dir, base::paste0("participant_flow_", stamp))
+    stem <- base::file.path(save_dir, base::paste0("participant_flow_", journal, "_", stamp))
     paths <- base::paste0(stem, c(".pdf", ".png", ".tiff", ".csv"))
     for (path in paths[1:3]) {
       ggplot2::ggsave(path, plot = plot, width = width, height = height,
@@ -76,5 +92,5 @@ mysterycall_participant_flow <- function(
     base::message("Saved: ", base::normalizePath(paths[4L]))
   }
   base::invisible(base::list(spec = spec, plot = plot, ledger = ledger,
-                            paths = paths))
+                            paths = paths, journal = journal))
 }
