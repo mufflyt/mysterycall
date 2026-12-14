@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">mysterycall</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.7.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.7.1.9000</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -106,9 +106,16 @@
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>Changelog</h1>
-      <small>Source: <a href="https://github.com/mufflyt/mysterycall/blob/v1.7.1/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
+      <small>Source: <a href="https://github.com/mufflyt/mysterycall/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="1.7.1.9000" id="mysterycall-1719000-development-version">mysterycall 1.7.1.9000 (development version)<a class="anchor" aria-label="anchor" href="#mysterycall-1719000-development-version"></a></h2>
+<div class="section level3">
+<h3 id="reporting-safeguards-1-7-1-9000">Reporting safeguards<a class="anchor" aria-label="anchor" href="#reporting-safeguards-1-7-1-9000"></a></h3>
+<ul><li>New <code><a href="../reference/mysterycall_rate_table.html">mysterycall_rate_table()</a></code>: event rates in every cell of a two-way layout (for example, refusals by insurance and practice ownership) over ONE shared logical denominator, with a required plain-language <code>denominator_label</code> that is printed above the table. It refuses an unnamed denominator, an event outside the denominator, missing values inside it, and an empty cell. It closes the gap that <code><a href="../reference/mysterycall_two_arm_rate.html">mysterycall_two_arm_rate()</a></code> leaves for more than two arms: a rate printed for one group beside “none” for another, with no denominator stated for the second. Additive; nothing existing changes.</li>
+</ul></div>
+</div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="1.7.1" id="mysterycall-171">mysterycall 1.7.1<a class="anchor" aria-label="anchor" href="#mysterycall-171"></a></h2>
 <div class="section level3">

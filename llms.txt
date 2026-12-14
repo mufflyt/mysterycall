@@ -1485,6 +1485,10 @@ and flow and call-grid accounting.
 - [`mysterycall_two_arm_rate()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_two_arm_rate.md)
   : Event rates in two arms over one shared denominator, with Fisher's
   exact test
+- [`mysterycall_rate_table()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_rate_table.md)
+  [`print(`*`<mysterycall_rate_table>`*`)`](https://mufflyt.github.io/mysterycall/reference/mysterycall_rate_table.md)
+  : Event rates in every cell of a design over one shared, named
+  denominator
 - [`mysterycall_verify_documents()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_verify_documents.md)
   : Check that printed numbers appear in every document and match the
   analysis

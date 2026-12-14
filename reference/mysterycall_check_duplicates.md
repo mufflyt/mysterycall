@@ -50,7 +50,7 @@ df <- data.frame(
 )
 mysterycall_check_duplicates(df, id_col = "physician_id", max_calls = 2L)
 #>   physician_id  call_date n_calls
-#> 1            A 2026-12-11       3
-#> 2            A 2026-12-12       3
-#> 3            A 2026-12-13       3
+#> 1            A 2026-12-14       3
+#> 2            A 2026-12-15       3
+#> 3            A 2026-12-16       3
 ```
