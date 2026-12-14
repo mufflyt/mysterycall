@@ -1137,6 +1137,15 @@ assignment, and combined fields that do not round-trip.
 
 - [`mysterycall_check_design()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_check_design.md)
   : Is a two-arm comparison paired, independent, or mixed?
+- [`mysterycall_protocol_deviations()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_protocol_deviations.md)
+  : Flag protocol deviations in a two-call crossover audit
+- [`mysterycall_eligible_pairs()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_eligible_pairs.md)
+  : Identify the pairs in which every member is eligible, before any row
+  is removed
+- [`mysterycall_apply_adjudication()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_apply_adjudication.md)
+  : Apply signed adjudication ledgers to call records
+- [`mysterycall_check_seeds()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_check_seeds.md)
+  : Find random draws that are not reproducible
 - [`mysterycall_report_effect()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_report_effect.md)
   : Report one model effect, with every number taken from the fitted
   model

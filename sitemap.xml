@@ -254,6 +254,7 @@
 <url><loc>https://mufflyt.github.io/mysterycall/reference/mysterycall_age.html</loc></url>
 <url><loc>https://mufflyt.github.io/mysterycall/reference/mysterycall_age_category.html</loc></url>
 <url><loc>https://mufflyt.github.io/mysterycall/reference/mysterycall_agrees_at_precision.html</loc></url>
+<url><loc>https://mufflyt.github.io/mysterycall/reference/mysterycall_apply_adjudication.html</loc></url>
 <url><loc>https://mufflyt.github.io/mysterycall/reference/mysterycall_apply_exclusion_crosswalk.html</loc></url>
 <url><loc>https://mufflyt.github.io/mysterycall/reference/mysterycall_appointment_obtained.html</loc></url>
 <url><loc>https://mufflyt.github.io/mysterycall/reference/mysterycall_as_logical_flag.html</loc></url>
@@ -298,6 +299,7 @@
 <url><loc>https://mufflyt.github.io/mysterycall/reference/mysterycall_check_normality.html</loc></url>
 <url><loc>https://mufflyt.github.io/mysterycall/reference/mysterycall_check_ratio_ci.html</loc></url>
 <url><loc>https://mufflyt.github.io/mysterycall/reference/mysterycall_check_resamples.html</loc></url>
+<url><loc>https://mufflyt.github.io/mysterycall/reference/mysterycall_check_seeds.html</loc></url>
 <url><loc>https://mufflyt.github.io/mysterycall/reference/mysterycall_check_stamps.html</loc></url>
 <url><loc>https://mufflyt.github.io/mysterycall/reference/mysterycall_check_unit_ids.html</loc></url>
 <url><loc>https://mufflyt.github.io/mysterycall/reference/mysterycall_check_zero_inflation.html</loc></url>
@@ -343,6 +345,7 @@
 <url><loc>https://mufflyt.github.io/mysterycall/reference/mysterycall_disparities_table.html</loc></url>
 <url><loc>https://mufflyt.github.io/mysterycall/reference/mysterycall_distribution_summary.html</loc></url>
 <url><loc>https://mufflyt.github.io/mysterycall/reference/mysterycall_download_file.html</loc></url>
+<url><loc>https://mufflyt.github.io/mysterycall/reference/mysterycall_eligible_pairs.html</loc></url>
 <url><loc>https://mufflyt.github.io/mysterycall/reference/mysterycall_enrich_npi.html</loc></url>
 <url><loc>https://mufflyt.github.io/mysterycall/reference/mysterycall_equation_figure.html</loc></url>
 <url><loc>https://mufflyt.github.io/mysterycall/reference/mysterycall_estimand_drift.html</loc></url>
@@ -537,6 +540,7 @@
 <url><loc>https://mufflyt.github.io/mysterycall/reference/mysterycall_progress_summary.html</loc></url>
 <url><loc>https://mufflyt.github.io/mysterycall/reference/mysterycall_progress_tracker.html</loc></url>
 <url><loc>https://mufflyt.github.io/mysterycall/reference/mysterycall_progress_update.html</loc></url>
+<url><loc>https://mufflyt.github.io/mysterycall/reference/mysterycall_protocol_deviations.html</loc></url>
 <url><loc>https://mufflyt.github.io/mysterycall/reference/mysterycall_provider_split_simulation.html</loc></url>
 <url><loc>https://mufflyt.github.io/mysterycall/reference/mysterycall_quality_tier.html</loc></url>
 <url><loc>https://mufflyt.github.io/mysterycall/reference/mysterycall_r2_sentence.html</loc></url>

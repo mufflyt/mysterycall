@@ -63,6 +63,7 @@ Other data integrity:
 [`.mc_healthgrades_ages()`](https://mufflyt.github.io/mysterycall/reference/dot-mc_healthgrades_ages.md),
 [`.mc_state_to_abbr()`](https://mufflyt.github.io/mysterycall/reference/dot-mc_state_to_abbr.md),
 [`mc-census-vintage`](https://mufflyt.github.io/mysterycall/reference/mc-census-vintage.md),
+[`mysterycall_apply_adjudication()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_apply_adjudication.md),
 [`mysterycall_assign_area_covariates()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_assign_area_covariates.md),
 [`mysterycall_clean_zip()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_clean_zip.md),
 [`mysterycall_flag_near_duplicate_keys()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_flag_near_duplicate_keys.md),
