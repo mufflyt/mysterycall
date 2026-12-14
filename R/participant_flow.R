@@ -10,13 +10,16 @@
 #' @param width,height Figure dimensions in inches.
 #' @param dpi Raster resolution.
 #' @param journal Figure profile; journal rules do not change counts.
+#' @param analysis_ids Optional named list of actual model-frame IDs.
+#' @param parent_ids Independently audited IDs of the terminal cohort.
 #' @return Invisibly, a list containing the specification, plot and ledger.
 #' @export
 mysterycall_participant_flow <- function(
     ledger_path, run_id, unit, expected_initial, expected_final,
     save_dir = NULL, title = "Participant flow",
     width = 9, height = 11, dpi = 600,
-    journal = c("default", "obstetrics_gynecology", "laryngoscope")) {
+    journal = c("default", "obstetrics_gynecology", "laryngoscope"),
+    analysis_ids = NULL, parent_ids = NULL) {
   journal <- base::match.arg(journal)
   # Conservative internal export defaults, not mandated journal sizes.
   if (journal != "default") {
@@ -77,6 +80,39 @@ mysterycall_participant_flow <- function(
       plot.background = ggplot2::element_rect(fill = "white",
                                                colour = NA))
   }
+  branches <- NULL
+  if (!base::is.null(analysis_ids) || !base::is.null(parent_ids)) {
+    valid_ids <- function(ids) {
+      base::is.character(ids) && !base::anyNA(ids) &&
+        base::all(base::nzchar(base::trimws(ids))) &&
+        !base::anyDuplicated(ids)
+    }
+    if (!valid_ids(parent_ids) ||
+        base::length(parent_ids) != expected_final ||
+        !base::is.list(analysis_ids) ||
+        !base::identical(base::sort(base::names(analysis_ids)),
+                         c("availability", "wait_time"))) {
+      base::stop("Invalid audited parent or analysis branches.")
+    }
+    for (ids in analysis_ids) {
+      if (!valid_ids(ids) || !base::all(ids %in% parent_ids)) {
+        base::stop("Invalid model-frame membership.")
+      }
+    }
+    branches <- base::data.frame(
+      analysis = base::names(analysis_ids),
+      included = base::lengths(analysis_ids),
+      not_analyzed = expected_final - base::lengths(analysis_ids))
+    branch_labels <- base::sprintf(
+      "%s: analyzed %s; not analyzed %s",
+      branches$analysis, .fmt_count(branches$included),
+      .fmt_count(branches$not_analyzed))
+    plot <- plot + ggplot2::labs(
+      caption = base::paste(
+        "Outcome-specific populations (may overlap):",
+        base::paste(branch_labels, collapse = "\\n"), sep = "\\n"))
+    base::message("Validated outcome-specific model-frame membership.")
+  }
   paths <- character()
   if (!base::is.null(save_dir)) {
     base::dir.create(save_dir, recursive = TRUE, showWarnings = FALSE)
@@ -92,5 +128,5 @@ mysterycall_participant_flow <- function(
     base::message("Saved: ", base::normalizePath(paths[4L]))
   }
   base::invisible(base::list(spec = spec, plot = plot, ledger = ledger,
-                            paths = paths, journal = journal))
+                            paths = paths, journal = journal, branches = branches))
 }
