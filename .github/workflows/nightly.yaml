@@ -1,13 +1,20 @@
 # Comprehensive nightly verification for mysterycall.
 #
-# Runs at 21:17 America/Denver every night, year-round.
+# Runs once a day on a single fixed UTC cron (04:17 UTC).
 #
-# GitHub cron is UTC only and has no DST handling, so a single expression
-# cannot hold a fixed local time: 21:17 MST is 04:17 UTC, but 21:17 MDT is
-# 03:17 UTC. Both are scheduled, and the `gate` job below drops whichever one
-# did not land on the 21:00 hour in Denver. The cost is one no-op run per day;
-# the benefit is that the suite fires at the same local time in July as in
-# January, instead of sliding an hour twice a year.
+# History: the nightly used two crons (03:17 and 04:17 UTC) and a `gate` job
+# that ran the heavy jobs only when the job executed during the Denver 21:00
+# hour, to hold a fixed LOCAL time across DST. GitHub starts scheduled runs
+# whenever it has capacity -- routinely hours late (measured over 30 days: a
+# median delay of ~10 min, but 31% of runs over an hour, up to ~22 h) -- so the
+# execution-hour test missed the window on roughly a third of nights and
+# silently skipped every heavy job (an 8-night stretch, Dec 2-11 2026, ran
+# nothing at all). Worse, a run delayed across a March/November DST switch reads
+# the wrong offset, so any offset-based gate can MISS the real run and fire a
+# DUPLICATE. A fixed local time is not an operational requirement for a
+# verification suite; running once a day is. One fixed UTC cron delivers that
+# with no gate, no DST logic and no duplicate/miss hazard. The local clock
+# drifts one hour across DST (21:17 MST / 22:17 MDT); that is immaterial.
 #
 # Every job is independent and reports its own result. The `summary` job
 # aggregates them, writes a table to the run summary, and opens a single
@@ -20,12 +27,11 @@
 
 on:
   schedule:
-    - cron: '17 3 * * *'   # 21:17 MDT (summer, UTC-6)
-    - cron: '17 4 * * *'   # 21:17 MST (winter, UTC-7)
+    - cron: '17 4 * * *'   # 04:17 UTC daily (~21:17 MST / 22:17 MDT). Fixed UTC, no DST gate.
   workflow_dispatch:
     inputs:
       skip_gate:
-        description: 'Run regardless of local time (manual runs always run)'
+        description: 'Deprecated no-op. The nightly no longer gates and always runs; kept so existing dispatch calls that still pass this input stay valid.'
         type: boolean
         default: true
 
@@ -45,7 +51,13 @@ env:
 
 jobs:
   # ---------------------------------------------------------------------------
-  # 0. Scheduling gate: keep only the cron that fired at 21:00 in Denver.
+  # 0. Scheduling context (no longer a time gate). A single daily UTC cron
+  #    drives the nightly, so there is nothing to select: every scheduled or
+  #    manual run proceeds. This job stays as the one place that records the
+  #    local time for the summary and as a single pass-through the heavy jobs
+  #    depend on; it makes no time-based decision. The old version gated on the
+  #    Denver execution hour, which silently skipped every heavy job whenever
+  #    GitHub started the run late -- see the file header for the full rationale.
   # ---------------------------------------------------------------------------
   gate:
     runs-on: ubuntu-latest
@@ -58,25 +70,9 @@ jobs:
         shell: bash
         run: |
           local_time=$(TZ=America/Denver date '+%Y-%m-%d %H:%M %Z')
-          hour=$(TZ=America/Denver date '+%H')
           echo "local_time=$local_time" >> "$GITHUB_OUTPUT"
-
-          if [ "${{ github.event_name }}" != "schedule" ]; then
-            echo "Manual run; gate bypassed. Local time: $local_time"
-            echo "run=true" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-
-          # Match the hour, not the minute: GitHub can start a scheduled run
-          # several minutes late, which would defeat an exact 21:17 comparison.
-          if [ "$hour" = "21" ]; then
-            echo "Firing: local time is $local_time"
-            echo "run=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "Skipping: local time is $local_time, not the 21:00 hour."
-            echo "This is the off-season cron; the other one will fire correctly."
-            echo "run=false" >> "$GITHUB_OUTPUT"
-          fi
+          echo "run=true" >> "$GITHUB_OUTPUT"
+          echo "Nightly proceeding (event: ${{ github.event_name }}); local time: $local_time"
 
   # ---------------------------------------------------------------------------
   # 0b. Scientific contract. The estimand must not change silently, so the
