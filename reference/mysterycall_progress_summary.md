@@ -48,15 +48,15 @@ Other logging:
 ``` r
 tr <- mysterycall:::mysterycall_progress_tracker(c("Geocode", "Validate"), update_every = 1e9)
 mysterycall:::mysterycall_progress_start(tr, "Geocode")
-#> [00:51:33] Started Geocode
-#> [00:51:33] Progress: 0/2 steps complete (0.0%)
+#> [12:33:00] Started Geocode
+#> [12:33:00] Progress: 0/2 steps complete (0.0%)
 mysterycall:::mysterycall_progress_finish(tr, "Geocode", score = 0.95)
-#> [00:51:33] Completed Geocode (high)
-#> [00:51:33] Progress: 1/2 steps complete (50.0%)
+#> [12:33:00] Completed Geocode (high)
+#> [12:33:00] Progress: 1/2 steps complete (50.0%)
 mysterycall:::mysterycall_progress_summary(tr)
 #> # A tibble: 2 × 6
 #>   step     status    started_at          finished_at         quality note 
 #>   <chr>    <fct>     <dttm>              <dttm>              <chr>   <chr>
-#> 1 Geocode  completed 2026-12-14 00:51:33 2026-12-14 00:51:33 high    NA   
+#> 1 Geocode  completed 2026-12-20 12:33:00 2026-12-20 12:33:00 high    NA   
 #> 2 Validate pending   NA                  NA                  NA      NA   
 ```

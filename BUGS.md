@@ -389,7 +389,7 @@ insurance from a real input column.
 counts fixed params only, ignoring effective df from random intercepts →
 φ is approximate for GLMMs. Not a wrong-output bug; add a `@section`
 caveat or use
-[`DHARMa::testDispersion`](https://rdrr.io/pkg/DHARMa/man/testDispersion.html)
+[`DHARMa::testDispersion`](https://florianhartig.github.io/DHARMa/reference/testDispersion.html)
 for mixed models.
 
 ------------------------------------------------------------------------

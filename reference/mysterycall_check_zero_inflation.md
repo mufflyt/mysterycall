@@ -1,7 +1,7 @@
 # Test for zero-inflation in a fitted count model
 
 Uses
-[`DHARMa::testZeroInflation()`](https://rdrr.io/pkg/DHARMa/man/testZeroInflation.html)
+[`DHARMa::testZeroInflation()`](https://florianhartig.github.io/DHARMa/reference/testZeroInflation.html)
 to assess whether the observed count of zeros in the outcome is higher
 than expected under the fitted distribution. Applicable to both
 [`mysterycall_poisson_model()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_poisson_model.md)

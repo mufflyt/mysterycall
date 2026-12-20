@@ -118,7 +118,7 @@ unavailable or use_dharma = FALSE."><meta property="og:image" content="https://g
 
     <div class="ref-description section level2">
     <p>When DHARMa is installed (recommended), uses randomized quantile residuals
-via <code><a href="https://rdrr.io/pkg/DHARMa/man/simulateResiduals.html" class="external-link">DHARMa::simulateResiduals()</a></code> - the current gold standard for diagnosing
+via <code><a href="https://florianhartig.github.io/DHARMa/reference/simulateResiduals.html" class="external-link">DHARMa::simulateResiduals()</a></code> - the current gold standard for diagnosing
 GLMMs. Falls back to Pearson residual ggplot2 panels when DHARMa is
 unavailable or <code>use_dharma = FALSE</code>.</p>
     </div>
@@ -145,13 +145,13 @@ or a bare <code>glm</code>, <code>glmerMod</code>, <code>glmmTMB</code>, or <cod
 
 <dt id="arg-use-dharma">use_dharma<a class="anchor" aria-label="anchor" href="#arg-use-dharma"></a></dt>
 <dd><p>Logical. When <code>TRUE</code> (default) and DHARMa is installed,
-uses <code><a href="https://rdrr.io/pkg/DHARMa/man/simulateResiduals.html" class="external-link">DHARMa::simulateResiduals()</a></code> for residual diagnostics. Set to
+uses <code><a href="https://florianhartig.github.io/DHARMa/reference/simulateResiduals.html" class="external-link">DHARMa::simulateResiduals()</a></code> for residual diagnostics. Set to
 <code>FALSE</code> to force the Pearson residual ggplot2 panels.</p></dd>
 
 
 <dt id="arg-n-sim">n_sim<a class="anchor" aria-label="anchor" href="#arg-n-sim"></a></dt>
 <dd><p>Integer. Number of simulations passed to
-<code><a href="https://rdrr.io/pkg/DHARMa/man/simulateResiduals.html" class="external-link">DHARMa::simulateResiduals()</a></code>. Higher values give smoother distributions
+<code><a href="https://florianhartig.github.io/DHARMa/reference/simulateResiduals.html" class="external-link">DHARMa::simulateResiduals()</a></code>. Higher values give smoother distributions
 at the cost of time. Default <code>250L</code>.</p></dd>
 
 
@@ -162,7 +162,7 @@ plots are always returned, never auto-drawn).</p></dd>
 
 
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
-<dd><p>Additional arguments forwarded to <code><a href="https://rdrr.io/pkg/DHARMa/man/simulateResiduals.html" class="external-link">DHARMa::simulateResiduals()</a></code>
+<dd><p>Additional arguments forwarded to <code><a href="https://florianhartig.github.io/DHARMa/reference/simulateResiduals.html" class="external-link">DHARMa::simulateResiduals()</a></code>
 (DHARMa path only).</p></dd>
 
 </dl></div>
@@ -170,8 +170,8 @@ plots are always returned, never auto-drawn).</p></dd>
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p><strong>DHARMa path</strong> (<code>use_dharma = TRUE</code> and DHARMa installed):
 Returns the <code>DHARMaResiduals</code> simulation object invisibly. Pass it to
-<code><a href="https://rdrr.io/pkg/DHARMa/man/testZeroInflation.html" class="external-link">DHARMa::testZeroInflation()</a></code>, <code><a href="https://rdrr.io/pkg/DHARMa/man/testDispersion.html" class="external-link">DHARMa::testDispersion()</a></code>, or
-<code><a href="https://rdrr.io/pkg/DHARMa/man/testTemporalAutocorrelation.html" class="external-link">DHARMa::testTemporalAutocorrelation()</a></code> for targeted diagnostics.</p>
+<code><a href="https://florianhartig.github.io/DHARMa/reference/testZeroInflation.html" class="external-link">DHARMa::testZeroInflation()</a></code>, <code><a href="https://florianhartig.github.io/DHARMa/reference/testDispersion.html" class="external-link">DHARMa::testDispersion()</a></code>, or
+<code><a href="https://florianhartig.github.io/DHARMa/reference/testTemporalAutocorrelation.html" class="external-link">DHARMa::testTemporalAutocorrelation()</a></code> for targeted diagnostics.</p>
 <p><strong>Pearson path</strong> (<code>use_dharma = FALSE</code> or DHARMa not installed):
 Returns a named list of three <code>ggplot</code> objects:</p><dl><dt><code>residuals_vs_fitted</code></dt>
 <dd><p>Pearson residuals vs. fitted values.</p></dd>
@@ -186,7 +186,7 @@ Returns a named list of three <code>ggplot</code> objects:</p><dl><dt><code>resi
 </dl></div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
-    <div class="dont-index"><p><code><a href="https://rdrr.io/pkg/DHARMa/man/simulateResiduals.html" class="external-link">DHARMa::simulateResiduals()</a></code> for the simulation engine;
+    <div class="dont-index"><p><code><a href="https://florianhartig.github.io/DHARMa/reference/simulateResiduals.html" class="external-link">DHARMa::simulateResiduals()</a></code> for the simulation engine;
 <code><a href="mysterycall_check_zero_inflation.html">mysterycall_check_zero_inflation()</a></code> for a targeted zero-inflation test;
 <code><a href="mysterycall_poisson_model.html">mysterycall_poisson_model()</a></code> / <code><a href="mysterycall_nb_model.html">mysterycall_nb_model()</a></code> to fit the model;
 <code><a href="mysterycall_save_plot.html">mysterycall_save_plot()</a></code> to write Pearson-path plots to disk.</p>

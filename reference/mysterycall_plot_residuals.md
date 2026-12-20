@@ -2,7 +2,7 @@
 
 When DHARMa is installed (recommended), uses randomized quantile
 residuals via
-[`DHARMa::simulateResiduals()`](https://rdrr.io/pkg/DHARMa/man/simulateResiduals.html) -
+[`DHARMa::simulateResiduals()`](https://florianhartig.github.io/DHARMa/reference/simulateResiduals.html) -
 the current gold standard for diagnosing GLMMs. Falls back to Pearson
 residual ggplot2 panels when DHARMa is unavailable or
 `use_dharma = FALSE`.
@@ -29,14 +29,14 @@ mysterycall_plot_residuals(
 - use_dharma:
 
   Logical. When `TRUE` (default) and DHARMa is installed, uses
-  [`DHARMa::simulateResiduals()`](https://rdrr.io/pkg/DHARMa/man/simulateResiduals.html)
+  [`DHARMa::simulateResiduals()`](https://florianhartig.github.io/DHARMa/reference/simulateResiduals.html)
   for residual diagnostics. Set to `FALSE` to force the Pearson residual
   ggplot2 panels.
 
 - n_sim:
 
   Integer. Number of simulations passed to
-  [`DHARMa::simulateResiduals()`](https://rdrr.io/pkg/DHARMa/man/simulateResiduals.html).
+  [`DHARMa::simulateResiduals()`](https://florianhartig.github.io/DHARMa/reference/simulateResiduals.html).
   Higher values give smoother distributions at the cost of time. Default
   `250L`.
 
@@ -49,17 +49,17 @@ mysterycall_plot_residuals(
 - ...:
 
   Additional arguments forwarded to
-  [`DHARMa::simulateResiduals()`](https://rdrr.io/pkg/DHARMa/man/simulateResiduals.html)
+  [`DHARMa::simulateResiduals()`](https://florianhartig.github.io/DHARMa/reference/simulateResiduals.html)
   (DHARMa path only).
 
 ## Value
 
 **DHARMa path** (`use_dharma = TRUE` and DHARMa installed): Returns the
 `DHARMaResiduals` simulation object invisibly. Pass it to
-[`DHARMa::testZeroInflation()`](https://rdrr.io/pkg/DHARMa/man/testZeroInflation.html),
-[`DHARMa::testDispersion()`](https://rdrr.io/pkg/DHARMa/man/testDispersion.html),
+[`DHARMa::testZeroInflation()`](https://florianhartig.github.io/DHARMa/reference/testZeroInflation.html),
+[`DHARMa::testDispersion()`](https://florianhartig.github.io/DHARMa/reference/testDispersion.html),
 or
-[`DHARMa::testTemporalAutocorrelation()`](https://rdrr.io/pkg/DHARMa/man/testTemporalAutocorrelation.html)
+[`DHARMa::testTemporalAutocorrelation()`](https://florianhartig.github.io/DHARMa/reference/testTemporalAutocorrelation.html)
 for targeted diagnostics.
 
 **Pearson path** (`use_dharma = FALSE` or DHARMa not installed): Returns
@@ -79,7 +79,7 @@ a named list of three `ggplot` objects:
 
 ## See also
 
-[`DHARMa::simulateResiduals()`](https://rdrr.io/pkg/DHARMa/man/simulateResiduals.html)
+[`DHARMa::simulateResiduals()`](https://florianhartig.github.io/DHARMa/reference/simulateResiduals.html)
 for the simulation engine;
 [`mysterycall_check_zero_inflation()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_check_zero_inflation.md)
 for a targeted zero-inflation test;

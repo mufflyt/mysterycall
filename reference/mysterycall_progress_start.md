@@ -56,6 +56,6 @@ Other logging:
 ``` r
 tr <- mysterycall:::mysterycall_progress_tracker(c("Geocode", "Validate"), update_every = 1e9)
 mysterycall:::mysterycall_progress_start(tr, "Geocode")
-#> [00:51:32] Started Geocode
-#> [00:51:32] Progress: 0/2 steps complete (0.0%)
+#> [12:32:59] Started Geocode
+#> [12:32:59] Progress: 0/2 steps complete (0.0%)
 ```

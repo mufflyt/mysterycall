@@ -154,7 +154,7 @@ this by treating low residual phi as expected for negative-binomial and
 mixed models (dispersion absorbed by the NB variance or random
 intercepts) rather than as overfitting. For a formal simulation-based
 check on a GLMM, prefer
-[`DHARMa::testDispersion()`](https://rdrr.io/pkg/DHARMa/man/testDispersion.html).
+[`DHARMa::testDispersion()`](https://florianhartig.github.io/DHARMa/reference/testDispersion.html).
 
 ## See also
 

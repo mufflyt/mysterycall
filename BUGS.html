@@ -365,7 +365,7 @@
 </div>
 <div class="section level3">
 <h3 id="id_4--overdispersion_testr--φ-ignores-random-effect-df-for-glmms-doc-caveat">4 — <code>overdispersion_test.R</code> — φ ignores random-effect df for GLMMs (doc caveat)<a class="anchor" aria-label="anchor" href="#id_4--overdispersion_testr--%CF%86-ignores-random-effect-df-for-glmms-doc-caveat"></a></h3>
-<p><code><a href="https://rdrr.io/r/stats/df.residual.html" class="external-link">df.residual()</a></code> on <code>glmmTMB</code> counts fixed params only, ignoring effective df from random intercepts → φ is approximate for GLMMs. Not a wrong-output bug; add a <code>@section</code> caveat or use <code><a href="https://rdrr.io/pkg/DHARMa/man/testDispersion.html" class="external-link">DHARMa::testDispersion</a></code> for mixed models.</p>
+<p><code><a href="https://rdrr.io/r/stats/df.residual.html" class="external-link">df.residual()</a></code> on <code>glmmTMB</code> counts fixed params only, ignoring effective df from random intercepts → φ is approximate for GLMMs. Not a wrong-output bug; add a <code>@section</code> caveat or use <code><a href="https://florianhartig.github.io/DHARMa/reference/testDispersion.html" class="external-link">DHARMa::testDispersion</a></code> for mixed models.</p>
 <hr><hr></div>
 </div>
 </div>
