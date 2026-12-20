@@ -1,0 +1,135 @@
+# Nightly watchdog: detect SILENT skipping of the nightly verification suite.
+#
+# The nightly's own `summary` job reports failure when a gating job fails. It
+# cannot report the one failure mode that hurt us most: the whole suite being
+# skipped. When GitHub starts the scheduled run late the gate used to skip every
+# heavy job and the run still concluded "success" -- a green check over zero
+# verification. Even now, GitHub can simply drop a scheduled run, so no nightly
+# runs at all. Neither shows up as red anywhere.
+#
+# This workflow watches the nightly from the outside. Once a day it asks the
+# Actions API whether each expected heavy job actually COMPLETED (reached a
+# real conclusion, not "skipped" and not absent) in a nightly run within the
+# last 48 hours. If any expected job has not, it opens (or updates) an issue and
+# fails -- so a silently-skipped nightly becomes a visible red signal.
+#
+# It is deliberately independent of the nightly: its own cron, no shared gate,
+# no dependency on the nightly's outputs. It runs unconditionally; it has no
+# gate of its own to skip.
+
+on:
+  schedule:
+    - cron: '17 18 * * *'   # 18:17 UTC daily, ~14h after the 04:17 UTC nightly, leaving ample slack.
+  workflow_dispatch:
+    inputs:
+      window_hours:
+        description: 'How many hours back to require a completed nightly within.'
+        type: string
+        default: '48'
+
+name: nightly-watchdog
+
+permissions:
+  contents: read
+  actions: read
+  issues: write
+
+concurrency:
+  group: nightly-watchdog
+  cancel-in-progress: false
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check the nightly actually executed within the window
+        uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b # v7
+        with:
+          script: |
+            const WINDOW_HOURS = Number('${{ github.event.inputs.window_hours }}' || '48');
+            // Jobs the nightly must actually run. These are gating heavy jobs;
+            // "check" is matched by prefix because its name carries a matrix suffix.
+            const EXPECTED = [
+              'doc-drift', 'tests', 'vignettes', 'portability',
+              'study-integrity', 'check', 'coverage',
+            ];
+            const since = new Date(Date.now() - WINDOW_HOURS * 3600 * 1000);
+            const { owner, repo } = context.repo;
+
+            // Recent nightly runs (schedule or manual) created within the window.
+            const runs = await github.paginate(
+              github.rest.actions.listWorkflowRuns,
+              { owner, repo, workflow_id: 'nightly.yaml', per_page: 50,
+                created: `>=${since.toISOString()}` }
+            );
+
+            // For each expected job, the most recent run in which it COMPLETED
+            // (conclusion is a real terminal value, not skipped/cancelled/null).
+            const TERMINAL = new Set(['success', 'failure', 'timed_out']);
+            const completed = Object.fromEntries(EXPECTED.map(j => [j, null]));
+            let runsSeen = 0;
+
+            for (const run of runs) {
+              runsSeen++;
+              const jobs = await github.paginate(
+                github.rest.actions.listJobsForWorkflowRun,
+                { owner, repo, run_id: run.id, per_page: 50 }
+              );
+              for (const expected of EXPECTED) {
+                if (completed[expected]) continue;
+                const hit = jobs.find(j =>
+                  (j.name === expected || j.name.startsWith(expected + ' ')) &&
+                  TERMINAL.has(j.conclusion)
+                );
+                if (hit) completed[expected] = { run: run.id, at: run.run_started_at,
+                                                 job: hit.name, conclusion: hit.conclusion };
+              }
+            }
+
+            const missing = EXPECTED.filter(j => !completed[j]);
+            const lines = EXPECTED.map(j => completed[j]
+              ? `- \`${j}\`: completed (${completed[j].conclusion}) in run ${completed[j].run} at ${completed[j].at}`
+              : `- \`${j}\`: **NOT completed in the last ${WINDOW_HOURS}h**`);
+            core.info(`Nightly runs created in the last ${WINDOW_HOURS}h: ${runsSeen}`);
+            core.info(lines.join('\n'));
+
+            const label = 'nightly-watchdog';
+            const title = `Nightly verification not executing (${missing.length ? missing.join(', ') : 'recovered'})`;
+
+            if (missing.length === 0) {
+              core.info('OK: every expected nightly job completed within the window.');
+              // Close any open watchdog issue now that the nightly is executing again.
+              const open = await github.rest.issues.listForRepo(
+                { owner, repo, state: 'open', labels: label });
+              for (const iss of open.data) {
+                await github.rest.issues.createComment({ owner, repo, issue_number: iss.number,
+                  body: 'Recovered: every expected nightly job has completed within the window. Closing.' });
+                await github.rest.issues.update({ owner, repo, issue_number: iss.number, state: 'closed' });
+              }
+              return;
+            }
+
+            const body = [
+              `The nightly verification suite has not fully executed in the last ${WINDOW_HOURS} hours.`,
+              `This is detected from the outside, so it fires even when the nightly run itself reports success.`,
+              ``,
+              `**Nightly runs created in the window:** ${runsSeen}`,
+              ``,
+              ...lines,
+              ``,
+              `Likely cause: GitHub started the scheduled run late or dropped it, or a job was skipped by a gate.`,
+              `Run: ${context.serverUrl}/${owner}/${repo}/actions/runs/${context.runId}`,
+            ].join('\n');
+
+            // Reuse an open watchdog issue rather than opening one per day.
+            const existing = await github.rest.issues.listForRepo(
+              { owner, repo, state: 'open', labels: label });
+            if (existing.data.length) {
+              await github.rest.issues.createComment(
+                { owner, repo, issue_number: existing.data[0].number, body: `Still not executing.\n\n${body}` });
+            } else {
+              await github.rest.issues.create(
+                { owner, repo, title, body, labels: ['ci', label] });
+            }
+            core.setFailed(`Nightly did not fully execute within ${WINDOW_HOURS}h: missing ${missing.join(', ')}`);
