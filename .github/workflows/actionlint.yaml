@@ -1,0 +1,60 @@
+# Lints the GitHub Actions workflow files themselves.
+#
+# Why this exists: the only prior check on these YAML files was an ad-hoc
+# `yaml.safe_load` parse, which confirms the file is well-formed YAML but
+# catches none of the mistakes that actually break a workflow -- an
+# undefined `needs:` job, a typo'd runner label (`ubunto-latest`), an
+# expression referencing an output that does not exist, or a dangerous
+# shell bug in a `run:` block (e.g. `rm -rf $VAR/*` expanding to `/*`).
+# actionlint catches exactly that class, and runs shellcheck on every
+# `run:` block. It is pure regression prevention: the workflows are clean
+# today, and this keeps future edits from silently shipping a broken one.
+#
+# Only triggers when a workflow file changes, so it costs nothing otherwise.
+# shellcheck severity is pinned to `warning` so real bugs gate the build
+# while style-only info nits (e.g. SC2012 "use find instead of ls") do not.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/**'
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/**'
+  workflow_dispatch:
+
+name: actionlint
+
+permissions:
+  contents: read
+
+concurrency:
+  group: actionlint-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  actionlint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          fetch-depth: 1
+
+      - name: Install actionlint
+        # Pinned version; Go is preinstalled on the runner and verifies the
+        # download against the module checksum database.
+        run: go install github.com/rhysd/actionlint/cmd/actionlint@v1.7.12
+
+      - name: Confirm shellcheck is available
+        # Preinstalled on ubuntu-latest runners; actionlint auto-detects it.
+        # Fail loudly rather than silently skipping shell linting.
+        run: shellcheck --version
+
+      - name: Run actionlint
+        run: |
+          "$(go env GOPATH)/bin/actionlint" \
+            -color \
+            -shellcheck "shellcheck --severity=warning"
