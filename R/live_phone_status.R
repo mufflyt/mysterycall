@@ -10,8 +10,8 @@
 #' RPV Turbo returns a connected / disconnected status for mobile, traditional
 #' landline, and VoIP numbers, plus the carrier name and a mobile/landline
 #' indicator. It is the recommended service for physician-office numbers because
-#' it documents landline and VoIP coverage (see the package vignette for the
-#' vendor comparison).
+#' it documents US landline and VoIP coverage, which some alternatives leave
+#' unconfirmed for live status.
 #'
 #' @section Endpoint and credentials:
 #'   The RPV Turbo API is a single HTTP `GET` per number with query parameters
