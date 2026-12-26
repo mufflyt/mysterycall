@@ -100,6 +100,11 @@ A data frame containing the original rows plus:
 
   Logical flag for failed dialing outcomes.
 
+## See also
+
+Other phone_validation:
+[`mysterycall_live_phone_status()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_live_phone_status.md)
+
 ## Examples
 
 ``` r

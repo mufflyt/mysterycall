@@ -50,5 +50,5 @@ Other logging:
 
 ``` r
 mysterycall:::mysterycall_log_save(tempfile(fileext = ".csv"), n_rows = 42)
-#>   💾 Saved to: /tmp/RtmppZf6Kc/file1f57574cf24.csv (42 rows)
+#>   💾 Saved to: /tmp/Rtmp08VJvF/file25574430f5f9.csv (42 rows)
 ```

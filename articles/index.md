@@ -48,6 +48,14 @@
   structured components, and perform audited joins that guard against
   row duplication and coverage loss.
 
+- [Appendix: Validating Phone Numbers Without Ringing
+  Them](https://mufflyt.github.io/mysterycall/articles/phone-live-status.md):
+
+  Live carrier line-status validation through RealPhoneValidation (RPV)
+  Turbo, how it differs from syntactic validation and from Twilio
+  dialing, the vendor comparison behind the choice, and the status
+  contract the wrapper returns.
+
 - [Appendix: Deciding When Two Records Are the Same
   Place](https://mufflyt.github.io/mysterycall/articles/entity-agreement.md):
 

@@ -130,6 +130,18 @@ cbind(roster["npi"], phone_results[, c("phone_e164_valid", "phone_validity_flag"
 The NANP lookup table is lazy-loaded once per session and cached
 internally, so repeated calls in a loop incur no extra I/O.
 
+[`mysterycall_validate_phone()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_validate_phone.md)
+checks only that a number is *well-formed* — it cannot tell whether the
+line is actually connected. For that, pair it with
+[`mysterycall_live_phone_status()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_live_phone_status.md),
+a passive carrier lookup that reports connected/disconnected status
+without ringing the line, and reserve
+[`mysterycall_no_longer_in_service()`](https://mufflyt.github.io/mysterycall/reference/mystercall_no_longer_in_service.md)
+(which places a real Twilio call) for a small confirmatory sample. See
+[Appendix: Validating Phone Numbers Without Ringing
+Them](https://mufflyt.github.io/mysterycall/articles/phone-live-status.md)
+for the three-layer strategy and the vendor comparison behind it.
+
 ------------------------------------------------------------------------
 
 ## 2. Name parsing (`mysterycall_parse_physician_name`)

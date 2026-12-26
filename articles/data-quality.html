@@ -62,6 +62,7 @@
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Data Quality</h6></li>
     <li><a class="dropdown-item" href="../articles/data-quality.html">Data Quality: Phone Validation, Name Parsing, and Safe Joins</a></li>
+    <li><a class="dropdown-item" href="../articles/phone-live-status.html">Appendix: Validating Phone Numbers Without Ringing Them</a></li>
     <li><a class="dropdown-item" href="../articles/entity-agreement.html">Appendix: Deciding When Two Records Are the Same Place</a></li>
     <li><a class="dropdown-item" href="../articles/data-cleaning.html">Data Cleaning: A Complete Workflow for Mystery Caller Studies</a></li>
     <li><a class="dropdown-item" href="../articles/guarding-contaminated-outcomes.html">Guarding Against a Contaminated Outcome Variable</a></li>
@@ -338,6 +339,15 @@ whose area code is registered to a different state:</p>
 <span><span class="co">#&gt; (303) 867-5309 1111111111             TRUE               valid</span></span></code></pre></div>
 <p>The NANP lookup table is lazy-loaded once per session and cached
 internally, so repeated calls in a loop incur no extra I/O.</p>
+<p><code><a href="../reference/mysterycall_validate_phone.html">mysterycall_validate_phone()</a></code> checks only that a number
+is <em>well-formed</em> — it cannot tell whether the line is actually
+connected. For that, pair it with
+<code><a href="../reference/mysterycall_live_phone_status.html">mysterycall_live_phone_status()</a></code>, a passive carrier lookup
+that reports connected/disconnected status without ringing the line, and
+reserve <code><a href="../reference/mystercall_no_longer_in_service.html">mysterycall_no_longer_in_service()</a></code> (which places a
+real Twilio call) for a small confirmatory sample. See <a href="phone-live-status.html">Appendix: Validating Phone Numbers Without
+Ringing Them</a> for the three-layer strategy and the vendor comparison
+behind it.</p>
 <hr>
 </div>
 </div>

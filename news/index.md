@@ -51,6 +51,47 @@ All are additive.
   “none” for another, with no denominator stated for the second.
   Additive; nothing existing changes.
 
+### Phone-number validation
+
+- New
+  [`mysterycall_live_phone_status()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_live_phone_status.md):
+  a live carrier line-status lookup through the RealPhoneValidation
+  (RPV) Turbo API. Unlike
+  [`mysterycall_no_longer_in_service()`](https://mufflyt.github.io/mysterycall/reference/mystercall_no_longer_in_service.md),
+  which places a short Twilio call, this is a passive carrier query that
+  **does not ring the telephone**, making it suitable for validating
+  publicly listed physician-office numbers at roster scale without
+  disturbing the practice. Vectorized over phone strings; it reduces
+  each to 10 US digits, skips the API for anything not a valid 10-digit
+  US number, and returns a tidy data frame with the raw `rpv_status`, a
+  connected `TRUE`/`FALSE`/`NA` flag, mobile/landline line type,
+  carrier, and error text. Inconclusive statuses (`unreachable`, `busy`,
+  `unknown`) map to `NA` rather than `FALSE` and are preserved raw, so a
+  billed-but-inconclusive lookup stays auditable. Token via the `token`
+  argument or the `REALPHONEVALIDATION_TOKEN` environment variable; the
+  endpoint is exposed as `base_url`. Tests are fully mocked and the one
+  live test is opt-in (`MYSTERYCALL_RPV_LIVE_TEST`), so CI makes no real
+  calls and consumes no paid lookup credits.
+- New
+  [`vignette("phone-live-status")`](https://mufflyt.github.io/mysterycall/articles/phone-live-status.md):
+  appendix on the three phone-validation layers (syntax, live status,
+  dialing), the RealPhoneValidation-vs-Telesign vendor comparison behind
+  the choice, the status contract, and why an inconclusive lookup is
+  treated as evidence of nothing.
+
+### Continuous-integration safeguards
+
+- New `.github/workflows/actionlint.yaml`: lints the GitHub Actions
+  workflow files on any change to `.github/workflows/**`, catching
+  undefined `needs:` jobs, bad runner labels, invalid expressions, and
+  shellcheck bugs in `run:` blocks that a plain YAML parse misses.
+  shellcheck severity is pinned to `warning` so real bugs gate the build
+  while style-only nits do not.
+- New `.github/workflows/nightly-watchdog.yaml`: an independent daily
+  workflow that opens an issue if the nightly validation suite has not
+  completed its expected jobs within a 48-hour window, so a silently
+  skipped nightly is detectable even when the workflow reports success.
+
 ## mysterycall 1.7.1
 
 ### What changes numerically, and when

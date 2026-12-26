@@ -41,6 +41,7 @@ articles:
   my-vignette: my-vignette.html
   mystery-caller-workflow: mystery-caller-workflow.html
   participant-flow: participant-flow.html
+  phone-live-status: phone-live-status.html
   pipeline-guarantees: pipeline-guarantees.html
   power-analysis: power-analysis.html
   power-curve-gate: power-curve-gate.html
@@ -63,7 +64,7 @@ articles:
   within-unit-difference: within-unit-difference.html
   workflow-orchestration: workflow-orchestration.html
   writing-results-section: writing-results-section.html
-last_built: 2026-12-21T01:18Z
+last_built: 2026-12-26T14:29Z
 urls:
   reference: https://mufflyt.github.io/mysterycall/reference
   article: https://mufflyt.github.io/mysterycall/articles

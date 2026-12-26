@@ -1349,6 +1349,8 @@ that the identifier itself does not encode the treatment arm.
 - [`mystercall_no_longer_in_service()`](https://mufflyt.github.io/mysterycall/reference/mystercall_no_longer_in_service.md)
   [`mysterycall_no_longer_in_service()`](https://mufflyt.github.io/mysterycall/reference/mystercall_no_longer_in_service.md)
   : Dial phone numbers and flag lines that appear no longer in service
+- [`mysterycall_live_phone_status()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_live_phone_status.md)
+  : Look up live phone-line status via RealPhoneValidation (Turbo V3)
 
 ## Package Constants
 

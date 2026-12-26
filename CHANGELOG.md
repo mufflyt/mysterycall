@@ -8,6 +8,26 @@ Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- mysterycall_live_phone_status(): live carrier line-status lookup
+  through the RealPhoneValidation (RPV) Turbo API. A passive carrier
+  query that does NOT ring the telephone (unlike
+  mysterycall_no_longer_in_service(), which dials via Twilio), so it is
+  suitable for validating publicly listed physician-office numbers at
+  roster scale. Vectorized over phone strings; reduces each to 10 US
+  digits, skips the API for anything not a valid 10-digit US number, and
+  returns rpv_status (raw), a connected TRUE/FALSE/NA flag,
+  mobile/landline line type, carrier, and error text. Inconclusive
+  statuses (unreachable/busy/unknown) map to NA, not FALSE, and are
+  preserved raw so a billed-but-inconclusive lookup stays auditable.
+  Token via the token argument or REALPHONEVALIDATION_TOKEN; endpoint
+  exposed as base_url. Tests are fully mocked with the one live test
+  opt-in (MYSTERYCALL_RPV_LIVE_TEST), so CI makes no real calls and
+  consumes no paid credits (#316)
+- vignette(“phone-live-status”): appendix on the three phone-validation
+  layers (syntax, live status, dialing), the
+  RealPhoneValidation-vs-Telesign vendor comparison, the status
+  contract, and why an inconclusive lookup is treated as evidence of
+  nothing
 - Street-address agreement primitives: mysterycall_street_address_key(),
   mysterycall_street_address_agreement() and
   mysterycall_street_addresses_agree() (#282). A three-verdict
@@ -374,6 +394,24 @@ Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Infrastructure
 
+- actionlint workflow (.github/workflows/actionlint.yaml): lints the
+  GitHub Actions workflow files on any change to .github/workflows/\*\*,
+  catching undefined needs: jobs, bad runner labels, invalid
+  expressions, and shellcheck bugs in run: blocks that a plain YAML
+  parse misses. shellcheck severity pinned to warning so real bugs gate
+  while style nits do not; actionlint pinned to v1.7.12 (#313)
+- nightly-watchdog workflow (.github/workflows/nightly-watchdog.yaml):
+  an independent daily workflow that opens an issue if the nightly
+  validation suite has not completed its expected jobs within 48 hours,
+  so a silently skipped nightly is detectable even when the workflow
+  reports success (#311)
+- Nightly schedule simplified to a single fixed-UTC cron with a
+  pass-through gate, replacing a seasonal Denver-local gate that
+  silently skipped substantive checks (8 of 28 nights fully missed in a
+  30-day audit) and was vulnerable to DST transitions (#311)
+- Doc-drift roxygen2 pin corrected to 8.1.2 to match DESCRIPTION’s
+  Config/roxygen2/version, so the doc-drift gate no longer fails on a
+  version mismatch rather than real drift (#312)
 - R-devel dropped from the per-push R-CMD-check matrix. RSPM ships
   binaries for released R, so on devel pak compiled all 57 Suggests from
   source and the job was cancelled on six of the last eight pushes to

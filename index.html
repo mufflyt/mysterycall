@@ -60,6 +60,7 @@
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Data Quality</h6></li>
     <li><a class="dropdown-item" href="articles/data-quality.html">Data Quality: Phone Validation, Name Parsing, and Safe Joins</a></li>
+    <li><a class="dropdown-item" href="articles/phone-live-status.html">Appendix: Validating Phone Numbers Without Ringing Them</a></li>
     <li><a class="dropdown-item" href="articles/entity-agreement.html">Appendix: Deciding When Two Records Are the Same Place</a></li>
     <li><a class="dropdown-item" href="articles/data-cleaning.html">Data Cleaning: A Complete Workflow for Mystery Caller Studies</a></li>
     <li><a class="dropdown-item" href="articles/guarding-contaminated-outcomes.html">Guarding Against a Contaminated Outcome Variable</a></li>
@@ -148,7 +149,7 @@
 <h2 id="statement-of-need">Statement of Need<a class="anchor" aria-label="anchor" href="#statement-of-need"></a>
 </h2>
 <p>Measuring patient access to healthcare requires assembling a provider roster, placing calls under a standardized script, recording wait times and refusal rates, and then modelling disparities by insurance type, race, or geography. Each step involves bespoke data-engineering work that research teams currently solve ad hoc: custom scripts to loop around the NPI API’s 1,200-record cap, manual regular expressions to parse name fields, silent <code><a href="https://dplyr.tidyverse.org/reference/mutate-joins.html" class="external-link">dplyr::left_join()</a></code> calls that multiply rows when a lookup table has duplicates, and hand-crafted Poisson models that lack overdispersion diagnostics.</p>
-<p><strong>mysterycall</strong> consolidates this work into a single, tested, documented pipeline. It provides taxonomy-based NPI search that bypasses the record cap, NANP phone validation with state-geography checks, physician name parsing with credential and surname disambiguation, safe join wrappers that enforce coverage and uniqueness guarantees, Poisson mixed-effects modelling with IRR reporting, and publication-ready table export (drive-time isochrones and mapping are available through the companion <code>mysterymaps</code> package). The target users are clinical researchers and health-services researchers who conduct mystery-caller or audit studies and need reproducible, auditable workflows rather than one-off scripts.</p>
+<p><strong>mysterycall</strong> consolidates this work into a single, tested, documented pipeline. It provides taxonomy-based NPI search that bypasses the record cap, NANP phone validation with state-geography checks and an optional live carrier line-status lookup that never rings the line, physician name parsing with credential and surname disambiguation, safe join wrappers that enforce coverage and uniqueness guarantees, Poisson mixed-effects modelling with IRR reporting, and publication-ready table export (drive-time isochrones and mapping are available through the companion <code>mysterymaps</code> package). The target users are clinical researchers and health-services researchers who conduct mystery-caller or audit studies and need reproducible, auditable workflows rather than one-off scripts.</p>
 </div>
 <div class="section level2">
 <h2 id="installation">Installation<a class="anchor" aria-label="anchor" href="#installation"></a>
@@ -393,6 +394,13 @@
 <td>❌</td>
 </tr>
 <tr>
+<td>Live carrier line-status check (no ring) + Twilio dialing layer</td>
+<td>✅</td>
+<td>❌</td>
+<td>❌</td>
+<td>❌</td>
+</tr>
+<tr>
 <td>Physician name parsing with DO/Vietnamese disambiguation</td>
 <td>✅</td>
 <td>❌</td>
@@ -484,6 +492,21 @@
 <td></td>
 <td><code><a href="reference/mysterycall_genderize.html">mysterycall_genderize()</a></code></td>
 <td>Estimate physician gender via the Genderize.io API</td>
+</tr>
+<tr>
+<td><strong>Phone validation</strong></td>
+<td><code><a href="reference/mysterycall_validate_phone.html">mysterycall_validate_phone()</a></code></td>
+<td>Offline NANP syntax check + area-code/practice-state geography match</td>
+</tr>
+<tr>
+<td></td>
+<td><code><a href="reference/mysterycall_live_phone_status.html">mysterycall_live_phone_status()</a></code></td>
+<td>Live carrier status (connected/disconnected, mobile/landline) via RealPhoneValidation — does not ring the line</td>
+</tr>
+<tr>
+<td></td>
+<td><code><a href="reference/mystercall_no_longer_in_service.html">mysterycall_no_longer_in_service()</a></code></td>
+<td>Confirmatory Twilio dialing layer for a small sample (places a real call)</td>
 </tr>
 <tr>
 <td><strong>Census</strong></td>
@@ -668,7 +691,7 @@
 </h2>
 <p>Full documentation, function reference, and worked vignettes: <strong><a href="https://mufflyt.github.io/mysterycall/" class="uri">https://mufflyt.github.io/mysterycall/</a></strong></p>
 <p><strong>Getting started</strong> - <a href="https://mufflyt.github.io/mysterycall/articles/my-vignette.html">Searching the NPI Database by Taxonomy</a> - <a href="https://mufflyt.github.io/mysterycall/articles/search_and_process_npi.html">Search &amp; Process NPI</a> - <a href="https://mufflyt.github.io/mysterycall/articles/workflow-orchestration.html">Workflow Orchestration</a></p>
-<p><strong>Data quality</strong> - <a href="https://mufflyt.github.io/mysterycall/articles/data-quality.html">Phone Validation, Name Parsing, and Safe Joins</a></p>
+<p><strong>Data quality</strong> - <a href="https://mufflyt.github.io/mysterycall/articles/data-quality.html">Phone Validation, Name Parsing, and Safe Joins</a> - <a href="https://mufflyt.github.io/mysterycall/articles/phone-live-status.html">Appendix: Validating Phone Numbers Without Ringing Them (live carrier status)</a></p>
 <p><strong>Analysis and reporting</strong> - <a href="https://mufflyt.github.io/mysterycall/articles/statistical-analysis.html">Statistical Analysis (Poisson GLMMs, disparities, bootstrap CIs)</a> - <a href="https://mufflyt.github.io/mysterycall/articles/provider-classification.html">Provider Classification (RUCA, practice setting, census region)</a> - <a href="https://mufflyt.github.io/mysterycall/articles/table-generation.html">Table Generation</a> - <a href="https://mufflyt.github.io/mysterycall/articles/reporting-conventions.html">Appendix: Statistical Reporting Conventions (SAMPL)</a> - <a href="https://mufflyt.github.io/mysterycall/articles/participant-flow.html">Appendix: A Participant Flow That Closes</a> - <a href="https://mufflyt.github.io/mysterycall/articles/get_census_data.html">Get Census Data</a></p>
 </div>
 <div class="section level2">

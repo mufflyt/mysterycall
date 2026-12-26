@@ -33,6 +33,7 @@
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Data Quality</h6></li>
     <li><a class="dropdown-item" href="../articles/data-quality.html">Data Quality: Phone Validation, Name Parsing, and Safe Joins</a></li>
+    <li><a class="dropdown-item" href="../articles/phone-live-status.html">Appendix: Validating Phone Numbers Without Ringing Them</a></li>
     <li><a class="dropdown-item" href="../articles/entity-agreement.html">Appendix: Deciding When Two Records Are the Same Place</a></li>
     <li><a class="dropdown-item" href="../articles/data-cleaning.html">Data Cleaning: A Complete Workflow for Mystery Caller Studies</a></li>
     <li><a class="dropdown-item" href="../articles/guarding-contaminated-outcomes.html">Guarding Against a Contaminated Outcome Variable</a></li>
@@ -122,6 +123,16 @@
 <div class="section level3">
 <h3 id="reporting-safeguards-1-7-1-9000">Reporting safeguards<a class="anchor" aria-label="anchor" href="#reporting-safeguards-1-7-1-9000"></a></h3>
 <ul><li>New <code><a href="../reference/mysterycall_rate_table.html">mysterycall_rate_table()</a></code>: event rates in every cell of a two-way layout (for example, refusals by insurance and practice ownership) over ONE shared logical denominator, with a required plain-language <code>denominator_label</code> that is printed above the table. It refuses an unnamed denominator, an event outside the denominator, missing values inside it, and an empty cell. It closes the gap that <code><a href="../reference/mysterycall_two_arm_rate.html">mysterycall_two_arm_rate()</a></code> leaves for more than two arms: a rate printed for one group beside “none” for another, with no denominator stated for the second. Additive; nothing existing changes.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="phone-number-validation-1-7-1-9000">Phone-number validation<a class="anchor" aria-label="anchor" href="#phone-number-validation-1-7-1-9000"></a></h3>
+<ul><li>New <code><a href="../reference/mysterycall_live_phone_status.html">mysterycall_live_phone_status()</a></code>: a live carrier line-status lookup through the RealPhoneValidation (RPV) Turbo API. Unlike <code><a href="../reference/mystercall_no_longer_in_service.html">mysterycall_no_longer_in_service()</a></code>, which places a short Twilio call, this is a passive carrier query that <strong>does not ring the telephone</strong>, making it suitable for validating publicly listed physician-office numbers at roster scale without disturbing the practice. Vectorized over phone strings; it reduces each to 10 US digits, skips the API for anything not a valid 10-digit US number, and returns a tidy data frame with the raw <code>rpv_status</code>, a connected <code>TRUE</code>/<code>FALSE</code>/<code>NA</code> flag, mobile/landline line type, carrier, and error text. Inconclusive statuses (<code>unreachable</code>, <code>busy</code>, <code>unknown</code>) map to <code>NA</code> rather than <code>FALSE</code> and are preserved raw, so a billed-but-inconclusive lookup stays auditable. Token via the <code>token</code> argument or the <code>REALPHONEVALIDATION_TOKEN</code> environment variable; the endpoint is exposed as <code>base_url</code>. Tests are fully mocked and the one live test is opt-in (<code>MYSTERYCALL_RPV_LIVE_TEST</code>), so CI makes no real calls and consumes no paid lookup credits.</li>
+<li>New <code><a href="../articles/phone-live-status.html">vignette("phone-live-status")</a></code>: appendix on the three phone-validation layers (syntax, live status, dialing), the RealPhoneValidation-vs-Telesign vendor comparison behind the choice, the status contract, and why an inconclusive lookup is treated as evidence of nothing.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="continuous-integration-safeguards-1-7-1-9000">Continuous-integration safeguards<a class="anchor" aria-label="anchor" href="#continuous-integration-safeguards-1-7-1-9000"></a></h3>
+<ul><li>New <code>.github/workflows/actionlint.yaml</code>: lints the GitHub Actions workflow files on any change to <code>.github/workflows/**</code>, catching undefined <code>needs:</code> jobs, bad runner labels, invalid expressions, and shellcheck bugs in <code>run:</code> blocks that a plain YAML parse misses. shellcheck severity is pinned to <code>warning</code> so real bugs gate the build while style-only nits do not.</li>
+<li>New <code>.github/workflows/nightly-watchdog.yaml</code>: an independent daily workflow that opens an issue if the nightly validation suite has not completed its expected jobs within a 48-hour window, so a silently skipped nightly is detectable even when the workflow reports success.</li>
 </ul></div>
 </div>
     <div class="section level2">

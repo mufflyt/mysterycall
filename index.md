@@ -38,14 +38,16 @@ hand-crafted Poisson models that lack overdispersion diagnostics.
 
 **mysterycall** consolidates this work into a single, tested, documented
 pipeline. It provides taxonomy-based NPI search that bypasses the record
-cap, NANP phone validation with state-geography checks, physician name
-parsing with credential and surname disambiguation, safe join wrappers
-that enforce coverage and uniqueness guarantees, Poisson mixed-effects
-modelling with IRR reporting, and publication-ready table export
-(drive-time isochrones and mapping are available through the companion
-`mysterymaps` package). The target users are clinical researchers and
-health-services researchers who conduct mystery-caller or audit studies
-and need reproducible, auditable workflows rather than one-off scripts.
+cap, NANP phone validation with state-geography checks and an optional
+live carrier line-status lookup that never rings the line, physician
+name parsing with credential and surname disambiguation, safe join
+wrappers that enforce coverage and uniqueness guarantees, Poisson
+mixed-effects modelling with IRR reporting, and publication-ready table
+export (drive-time isochrones and mapping are available through the
+companion `mysterymaps` package). The target users are clinical
+researchers and health-services researchers who conduct mystery-caller
+or audit studies and need reproducible, auditable workflows rather than
+one-off scripts.
 
 ## Installation
 
@@ -242,6 +244,7 @@ for the full appendix.
 |----|----|----|----|----|
 | NPI search — state-looping to bypass 1,200-record cap | ✅ | ❌ | ❌ | ❌ |
 | NANP phone validation + state-geography check | ✅ | ❌ | ❌ | ❌ |
+| Live carrier line-status check (no ring) + Twilio dialing layer | ✅ | ❌ | ❌ | ❌ |
 | Physician name parsing with DO/Vietnamese disambiguation | ✅ | ❌ | Partial | ❌ |
 | Safe joins with coverage enforcement | ✅ | ❌ | ❌ | ❌ |
 | Drive-time isochrones + Census overlay (via companion `mysterymaps`) | ✅ | ❌ | ❌ | ❌ |
@@ -264,6 +267,9 @@ output.
 |  | [`mysterycall_validate_npi()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_validate_npi.md) | Remove invalid NPI numbers before enrichment |
 |  | [`mysterycall_get_clinician_data()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_get_clinician_data.md) | Pull demographics from CMS Physician Compare |
 |  | [`mysterycall_genderize()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_genderize.md) | Estimate physician gender via the Genderize.io API |
+| **Phone validation** | [`mysterycall_validate_phone()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_validate_phone.md) | Offline NANP syntax check + area-code/practice-state geography match |
+|  | [`mysterycall_live_phone_status()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_live_phone_status.md) | Live carrier status (connected/disconnected, mobile/landline) via RealPhoneValidation — does not ring the line |
+|  | [`mysterycall_no_longer_in_service()`](https://mufflyt.github.io/mysterycall/reference/mystercall_no_longer_in_service.md) | Confirmatory Twilio dialing layer for a small sample (places a real call) |
 | **Census** | [`mysterycall_get_census_data()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_get_census_data.md) | ACS block-group demographics by state FIPS |
 | **Geospatial** | *(moved to [`mysterymaps`](https://github.com/mufflyt/mysterymaps))* | Geocoding, drive-time isochrones, isochrone/block-group overlap, and Leaflet/HRR maps |
 | **Analysis** | [`mysterycall_hurdle_wait()`](https://mufflyt.github.io/mysterycall/reference/mysterycall_hurdle_wait.md) | Two-part model: whether an appointment was offered, then the wait among offers |
@@ -335,7 +341,9 @@ NPI](https://mufflyt.github.io/mysterycall/articles/search_and_process_npi.html)
 Orchestration](https://mufflyt.github.io/mysterycall/articles/workflow-orchestration.html)
 
 **Data quality** - [Phone Validation, Name Parsing, and Safe
-Joins](https://mufflyt.github.io/mysterycall/articles/data-quality.html)
+Joins](https://mufflyt.github.io/mysterycall/articles/data-quality.html) -
+[Appendix: Validating Phone Numbers Without Ringing Them (live carrier
+status)](https://mufflyt.github.io/mysterycall/articles/phone-live-status.html)
 
 **Analysis and reporting** - [Statistical Analysis (Poisson GLMMs,
 disparities, bootstrap
