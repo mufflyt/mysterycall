@@ -820,6 +820,7 @@ reference:
       - mysterycall_get_direction
       - mysterycall_get_change_verb
       - mysterycall_no_longer_in_service
+      - mysterycall_live_phone_status
 
   - title: "Package Constants"
     desc: >
@@ -995,6 +996,7 @@ articles:
     navbar: Data Quality
     contents:
       - data-quality
+      - phone-live-status
       - entity-agreement
       - data-cleaning
       - guarding-contaminated-outcomes

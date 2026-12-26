@@ -30,7 +30,8 @@ Poisson models that lack overdispersion diagnostics.
 
 **mysterycall** consolidates this work into a single, tested, documented
 pipeline. It provides taxonomy-based NPI search that bypasses the record cap,
-NANP phone validation with state-geography checks, physician name parsing with
+NANP phone validation with state-geography checks and an optional live carrier
+line-status lookup that never rings the line, physician name parsing with
 credential and surname disambiguation, safe join wrappers that enforce coverage
 and uniqueness guarantees, Poisson mixed-effects modelling with IRR reporting,
 and publication-ready table export (drive-time isochrones and mapping are
@@ -338,6 +339,7 @@ See `vignette("model-objects")` for the full appendix.
 |---|---|---|---|---|
 | NPI search — state-looping to bypass 1,200-record cap | ✅ | ❌ | ❌ | ❌ |
 | NANP phone validation + state-geography check | ✅ | ❌ | ❌ | ❌ |
+| Live carrier line-status check (no ring) + Twilio dialing layer | ✅ | ❌ | ❌ | ❌ |
 | Physician name parsing with DO/Vietnamese disambiguation | ✅ | ❌ | Partial | ❌ |
 | Safe joins with coverage enforcement | ✅ | ❌ | ❌ | ❌ |
 | Drive-time isochrones + Census overlay (via companion `mysterymaps`) | ✅ | ❌ | ❌ | ❌ |
@@ -359,6 +361,9 @@ with audit trails, coverage guards, and publication-ready output.
 | | `mysterycall_validate_npi()` | Remove invalid NPI numbers before enrichment |
 | | `mysterycall_get_clinician_data()` | Pull demographics from CMS Physician Compare |
 | | `mysterycall_genderize()` | Estimate physician gender via the Genderize.io API |
+| **Phone validation** | `mysterycall_validate_phone()` | Offline NANP syntax check + area-code/practice-state geography match |
+| | `mysterycall_live_phone_status()` | Live carrier status (connected/disconnected, mobile/landline) via RealPhoneValidation — does not ring the line |
+| | `mysterycall_no_longer_in_service()` | Confirmatory Twilio dialing layer for a small sample (places a real call) |
 | **Census** | `mysterycall_get_census_data()` | ACS block-group demographics by state FIPS |
 | **Geospatial** | *(moved to [`mysterymaps`](https://github.com/mufflyt/mysterymaps))* | Geocoding, drive-time isochrones, isochrone/block-group overlap, and Leaflet/HRR maps |
 | **Analysis** | `mysterycall_hurdle_wait()` | Two-part model: whether an appointment was offered, then the wait among offers |
@@ -428,6 +433,7 @@ Full documentation, function reference, and worked vignettes:
 
 **Data quality**
 - [Phone Validation, Name Parsing, and Safe Joins](https://mufflyt.github.io/mysterycall/articles/data-quality.html)
+- [Appendix: Validating Phone Numbers Without Ringing Them (live carrier status)](https://mufflyt.github.io/mysterycall/articles/phone-live-status.html)
 
 **Analysis and reporting**
 - [Statistical Analysis (Poisson GLMMs, disparities, bootstrap CIs)](https://mufflyt.github.io/mysterycall/articles/statistical-analysis.html)
